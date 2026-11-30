@@ -36,15 +36,15 @@
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
-      "_tier": "A",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
+      "_tier": "C",
+      "_woodmontApprove": true,
+      "_woodmontReason": "Real NJ manufacturing expansion with $240M project, meets industrial real estate criteria and region (Rule: APPROVE criteria all met)",
+      "_woodmontConfidence": 95,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-10-28-v4",
+      "_woodmontClassifiedAt": "2026-11-30T11:18:45.077Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
     },
     {
@@ -75,14 +75,14 @@
       "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
+      "_woodmontApprove": true,
+      "_woodmontReason": "Real Pennsylvania industrial transaction at $163M, meets transaction threshold and target region (Rule: APPROVE criteria all met)",
+      "_woodmontConfidence": 95,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-10-28-v4",
+      "_woodmontClassifiedAt": "2026-11-30T11:18:45.077Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
     },
     {
@@ -99,16 +99,15 @@
         "name": "Google News LoopNet Industrial"
       },
       "_source": {
-        "name": "Google News LoopNet Industrial",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE5wOEtrYzdKeFREQ2VsRVM5d2xEeHBPZ3NOMkVyYzJ2NHdPeXBGWmFrODhwT1c4cWh6Und1ZnZSaHFOeFVuM2s0cWIyc3NzLTdyMndCR3lodUthZmd3MFdrTU9lNDR0b05OOE5USXU2VEtRUlB4dzhV?oc=5",
-        "feedName": "Google News LoopNet Industrial"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -138,16 +137,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTFByTG5xMDNpMmpmOGs5eFUxcmNNeFJqMERvdDhYVTdOX2RRY1pVeVRDdHpPYldQaHFzYzVyNFNlWVdWWm01SlhoX24wMUh0MVd2bmpBR2tHWXZnSHJ4SmdyVjdvZF9FWlpURHdhSm1yVmpLTVU?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -344,11 +342,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Anti-DC framing — headline references data center development concerns, matching Rule 3 anti-data-center editorial framing",
+      "_woodmontReason": "Anti-DC framing — headline references data center development concerns, matching Rule 3",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-29T22:08:07.518Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:25:49.517Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -481,16 +479,15 @@
         "name": "Google News Data Centers NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News Data Centers NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMi5gFBVV95cUxQRGxaRzFURjd5dE1sSmZ0LXZvR3B3TTlMNnlldTdDYUV5MnptMHI5YVFxTi1BSUZhWTE3bVdwLTVWVWd5MGpKX2lGWkdJbENwNXJhbGN4TzdBZmhHVnRDSERJTjRjelJFVUJYaUFXdnJTUDJ6QVp1dmRTbmEwQkhoWHp0RnkxM0licU1RcVdSbWxSZVZrZ1lvSHFOaUVyR3BSTDB3WHVLTkxHa2lwYm5kbk9YeFBUc1FEeHpVdE1iWERzdExtaTJFRVg5eExSSGlTTWhsSWgxNzJmQUJ2YVNJaEpDT1BXdw?oc=5",
-        "feedName": "Google News Data Centers NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "relevant",
       "tags": [
         "Relevant — Market Trends & Real Estate News",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
@@ -520,16 +517,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMiggFBVV95cUxNdkZhQWtfWXAxVmVycmpPM3VyXzM2eDBoenZCUE9XQ1VhTzd3RUpKcjZDVTV1VjltTlI1cFJxbTdFUXFIVzJCSm8wQUppOW5lSHlya2dXek1yTGdlTDE0bmoxTHpwTkpPR3JFZWtfck5wN1loaVpXTVVTWV9lV2NXSXJn?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -578,7 +574,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:07:35.203Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:25:49.517Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -730,7 +726,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-29T22:08:30.741Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:19:20.730Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -878,11 +874,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – the warehouse is outside Baytown, Texas, not in NJ, PA, or FL (Rule 9)",
+      "_woodmontReason": "Wrong region – Baytown is in Texas, outside the target regions of NJ, PA, or FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:08:23.328Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:07.340Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1182,11 +1178,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article focuses on electricity rate changes due to data center power usage, not an industrial real estate transaction or market report (Rule 5: Wrong Asset Class)",
+      "_woodmontReason": "Wrong asset class – the article concerns electricity rate changes, not industrial real estate, matching Rule 5",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T21:53:51.968Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:07.340Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1676,11 +1672,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article is a personal profile of an investment analyst, not an industrial real estate transaction or market report (Rule 5: Wrong asset class)",
+      "_woodmontReason": "Article is a personal profile of an investment analyst, not an industrial real estate transaction or market report (Rule 5: Wrong asset class / Rule 1: Not a transaction)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:08:45.486Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:09.748Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2246,11 +2242,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article is a general CRE market trend piece without a specific industrial real estate focus, violating the requirement for industrial asset relevance (Rule 5 wrong asset class)",
+      "_woodmontReason": "Article is a general CRE market trend piece without a specific industrial real estate focus, violating the requirement for industrial content (Rule 5: Wrong Asset Class)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-28T22:08:59.140Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:15.164Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2626,11 +2622,11 @@
       "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region — the property is in Wetherill Park, NSW, Australia, outside NJ, PA, or FL (Rule 9)",
+      "_woodmontReason": "Wrong region — the property is in Wetherill Park, NSW, Australia, outside NJ/PA/FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:09:34.578Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:19.152Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2706,7 +2702,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-29T22:09:36.754Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:20:47.184Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -3196,11 +3192,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – the property is in the Inland Empire (Southern California), outside NJ, PA, or FL (Rule 9)",
+      "_woodmontReason": "Wrong region – the property is in the Inland Empire (California), outside NJ, PA, or FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:10:16.684Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:43.265Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -3504,7 +3500,7 @@
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:10:16.684Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:26:43.265Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -3690,11 +3686,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article focuses on Amazon's internal surcharge policy, not an industrial real estate transaction or market report (Rule 5 Wrong Asset Class)",
+      "_woodmontReason": "Article is about Amazon's surcharge policy, not an industrial real estate transaction or market report (Rule 5: Wrong asset class)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-30T04:10:19.033Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:21:08.876Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -4678,11 +4674,11 @@
       "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – the article does not specify a location in NJ, PA, or FL, and the facility is likely outside the target regions (Rule 9)",
+      "_woodmontReason": "Wrong region – the article does not specify a location in NJ, PA, or FL, so it fails Rule 9",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T11:22:17.281Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:21:32.592Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -4944,11 +4940,11 @@
       "_classificationReason": "TXN_SF_IN_TITLE",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Transaction below threshold: 25,000 sq. ft. is less than the required 50,000 sf for a transaction (Rule: Transactions threshold)",
+      "_woodmontReason": "Transaction size below threshold (25,000 SF < 50,000 SF) violates Rule 1 transaction criteria",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T22:03:14.355Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:27:07.332Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -5552,11 +5548,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Anti-DC framing — headline focuses on community opposition to AI development at a data center, matching Rule 3",
+      "_woodmontReason": "Anti-DC framing — headline references Pennsylvania communities battling AI development, matching Rule 3 (anti-data-center editorial framing)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T11:29:34.764Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:27:07.332Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -6240,7 +6236,7 @@
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-28T22:10:08.340Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:22:19.725Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -6354,7 +6350,7 @@
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T11:29:40.917Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:22:40.614Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -6601,16 +6597,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE54VzRYa1E0ZWxpMUd2cDNYanpIOUxFWkdTZjRIQnpqSEU5ZXNGTHhtZUt3M2phVVQ1aTNYRnVvRnM0UUR2c2UwMmtadXhKODc4YXVRQ3lYRmdyNXFTaG1LODM1OTBrNUx2YnZRWUVkQUJEaXQtWFR1QnZYNUM?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -7111,11 +7106,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article is about a corporate personnel appointment at a media company, not industrial real estate or related market activity (Rule 5 Wrong Asset Class)",
+      "_woodmontReason": "Wrong asset class – the article is about a media company executive appointment, not industrial real estate (Rule 5)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-26T22:22:26.835Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:27:29.849Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -7338,14 +7333,14 @@
       "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "PEOPLE_TITLE_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": false,
-      "_woodmontReason": "Personnel hire article does not provide industrial real estate transaction or market data; it is a people announcement, not a relevant industrial CRE story (Rule: Reject non-transaction, non-market content)",
-      "_woodmontConfidence": 95,
+      "_woodmontApprove": true,
+      "_woodmontReason": "Personnel hire at a real estate brokerage specializing in industrial/flex property is a relevant industry update (Rule: no disqualifying rule applies)",
+      "_woodmontConfidence": 70,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-27T21:57:05.728Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:27:55.373Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": false,
+      "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
     },
     {
@@ -7567,11 +7562,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – Milpitas is in California, outside NJ/PA/FL (Rule 9)",
+      "_woodmontReason": "Wrong region – Milpitas is in California, not NJ/PA/FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-22T20:58:36.228Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:28:15.177Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -7643,11 +7638,11 @@
       "_classificationReason": "PEOPLE_TITLE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong asset class – the article is about a software vendor in a Gartner research report, not industrial real estate (Rule 5)",
+      "_woodmontReason": "Wrong asset class – article focuses on a software vendor in warehouse management research, not industrial real estate (Rule 5)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-24T11:20:45.768Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:28:15.177Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -7719,11 +7714,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong asset class – the Flagler Center is a mixed‑use development with retail, office, and residential components, not an industrial property (Rule 5)",
-      "_woodmontConfidence": 95,
+      "_woodmontReason": "Likely not an industrial real estate transaction; Flagler Center is a mixed‑use development with retail/office focus, violating Rule 5 (wrong asset class)",
+      "_woodmontConfidence": 90,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-23T03:43:36.726Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:28:17.940Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -8255,7 +8250,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-19T21:19:59.018Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:28:40.773Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -8479,11 +8474,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – San Carlos is in California, outside NJ, PA, or FL (Rule 9)",
+      "_woodmontReason": "Wrong region – San Carlos is in California, outside the target regions of NJ, PA, or FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-28T22:07:14.105Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:29:06.904Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -8669,11 +8664,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Anti-DC framing — headline indicates opposition to data center development, matching Rule 3",
+      "_woodmontReason": "Anti-DC framing — article discusses policy making data center construction harder, matching Rule 3",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-24T11:28:05.091Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:29:06.904Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -9049,11 +9044,11 @@
       "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – the address 1255 Northwest 22nd Street is in Washington DC, outside the target regions of NJ, PA, or FL (Rule 9)",
-      "_woodmontConfidence": 95,
+      "_woodmontReason": "Wrong region – the property is located outside NJ, PA, or FL, matching Rule 9",
+      "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-24T11:21:11.983Z",
+      "_woodmontClassifiedAt": "2026-11-30T11:29:27.468Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -10842,234 +10837,6 @@
       "_woodmontClassifiedAt": "2026-11-16T02:42:56.272Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "a3c1cd63ed349ae76cd2950f3352b727ef25d7b5",
-      "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQcktxb0dNeW1XcnZLcVFadHBWQVJaU1Z2RFNSYWxFWmxEQWF4NmpnX0Y5bDZFSWpCNFdOUUw1bTFBNGx2QTkxRVpsempDWlptOGMyeDJraGNaUVlnOUlLUWdMdTRtY0NoUHN4dW5Jbmw0UTlJOW1NRVg1aEd1TUFCU0RWNFhvYTBOUE16S3dDTUJPUjI0Sy1CODRVLVpKQjE1TDIzZFFOeENadm9sWjBDZm1rRnR6MWx1NFdCZmQ3T01UVGozdHlyLU9qOFpFdWJoRURITlhZd1ZPM1NzYUQ5SVFUZEdveUNHM2lV?oc=5",
-      "title": "The Advance Group consolidates logistics operations from three sites to new facility in Carteret - ROI-NJ",
-      "content_html": "The Advance Group consolidates logistics operations from three sites to new facility in Carteret ROI-NJ",
-      "content_text": "The Advance Group consolidates logistics operations from three sites to new facility in Carteret ROI-NJ",
-      "summary": "The Advance Group consolidates logistics operations from three sites to new facility in Carteret ROI-NJ",
-      "date_published": "2026-10-30T10:44:49.000Z",
-      "date_modified": "2026-10-30T17:54:59.820Z",
-      "image": "https://picsum.photos/seed/t4uazo/640/360",
-      "author": {
-        "name": "Google News ROI-NJ Industrial"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMi6wFBVV95cUxQcktxb0dNeW1XcnZLcVFadHBWQVJaU1Z2RFNSYWxFWmxEQWF4NmpnX0Y5bDZFSWpCNFdOUUw1bTFBNGx2QTkxRVpsempDWlptOGMyeDJraGNaUVlnOUlLUWdMdTRtY0NoUHN4dW5Jbmw0UTlJOW1NRVg1aEd1TUFCU0RWNFhvYTBOUE16S3dDTUJPUjI0Sy1CODRVLVpKQjE1TDIzZFFOeENadm9sWjBDZm1rRnR6MWx1NFdCZmQ3T01UVGozdHlyLU9qOFpFdWJoRURITlhZd1ZPM1NzYUQ5SVFUZEdveUNHM2lV?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "relevant",
-      "tags": [
-        "Relevant — Market Trends & Real Estate News",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "CAP_OVERFLOW",
-      "_classificationReason": "RELEVANT_CRE_SIGNAL",
-      "_tier": "C",
-      "_woodmontApprove": true,
-      "_woodmontReason": "Industrial real estate transaction in NJ, relevant to Woodmont's focus (Rule: APPROVE criteria all met)",
-      "_woodmontConfidence": 95,
-      "_woodmontClassifier": "groq",
-      "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-16T17:20:06.472Z",
-      "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": true,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "cc3e0a316b1c4699232926e52256863ef1a08aac",
-      "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPcWlucWZlaHBlc2VhNkN3eERpN19CRExrYXRHV3FFQWlxdkFtOG4zcFVKZHN0UzFMTTdPajVrbzZfdUhxSE5YSmdsZFYtRk1kclRKZUR3WXVSOEx6VHVCZFczemdmNE5YMnROS3BfQ3ZjUTREbmsxdVhtUV8wMlJOQ1VkZjRJaEFxRTlxVHJud0VjRWpldEhMWHhrQTRwNnBSTl9LNlRCUDAwV2d4TEY1Sm16M2Y4Rm9US0FFRDlPd1V6U0hZcXQ3YUF6VXBQby1I?oc=5",
-      "title": "N.J. voters divided on data center development nationally, strongly opposed locally: Stockton poll - ROI-NJ",
-      "content_html": "N.J. voters divided on data center development nationally, strongly opposed locally: Stockton poll ROI-NJ",
-      "content_text": "N.J. voters divided on data center development nationally, strongly opposed locally: Stockton poll ROI-NJ",
-      "summary": "N.J. voters divided on data center development nationally, strongly opposed locally: Stockton poll ROI-NJ",
-      "date_published": "2026-10-30T09:00:10.000Z",
-      "date_modified": "2026-11-01T19:20:01.041Z",
-      "image": "https://picsum.photos/seed/2jjiz1/640/360",
-      "author": {
-        "name": "Google News ROI-NJ Industrial"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMi0AFBVV95cUxPcWlucWZlaHBlc2VhNkN3eERpN19CRExrYXRHV3FFQWlxdkFtOG4zcFVKZHN0UzFMTTdPajVrbzZfdUhxSE5YSmdsZFYtRk1kclRKZUR3WXVSOEx6VHVCZFczemdmNE5YMnROS3BfQ3ZjUTREbmsxdVhtUV8wMlJOQ1VkZjRJaEFxRTlxVHJud0VjRWpldEhMWHhrQTRwNnBSTl9LNlRCUDAwV2d4TEY1Sm16M2Y4Rm9US0FFRDlPd1V6U0hZcXQ3YUF6VXBQby1I?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "relevant",
-      "tags": [
-        "Relevant — Market Trends & Real Estate News",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "RELEVANT_CRE_SIGNAL",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "dcd53a397ee63402a9460a97bad453bc8c3f7e8a",
-      "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVWR3amJLRWdvTU5hZzRBc2xvTEstdHBmdVNJaTZUM09JQ2YyRjRBeENpN3dQbDJGcG5RMHRaaTdBSTBOYk5YMjM1UmZpVDZtLWZJOXNUbHhJWWg0X212UnpRX1BWbFdya0RabG15ZkZ5WmlvTnpINThESXlRdlhjVTYxUTV5RnFRR18wLTh2R1lOQVp4VWd2SFpUdDkyYk1GN0Flc1A0RG5CRjF6SVAtcFhJcW9nOUlrRFE4QUFIcENjd1Ftd1FnMlM1cEFXUDJUaFJuZUtKaw?oc=5",
-      "title": "Exclusive: NewSpring to test buyout interest for last-mile logistics provider USPack, sources say - PEI Private Equity",
-      "content_html": "Exclusive: NewSpring to test buyout interest for last-mile logistics provider USPack, sources say PEI Private Equity",
-      "content_text": "Exclusive: NewSpring to test buyout interest for last-mile logistics provider USPack, sources say PEI Private Equity",
-      "summary": "Exclusive: NewSpring to test buyout interest for last-mile logistics provider USPack, sources say PEI Private Equity",
-      "date_published": "2026-10-30T08:37:44.000Z",
-      "date_modified": "2026-10-30T17:53:46.422Z",
-      "image": "https://media.pehub.com/uploads/2025/02/GettyImages-1307338084.jpg",
-      "author": {
-        "name": "Google News Last Mile NJ/PA/FL"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMi1wFBVV95cUxNVWR3amJLRWdvTU5hZzRBc2xvTEstdHBmdVNJaTZUM09JQ2YyRjRBeENpN3dQbDJGcG5RMHRaaTdBSTBOYk5YMjM1UmZpVDZtLWZJOXNUbHhJWWg0X212UnpRX1BWbFdya0RabG15ZkZ5WmlvTnpINThESXlRdlhjVTYxUTV5RnFRR18wLTh2R1lOQVp4VWd2SFpUdDkyYk1GN0Flc1A0RG5CRjF6SVAtcFhJcW9nOUlrRFE4QUFIcENjd1Ftd1FnMlM1cEFXUDJUaFJuZUtKaw?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "transactions",
-      "tags": [
-        "Transactions — Property Sales & Leases",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "TXN_DEAL_SIGNAL",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "c74a73e33c5f0a796925a7ac513a2c23f345289f",
-      "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5PRjBoa1c4ZUJyeGdXSjVzVUJrMTBzVi1hc1JNVnlGQ1hmOXlfN2hSNDJJVms5RkxUSnAtZVFwMHVrX0JPUjFEWkd4TDgyemtVbWlMeXVia1RzQ0N4NEd0VEpGMmJLU0ZsYUZqNlZBb2hlUQ?oc=5",
-      "title": "10 Laurel St, Butler, NJ 07405 - Industrial for Lease - LoopNet",
-      "content_html": "10 Laurel St, Butler, NJ 07405 - Industrial for Lease LoopNet",
-      "content_text": "10 Laurel St, Butler, NJ 07405 - Industrial for Lease LoopNet",
-      "summary": "10 Laurel St, Butler, NJ 07405 - Industrial for Lease LoopNet",
-      "date_published": "2026-10-30T07:00:00.000Z",
-      "date_modified": "2026-11-24T01:20:26.095Z",
-      "image": "https://picsum.photos/seed/x09r28/640/360",
-      "author": {
-        "name": "Google News LoopNet Industrial"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMickFVX3lxTE5PRjBoa1c4ZUJyeGdXSjVzVUJrMTBzVi1hc1JNVnlGQ1hmOXlfN2hSNDJJVms5RkxUSnAtZVFwMHVrX0JPUjFEWkd4TDgyemtVbWlMeXVia1RzQ0N4NEd0VEpGMmJLU0ZsYUZqNlZBb2hlUQ?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "availabilities",
-      "tags": [
-        "Availabilities — Properties for Sale or Lease",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "AVAIL_LOOPNET_LISTING",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "fb4a55dbd267f703eb969ca88c8a2c6fef96a243",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9OV29wZzJyMU02TDBjMFFKbThWTldIRGp0N0QtTmZvLVcwZFJvOW9EdDJ3b3d5VWhqYUJJbDF3MG15TF9Cb2hLVFphQkp1TFBjODhSUGhuRWxRX0lheEtJTU1ad0NvVjdnRWxYdFNGa3Exb2JKal81ZklHN2s?oc=5",
-      "title": "3500 Silver Star Rd, Orlando, FL 32808 - Industrial for Lease - LoopNet",
-      "content_html": "3500 Silver Star Rd, Orlando, FL 32808 - Industrial for Lease LoopNet",
-      "content_text": "3500 Silver Star Rd, Orlando, FL 32808 - Industrial for Lease LoopNet",
-      "summary": "3500 Silver Star Rd, Orlando, FL 32808 - Industrial for Lease LoopNet",
-      "date_published": "2026-10-30T07:00:00.000Z",
-      "date_modified": "2026-11-24T01:20:42.293Z",
-      "image": "https://picsum.photos/seed/eruuj4/640/360",
-      "author": {
-        "name": "Google News LoopNet NJ/PA/FL"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9OV29wZzJyMU02TDBjMFFKbThWTldIRGp0N0QtTmZvLVcwZFJvOW9EdDJ3b3d5VWhqYUJJbDF3MG15TF9Cb2hLVFphQkp1TFBjODhSUGhuRWxRX0lheEtJTU1ad0NvVjdnRWxYdFNGa3Exb2JKal81ZklHN2s?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "availabilities",
-      "tags": [
-        "Availabilities — Properties for Sale or Lease",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "AVAIL_LOOPNET_LISTING",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "e26622640adf84365e04f833184ad8567ffeeaff",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE85RHdWOWEtbkRoNHhOSWNwdWxuVmJWbTRVNjJvbG5qNjY5NzdRdkl3OVNCdlpiUTE2WXM1SWpEbWozdmxSbThyWTUyc2EtcUYxMG92bFhiRkdLczRoREhHbV9qSG16dXhqOGtvVl9sYmIxR056T1N6T1cwemc?oc=5",
-      "title": "Orlando Industrial Real Estate - Orlando Commercial Listings & Brokers - LoopNet",
-      "content_html": "Orlando Industrial Real Estate - Orlando Commercial Listings & Brokers LoopNet",
-      "content_text": "Orlando Industrial Real Estate - Orlando Commercial Listings & Brokers LoopNet",
-      "summary": "Orlando Industrial Real Estate - Orlando Commercial Listings & Brokers LoopNet",
-      "date_published": "2026-10-30T05:08:02.000Z",
-      "date_modified": "2026-10-30T10:20:18.584Z",
-      "image": "https://picsum.photos/seed/orqkmi/640/360",
-      "author": {
-        "name": "Google News LoopNet Industrial"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE85RHdWOWEtbkRoNHhOSWNwdWxuVmJWbTRVNjJvbG5qNjY5NzdRdkl3OVNCdlpiUTE2WXM1SWpEbWozdmxSbThyWTUyc2EtcUYxMG92bFhiRkdLczRoREhHbV9qSG16dXhqOGtvVl9sYmIxR056T1N6T1cwemc?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "availabilities",
-      "tags": [
-        "Availabilities — Properties for Sale or Lease",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "AVAIL_LOOPNET_LISTING",
-      "_tier": "C",
-      "_woodmontApprove": false,
-      "_woodmontReason": "Listing aggregator without region token and older than 7 days (Rule 13 & Rule 11)",
-      "_woodmontConfidence": 95,
-      "_woodmontClassifier": "groq",
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
       "_woodmontDateValidation": null
     }
   ]
