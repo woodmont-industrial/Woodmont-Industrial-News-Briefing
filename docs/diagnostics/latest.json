@@ -1,18 +1,18 @@
 {
-  "runId": "2026-11-27-1300",
-  "generatedAt": "2026-11-27T13:00:44.332Z",
-  "isFriday": true,
+  "runId": "2026-11-30-1300",
+  "generatedAt": "2026-11-30T13:00:34.269Z",
+  "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 323,
+      "loaded": 285,
       "inWindow": 1,
       "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 4,
-      "supplyCandidates": 95,
+      "supplyCandidates": 84,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -35,14 +35,13 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 4
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 5,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 3,
         "tier4_reserve": 4,
         "tier5_manual_include": 0
       },
@@ -50,15 +49,15 @@
       "underfillReason": null
     },
     "transactions": {
-      "loaded": 323,
+      "loaded": 285,
       "inWindow": 1,
       "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
-      "supplyCandidates": 3,
+      "supplyCandidates": 4,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -71,7 +70,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -86,52 +85,7 @@
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
-        "tier4_reserve": 1,
-        "tier5_manual_include": 0
-      },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
-    },
-    "availabilities": {
-      "loaded": 323,
-      "inWindow": 1,
-      "regionPass": 1,
-      "industrialPass": 0,
-      "sectionPass": 0,
-      "dedupRemoved": 0,
-      "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 43,
-      "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
-        "EXCLUDED_NON_TARGET_REGION": 0,
-        "REGION_CONFLICT_WEAK_TARGET": 0,
-        "SOURCE_NOT_APPROVED": 0,
-        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
-        "PRIMARY_LOCATION_NON_TARGET": 0,
-        "NOT_INDUSTRIAL": 0,
-        "WRONG_ASSET_CLASS_OFFICE": 0,
-        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
-        "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
-        "POLITICAL_CONTENT": 0,
-        "NO_RELEVANT_KEYWORDS": 0,
-        "NO_PEOPLE_ACTION": 0,
-        "DUPLICATE_ID": 0,
-        "DUPLICATE_SIGNATURE": 0,
-        "DUPLICATE_URL": 0,
-        "STALE_RESERVE_ITEM": 0,
-        "STALE_OUTSIDE_WINDOW": 0,
-        "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
-      },
-      "nearMisses": [],
-      "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 0,
+        "tier2_48h_72h": 1,
         "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
@@ -139,8 +93,53 @@
       "underfilled": true,
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
+    "availabilities": {
+      "loaded": 285,
+      "inWindow": 0,
+      "regionPass": 0,
+      "industrialPass": 0,
+      "sectionPass": 0,
+      "dedupRemoved": 0,
+      "stalePruned": 0,
+      "selected": 1,
+      "supplyCandidates": 47,
+      "rejectionReasons": {
+        "NO_TARGET_REGION_EVIDENCE": 0,
+        "EXCLUDED_NON_TARGET_REGION": 0,
+        "REGION_CONFLICT_WEAK_TARGET": 0,
+        "SOURCE_NOT_APPROVED": 0,
+        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
+        "PRIMARY_LOCATION_NON_TARGET": 0,
+        "NOT_INDUSTRIAL": 0,
+        "WRONG_ASSET_CLASS_OFFICE": 0,
+        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
+        "WRONG_ASSET_CLASS_RETAIL": 0,
+        "SECTION_RULE_FAILED": 0,
+        "BELOW_DEAL_THRESHOLD": 0,
+        "POLITICAL_CONTENT": 0,
+        "NO_RELEVANT_KEYWORDS": 0,
+        "NO_PEOPLE_ACTION": 0,
+        "DUPLICATE_ID": 0,
+        "DUPLICATE_SIGNATURE": 0,
+        "DUPLICATE_URL": 0,
+        "STALE_RESERVE_ITEM": 0,
+        "STALE_OUTSIDE_WINDOW": 0,
+        "EXCLUDED_BY_LIST": 0,
+        "CATEGORY_MISMATCH": 0
+      },
+      "nearMisses": [],
+      "tierFill": {
+        "tier1_24h": 0,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 1,
+        "tier4_reserve": 0,
+        "tier5_manual_include": 0
+      },
+      "underfilled": false,
+      "underfillReason": null
+    },
     "people": {
-      "loaded": 323,
+      "loaded": 285,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -186,66 +185,99 @@
     }
   },
   "perFeedBySection": {
+    "areadevelopment.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
     "news.google.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 5,
+      "selected": 4,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 4,
+        "relevant": 2,
         "transactions": 1,
+        "availabilities": 1,
+        "people": 0
+      }
+    },
+    "credaily.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
         "availabilities": 0,
         "people": 0
       }
     }
   },
   "weekInReview": {
-    "totalCandidates": 5,
-    "afterAgeFilter": 5,
-    "afterDedup": 5,
-    "selected": 5,
+    "totalCandidates": 0,
+    "afterAgeFilter": 0,
+    "afterDedup": 0,
+    "selected": 0,
     "windowDays": 7
   },
   "quality": {
     "scoringVersion": "2026-10-30-shared-geography-v1",
-    "score": 73,
-    "outOf10": 7.3,
+    "score": 74,
+    "outOf10": 7.4,
     "grade": "C",
-    "itemCount": 5,
-    "operationalScore": 73,
+    "itemCount": 6,
+    "operationalScore": 74,
     "operationalGrade": "C",
-    "editorialQualityScore": 78,
-    "editorialGrade": "C",
-    "coverageSupplyScore": 60,
+    "editorialQualityScore": 80,
+    "editorialGrade": "B",
+    "coverageSupplyScore": 80,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "QUALITY_REJECTED",
+      "availabilities": "FILLED",
       "people": "NO_FRESH_SUPPLY"
     },
-    "sectionsFilled": 2,
+    "sectionsFilled": 3,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 18,
-      "freshness": 10,
-      "regional": 25,
+      "coverage": 24,
+      "freshness": 12.2,
+      "regional": 20.8,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 0,
-      "deep": 5,
-      "reserve": 5
+      "fresh": 2,
+      "deep": 4,
+      "reserve": 4
     },
     "delivery": {
       "score": 100,
       "grade": "A"
     },
     "supply": "Rich",
-    "penalties": [],
+    "penalties": [
+      {
+        "type": "weak_item",
+        "points": 3,
+        "detail": "Borderline / off-topic: \"Manufacturing Adds 72K Jobs, but Degrees Now Mat\""
+      }
+    ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities",
       "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
     ]
   },
@@ -257,8 +289,14 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 128,
+    "crossDayPoolRepeatsSuppressed": 116,
     "audit": [
+      {
+        "id": "7743856100c8847758d7d54b72d0f1782c0c1520",
+        "title": "Prologis sells industrial facility to Fluidstack for data center in Pennsylvania - Data Center Dynamics",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "035b5ca60209cf730077f75700ff3816c803325e",
         "title": "New Northeast Philly Warehouse Sells For $32M: The Philadelphia Deal Sheet",
@@ -334,6 +372,12 @@
       {
         "id": "9ada5a2b277abd033f26faaaf8368668f5d6fe0b",
         "title": "Freedom Electronics Expands Operations with New Tampa, FL Warehouse - The Journal News | lohud.com",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "fda1c3b454bb6110b545472b2f8e1a41accd9e12",
+        "title": "Blue Owl Capital Affiliate Buys Gainesville Data Center for $779M - Connect CRE",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -590,6 +634,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "fa426c621c71adbe2f0bf8a1fe07480255eda495",
+        "title": "Novartis Selects Winter Park for New Radioligand Therapy Manufacturing Facility - Orlando Economic Partnership",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "5ef30d257b73b3671ebaccdb4904f7050a63eed1",
         "title": "Blackstone Targets $3B Fundraise For Real Estate Secondaries",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -652,6 +702,18 @@
       {
         "id": "8d5befcc2341b448b7f687171fffa879e3fd5201",
         "title": "PPL advanced stage data center pipeline hits 35GW in Pennsylvania - Data Center Dynamics",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "9c2e419e58fb72c8395c825e29c1f99a808777c5",
+        "title": "Florida Logistics Center Expands to Nearly 580 Acres at Key I-4/I-95 Logistics Hub - CBRE",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
+        "id": "7f3a6e3ab6882da4e25329952262b056057f9331",
+        "title": "What's Cooking in the Lehigh Valley? A Nearly 2M-Square-Foot Food & Beverage Manufacturing Boom - Lehigh Valley Economic",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -828,36 +890,6 @@
         "title": "Industrial developments rising in Lake County as need for flex space spurs new projects - GrowthSpotter",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_title"
-      },
-      {
-        "id": "1a9d096415c349bf7f65477ed2bce3b1a2e9ac74",
-        "title": "Warehouse being built on former Mack Trucks property in Allentown - Lehigh Valley Business",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "4e4df4f983782835ac0d6975b931136b878b5683",
-        "title": "Glenmark Pharmaceuticals Opens Largest North American Distribution Center in PA - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
-      },
-      {
-        "id": "0ce607f89fbe8bbaa1d1b514277d9839710cdbb1",
-        "title": "AI Industrial Demand Faces Doubts From Goldman and Apollo",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "f8ebb4dea2a3d482d7dccc23999d86725763b62c",
-        "title": "Outpost Acquires Two IOS Facilities Near Shipping Corridors in New Jersey",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "2d75705e68a9df33b57057ffaa162b28c170a0ec",
-        "title": "Economists Question How Long AI Can Fuel Industrial Real Estate Demand",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
       }
     ]
   },

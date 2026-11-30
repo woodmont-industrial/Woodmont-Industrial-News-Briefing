@@ -1,31 +1,6 @@
 {
-  "updatedAt": "2026-11-27T13:00:53.923Z",
+  "updatedAt": "2026-11-30T13:00:36.090Z",
   "history": [
-    {
-      "date": "2026-07-24",
-      "runId": "2026-07-24-1159",
-      "score": 92,
-      "outOf10": 9.2,
-      "grade": "A",
-      "itemCount": 8,
-      "breakdown": {
-        "coverage": 30,
-        "freshness": 17.2,
-        "regional": 25,
-        "relevanceIntegrity": 20
-      },
-      "age": {
-        "fresh": 7,
-        "deep": 6,
-        "reserve": 0
-      },
-      "delivery": {
-        "score": 100,
-        "grade": "A"
-      },
-      "supply": "Rich",
-      "penalties": []
-    },
     {
       "date": "2026-07-27",
       "runId": "2026-07-27-1135",
@@ -2681,6 +2656,37 @@
       },
       "supply": "Rich",
       "penalties": []
+    },
+    {
+      "date": "2026-11-30",
+      "runId": "2026-11-30-1300",
+      "scoringVersion": "2026-10-30-shared-geography-v1",
+      "score": 74,
+      "outOf10": 7.4,
+      "grade": "C",
+      "itemCount": 6,
+      "breakdown": {
+        "coverage": 24,
+        "freshness": 12.2,
+        "regional": 20.8,
+        "relevanceIntegrity": 20
+      },
+      "age": {
+        "fresh": 2,
+        "deep": 4,
+        "reserve": 4
+      },
+      "delivery": {
+        "score": 100,
+        "grade": "A"
+      },
+      "supply": "Rich",
+      "penalties": [
+        {
+          "type": "weak_item",
+          "points": 3
+        }
+      ]
     }
   ]
 }
