@@ -13,14 +13,14 @@ try {
     const diag = new DiagnosticContext({ isFriday: false });
     const quality = computeNewsletterScore(diag.toJSON(), { relevant: [], transactions: [], availabilities: [], people: [] },
         { sigOf: () => [], recentSigs: new Set() });
-    assert.equal(quality.scoringVersion, '2026-10-30-shared-geography-v1');
+    assert.equal(quality.scoringVersion, '2026-12-01-section-depth-v1');
     writeQualityHistory(root, '2026-11-02', '2026-11-02-1200', quality);
     const history = JSON.parse(fs.readFileSync(path.join(root, 'quality-scores.json'), 'utf8')).history;
     assert.deepEqual(history[0], old, 'the previous score record remains unchanged');
     assert.equal(history[1].scoringVersion, quality.scoringVersion);
     const methodsPath = path.join(root, 'quality-score-methods.csv');
     const methods = fs.readFileSync(methodsPath, 'utf8');
-    assert.equal(methods, 'date,runId,scoringVersion\n2026-10-30,2026-10-30-1200,legacy-unversioned\n2026-11-02,2026-11-02-1200,2026-10-30-shared-geography-v1\n');
+    assert.equal(methods, 'date,runId,scoringVersion\n2026-10-30,2026-10-30-1200,legacy-unversioned\n2026-11-02,2026-11-02-1200,2026-12-01-section-depth-v1\n');
     assert.equal(fs.readFileSync(path.join(root, 'quality-scores.csv'), 'utf8').split('\n')[0].split(',').length, 23,
         'existing Power BI quality CSV columns remain stable');
     regenerateQualityCsv(root);
