@@ -247,6 +247,7 @@ jobs:
       - run: node --import tsx src/server/relevant-editorial.test.ts
       - run: node --import tsx src/server/newsletter-backfill.test.ts
       - run: node --import tsx src/server/newsletter-summary-render.test.ts
+      - run: node --import tsx src/server/thin-edition.test.ts
 
       - name: Replay five archived sends without delivery
         run: node --import tsx scripts/replay-newsletter-quality.ts

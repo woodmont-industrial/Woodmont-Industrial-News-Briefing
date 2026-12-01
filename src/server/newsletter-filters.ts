@@ -24,7 +24,7 @@ import {
     RELEVANT_KEYWORDS, PEOPLE_ACTION_KEYWORDS, INDUSTRIAL_CONTEXT_KEYWORDS,
     TRANSACTION_ACTION_WORDS, APPROVAL_KEYWORDS, EXCLUDE_FROM_PEOPLE,
     APPROVED_DOMAINS, REGIONAL_SOURCES, BROKERAGE_SOURCES,
-    isStrictlyIndustrial,
+    isStrictlyIndustrial, OUT_OF_MARKET_KEYWORDS,
     hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent
 } from '../shared/region-data.js';
 
@@ -1312,4 +1312,50 @@ export function sortByDealThenDate(a: NormalizedItem, b: NormalizedItem): number
     const scoreB = getDealScore(b);
     if (scoreB !== scoreA) return scoreB - scoreA;
     return new Date(b.pubDate || 0).getTime() - new Date(a.pubDate || 0).getTime();
+}
+
+// === FINAL GATE (shared) ===
+// The allowlist a story must pass to ship: target region, trusted source, or national
+// macro topic, plus the industrial, data-center and LoopNet checks. It lives here so the
+// fill steps (backfill, reserve, thin-send padding) can apply it BEFORE they count a story
+// toward a section minimum. 2026-12-01 padded the edition 6 -> 10 with reserve stories that
+// the final gate then removed, and the send shipped 2 stories.
+
+export const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rates?|absorption|industrial market|warehouse market|warehouse demand|logistics market|reit|industrial reit|supply chain|freight market|e-commerce|automation|robotics|build-to-suit|spec development|industrial outlook|market report|quarterly report|national industrial|us industrial|u\.s\. industrial|industrial sector|logistics sector|warehouse sector|industrial fund|industrial portfolio|industrial real estate|warehouse real estate|big.?box|shallow.?bay|last.?mile|cold storage market)\b/i;
+
+export type FinalGateSection = 'Relevant' | 'Transactions' | 'Availabilities' | 'People';
+export type FinalGateBlock =
+    | 'non-story'
+    | 'DC out-of-region project'
+    | 'DC exception outside Relevant'
+    | 'not industrial'
+    | 'non-target US region, no NJ/PA/FL'
+    | 'no target region, not trusted source, not macro'
+    | 'LoopNet non-target';
+
+/** Why the final gate would remove this story from `section`, or null if it ships.
+ *  Pure: no logging, no description cleanup. The Relevant editorial verdict is checked
+ *  by the caller (it depends on the send's current verdict index). `trustedSources` is the
+ *  send's TRUSTED_DIRECT_SOURCES (kept in email.ts); pass an empty set to admit a story only
+ *  on region or macro grounds. */
+export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
+    trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (isNonStoryArtifact(a.title || '')) return 'non-story';
+    const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
+    const url = (a.link || (a as any).url || '').toLowerCase();
+    const source = (a.source || (a as any)._source?.website || '').toLowerCase();
+
+    if (dcVerdictOf(a) === 'reject-oor') return 'DC out-of-region project';
+    if (isDcExceptionItem(a) && section !== 'Relevant') return 'DC exception outside Relevant';
+    if (!isStrictlyIndustrial(text)) return 'not industrial';
+
+    const hasTargetRegion = isTargetRegion(a);
+    const isTrustedSource = trustedSources.has(source) ||
+        [...trustedSources].some(d => url.includes(d));
+    const isNationalMacro = NATIONAL_MACRO_PATTERN.test(text);
+
+    if (!hasTargetRegion && OUT_OF_MARKET_KEYWORDS.some(kw => text.includes(kw))) return 'non-target US region, no NJ/PA/FL';
+    if (!hasTargetRegion && !isTrustedSource && !isNationalMacro) return 'no target region, not trusted source, not macro';
+    if (/loopnet/i.test(a.title || '') && !hasTargetRegion) return 'LoopNet non-target';
+    return null;
 }

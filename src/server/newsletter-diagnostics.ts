@@ -183,6 +183,9 @@ export interface NewsletterQuality {
     age: { fresh: number; deep: number; reserve: number }; // ≤72h / 3-30d / reserve backfill
     delivery: { score: number; grade: string };            // Delivery Reliability (shown beside)
     supply: 'Rich' | 'Normal' | 'Thin';                    // Supply Conditions this run
+    // What readers actually received (2026-12-01). `supply` measures the 30-day market and can
+    // read Rich while the edition ships 2 stories; this keeps the two from being confused.
+    edition?: { stories: number; sectionsFilled: number; thin: boolean };
     penalties: QualityPenalty[];
     notes: string[];
     // DUAL-SCORE (2026-08-07) — ADDITIVE observability. `score`/`grade` above are the UNCHANGED
@@ -274,6 +277,18 @@ export function recordCrossDayPoolRepeatSuppressed(item: any, reason: string): v
 const COVERAGE_WEIGHTS: Record<Section, number> = {
     transactions: 10, relevant: 8, availabilities: 6, people: 6,
 };
+// Section depth (2026-12-01): a section earns its full coverage weight only when it carries
+// the send's minimum (mirrors MIN_* in email.ts). One story in Relevant used to earn all 8
+// points, so the 2-story 12/1 edition scored 77/C, above the 4- and 6-story sends before it.
+export const SECTION_TARGET: Record<Section, number> = {
+    relevant: 4, transactions: 4, availabilities: 1, people: 2,
+};
+export const sectionDepth = (s: Section, n: number): number => Math.min(1, Math.max(0, n) / SECTION_TARGET[s]);
+// Fewer stories than this reads as a thin edition regardless of market supply. Freshness and
+// regional targeting are per-story averages, so two fresh NJ stories would otherwise still
+// grade C; a thin edition is capped at a D and the capped points are recorded as a penalty.
+export const THIN_EDITION_STORIES = 5;
+export const THIN_EDITION_MAX_SCORE = 69;
 // Freshness weight per backfill tier.
 const TIER_WEIGHTS: Record<keyof SectionFunnel['tierFill'], number> = {
     tier1_24h: 1.0, tier2_48h_72h: 0.85, tier3_30d_deep: 0.5, tier4_reserve: 0.3, tier5_manual_include: 0.7,
@@ -290,7 +305,7 @@ const PENALTY = { broken: 8, dupInSend: 6, repeatCrossDay: 3, weak: 3, leak: 12,
 // scheduler took over (6:15 build -> 8:00 send).
 export const DELIVERY_TARGET = { hour: 8, minute: 0 };
 export const DELIVERY_TARGET_LABEL = '8:00 AM ET';
-export const QUALITY_SCORING_VERSION = '2026-10-30-shared-geography-v1';
+export const QUALITY_SCORING_VERSION = '2026-12-01-section-depth-v1';
 const TIMING = { graceMinutes: 30, minutesPerPoint: 15, lateCap: 10 };
 
 // National macro industrial framing (acceptable, partial credit).
@@ -403,9 +418,10 @@ export function computeNewsletterScore(
     const excusedSections: string[] = [];  // empty AND no supply → partial credit
     for (const s of order) {
         const w = COVERAGE_WEIGHTS[s];
-        const filled = (selected[s] || []).length > 0;
+        const n = (selected[s] || []).length;
+        const filled = n > 0;
         const supplyN = payload.sections[s]?.supplyCandidates ?? 0;
-        if (filled) coverage += w;
+        if (filled) coverage += w * sectionDepth(s, n);
         else if (supplyN > 0) emptySections.push(s);            // charged: +0
         else { excusedSections.push(s); coverage += EXCUSE_FRACTION * w; }
     }
@@ -520,7 +536,12 @@ export function computeNewsletterScore(
 
     // Headline = Content Quality.
     const positive = coverage + freshness + regional + relevanceIntegrity;
-    const score = Math.max(0, Math.min(100, Math.round(positive - contentPenaltyTotal)));
+    let score = Math.max(0, Math.min(100, Math.round(positive - contentPenaltyTotal)));
+    if (itemCount > 0 && itemCount < THIN_EDITION_STORIES && score > THIN_EDITION_MAX_SCORE) {
+        penalties.push({ type: 'thin_edition', points: score - THIN_EDITION_MAX_SCORE,
+            detail: `Only ${itemCount} stor${itemCount === 1 ? 'y' : 'ies'} shipped (under ${THIN_EDITION_STORIES}); capped at ${THIN_EDITION_MAX_SCORE}` });
+        score = THIN_EDITION_MAX_SCORE;
+    }
     const grade = gradeOf(score);
 
     // Delivery Reliability — 100 minus timing penalties (shown beside, NOT blended in).
@@ -562,7 +583,7 @@ export function computeNewsletterScore(
     let filledWeight = 0, ctrlWeight = 0;
     for (const s of order) {
         const st = supplyStatus[s];
-        if (st === 'FILLED') { filledWeight += COVERAGE_WEIGHTS[s]; ctrlWeight += COVERAGE_WEIGHTS[s]; }
+        if (st === 'FILLED') { filledWeight += COVERAGE_WEIGHTS[s] * sectionDepth(s, (selected[s] || []).length); ctrlWeight += COVERAGE_WEIGHTS[s]; }
         else if (st === 'SELECTION_GAP' || st === 'QUALITY_REJECTED') { ctrlWeight += COVERAGE_WEIGHTS[s]; }
         // NO_FRESH_SUPPLY: excluded from both numerator and denominator (uncontrollable).
     }
@@ -591,6 +612,11 @@ export function computeNewsletterScore(
     const sectionsFilled = order.filter(s => supplyStatus[s] === 'FILLED').length;
     const sectionSupplyCondition: 'FULL' | 'PARTIAL' | 'SPARSE' =
         sectionsFilled === 4 ? 'FULL' : sectionsFilled >= 2 ? 'PARTIAL' : 'SPARSE';
+    const sectionsWithStories = order.filter(s => (selected[s] || []).length > 0).length;
+    const edition = { stories: itemCount, sectionsFilled: sectionsWithStories, thin: itemCount < THIN_EDITION_STORIES };
+    if (edition.thin && itemCount > 0) {
+        notes.push(`Thin edition: ${itemCount} stor${itemCount === 1 ? 'y' : 'ies'} across ${sectionsWithStories} of 4 sections`);
+    }
 
     return {
         scoringVersion: QUALITY_SCORING_VERSION,
@@ -607,6 +633,7 @@ export function computeNewsletterScore(
         age: { fresh: freshItems, deep: deepItems, reserve: reserveItems },
         delivery: { score: deliveryScore, grade: gradeOf(deliveryScore) },
         supply,
+        edition,
         penalties, notes,
     };
 }
