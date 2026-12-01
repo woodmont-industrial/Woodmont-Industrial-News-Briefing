@@ -1,18 +1,18 @@
 {
-  "runId": "2026-11-30-1300",
-  "generatedAt": "2026-11-30T13:00:34.269Z",
+  "runId": "2026-12-01-1300",
+  "generatedAt": "2026-12-01T13:00:32.048Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 285,
-      "inWindow": 1,
-      "regionPass": 1,
+      "loaded": 288,
+      "inWindow": 3,
+      "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 3,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 4,
-      "supplyCandidates": 84,
+      "selected": 1,
+      "supplyCandidates": 83,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -40,24 +40,24 @@
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 3,
+        "tier2_48h_72h": 3,
+        "tier3_30d_deep": 2,
         "tier4_reserve": 4,
         "tier5_manual_include": 0
       },
-      "underfilled": false,
-      "underfillReason": null
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 285,
-      "inWindow": 1,
-      "regionPass": 1,
+      "loaded": 288,
+      "inWindow": 2,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
-      "supplyCandidates": 4,
+      "supplyCandidates": 3,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -70,7 +70,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 0,
+        "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -94,15 +94,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 285,
+      "loaded": 288,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 47,
+      "selected": 0,
+      "supplyCandidates": 46,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -131,15 +131,15 @@
       "tierFill": {
         "tier1_24h": 0,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": false,
-      "underfillReason": null
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 285,
+      "loaded": 288,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -185,44 +185,16 @@
     }
   },
   "perFeedBySection": {
-    "areadevelopment.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
     "news.google.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 4,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 2,
-        "transactions": 1,
-        "availabilities": 1,
-        "people": 0
-      }
-    },
-    "credaily.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
+      "selected": 2,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
         "relevant": 1,
-        "transactions": 0,
+        "transactions": 1,
         "availabilities": 0,
         "people": 0
       }
@@ -237,32 +209,32 @@
   },
   "quality": {
     "scoringVersion": "2026-10-30-shared-geography-v1",
-    "score": 74,
-    "outOf10": 7.4,
+    "score": 77,
+    "outOf10": 7.7,
     "grade": "C",
-    "itemCount": 6,
-    "operationalScore": 74,
+    "itemCount": 2,
+    "operationalScore": 77,
     "operationalGrade": "C",
-    "editorialQualityScore": 80,
+    "editorialQualityScore": 89,
     "editorialGrade": "B",
-    "coverageSupplyScore": 80,
+    "coverageSupplyScore": 60,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "FILLED",
+      "availabilities": "NO_FRESH_SUPPLY",
       "people": "NO_FRESH_SUPPLY"
     },
-    "sectionsFilled": 3,
+    "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 24,
-      "freshness": 12.2,
-      "regional": 20.8,
+      "coverage": 18,
+      "freshness": 14,
+      "regional": 25,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 2,
-      "deep": 4,
+      "fresh": 4,
+      "deep": 2,
       "reserve": 4
     },
     "delivery": {
@@ -270,15 +242,9 @@
       "grade": "A"
     },
     "supply": "Rich",
-    "penalties": [
-      {
-        "type": "weak_item",
-        "points": 3,
-        "detail": "Borderline / off-topic: \"Manufacturing Adds 72K Jobs, but Degrees Now Mat\""
-      }
-    ],
+    "penalties": [],
     "notes": [
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people"
     ]
   },
   "logicImpact": {
@@ -289,8 +255,26 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 116,
+    "crossDayPoolRepeatsSuppressed": 120,
     "audit": [
+      {
+        "id": "54481f75ba7fe6796923769d7192ce8c9f76279f",
+        "title": "Blackstone Sells Amazon Warehouse in South Florida",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
+        "id": "d8e03b8cb5828a025a2c92aa421aefd4eed6d894",
+        "title": "Amneal Pharmaceuticals Expands Piscataway, New Jersey, Manufacturing Operations",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "7e895e0993ff7a03b1037520d0fb86b8b0391f4b",
+        "title": "Prologis Sells Lehigh Valley Warehouse to Fluidstack for $163M - Yahoo Finance",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "7743856100c8847758d7d54b72d0f1782c0c1520",
         "title": "Prologis sells industrial facility to Fluidstack for data center in Pennsylvania - Data Center Dynamics",
@@ -318,6 +302,12 @@
       {
         "id": "18823c3f03502a27b621fa3eb89be268bcd54b48",
         "title": "Data Center Suppliers Now Drive 14% of Industrial Leasing",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "1f448d2d2911bdd4154e3f37f58206772a0d4417",
+        "title": "Data Center Developer Pitched Free Home Wi-Fi to Historic Black Town in Florida - Then Offered a Single Roof Antenna Ins",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -486,6 +476,12 @@
       {
         "id": "c485c4c97f2e225cc1d01511536deb42ee7acc2d",
         "title": "Sayreville Planning Board approves warehouse redevelopment at former Sunshine Biscuit site - News12 | New Jersey",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "73f73dac65b4d322660707d8d8f5f2233d3f1b77",
+        "title": "Manufacturing Adds 72K Jobs, but Degrees Now Matter",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -778,6 +774,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "41996da43cfa4627ba320868f42a6ee43236fc60",
+        "title": "From Investment to Implementation: Navigating Pennsylvania’s AI Data Center Buildout in an Ever-Changing Legal Landscape",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "3b62d628c292b66a2734a01a1a6d1a24cca0dbe4",
         "title": "Does Florida Tax Commercial Rent? What Fort Myers and Cape Coral Warehouse Tenants Should Know - PRLog",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -832,6 +834,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "130e214e09fa3c9de233c4a57f70e1bf792ccf8a",
+        "title": "Industrial For Lease — 4995 NW 77th Ave, Doral, FL 33166, USA | United States - Colliers",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "149de9a9c345109afe94b51ea65c362516ceda79",
         "title": "JLL Arranges Permanent Financing for 124,720 SF Industrial Building in Edison, New Jersey - REBusinessOnline",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -848,48 +856,6 @@
         "title": "Fragrance distributor buys 63,000 sq. ft. Edison warehouse for $18.1 million - Real Estate NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
-      },
-      {
-        "id": "4a3f807a3eda5eeb55467e5b1d1d7b2dbc32ac22",
-        "title": "VanTrust plans next wave of industrial development across Northeast Florida - The Business Journals",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "c902a7db2c24be852c78d524d871e9314629fc99",
-        "title": "Pittsburgh City Paper launches program to turn old newspaper distribution boxes into public art - WPXI",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "35ddcc43f4dc72a604ddbd2cd90b49b7fefd1e07",
-        "title": "Industrial Property on Northwest South River Drive Miami - Traded",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "18d8694a8b417af687fc30cb2c0c1c7bb66246aa",
-        "title": "JLL, NAI Hanson Arrange Sale of Northern NJ IOS Portfolio - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "d5159f84b493068d8daf71618898e7839baeca02",
-        "title": "Wells Fargo Supplies $133M Refi for Miami-Dade Industrial Campus",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "3a749d0878f48af89cfcd529489ad10c14d5ba88",
-        "title": "Stock Sell-Off, Bond Market Jitters Signal Financing Trouble For AI Data Centers",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "31acb678c23fb54cc22d7f9b9954388d4f201b12",
-        "title": "Industrial developments rising in Lake County as need for flex space spurs new projects - GrowthSpotter",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_title"
       }
     ]
   },
