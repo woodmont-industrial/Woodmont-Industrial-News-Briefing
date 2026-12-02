@@ -1,14 +1,14 @@
 {
-  "runId": "2026-12-01-1300",
-  "generatedAt": "2026-12-01T13:00:32.048Z",
+  "runId": "2026-12-02-1300",
+  "generatedAt": "2026-12-02T13:00:31.328Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 288,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 299,
+      "inWindow": 4,
+      "regionPass": 4,
       "industrialPass": 0,
-      "sectionPass": 3,
+      "sectionPass": 4,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
@@ -40,8 +40,8 @@
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 3,
-        "tier3_30d_deep": 2,
+        "tier2_48h_72h": 4,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 4,
         "tier5_manual_include": 0
       },
@@ -49,9 +49,9 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 288,
-      "inWindow": 2,
-      "regionPass": 2,
+      "loaded": 299,
+      "inWindow": 4,
+      "regionPass": 3,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
@@ -59,7 +59,7 @@
       "selected": 1,
       "supplyCandidates": 3,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -80,7 +80,8 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
+        "CATEGORY_MISMATCH": 0,
+        "WOODMONT_RUBRIC_REJECT": 1
       },
       "nearMisses": [],
       "tierFill": {
@@ -94,7 +95,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 288,
+      "loaded": 299,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -102,7 +103,7 @@
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 46,
+      "supplyCandidates": 50,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -139,8 +140,8 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 288,
-      "inWindow": 0,
+      "loaded": 299,
+      "inWindow": 1,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
@@ -149,7 +150,7 @@
       "selected": 0,
       "supplyCandidates": 2,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -189,11 +190,25 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 2,
+      "selected": 1,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
         "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Google News Broward County FL": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 0,
         "transactions": 1,
         "availabilities": 0,
         "people": 0
@@ -209,32 +224,32 @@
   },
   "quality": {
     "scoringVersion": "2026-10-30-shared-geography-v1",
-    "score": 77,
-    "outOf10": 7.7,
+    "score": 78,
+    "outOf10": 7.8,
     "grade": "C",
     "itemCount": 2,
-    "operationalScore": 77,
+    "operationalScore": 78,
     "operationalGrade": "C",
-    "editorialQualityScore": 89,
+    "editorialQualityScore": 82,
     "editorialGrade": "B",
     "coverageSupplyScore": 60,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
       "availabilities": "NO_FRESH_SUPPLY",
-      "people": "NO_FRESH_SUPPLY"
+      "people": "QUALITY_REJECTED"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
       "coverage": 18,
-      "freshness": 14,
+      "freshness": 14.9,
       "regional": 25,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 4,
-      "deep": 2,
+      "fresh": 5,
+      "deep": 1,
       "reserve": 4
     },
     "delivery": {
@@ -244,7 +259,8 @@
     "supply": "Rich",
     "penalties": [],
     "notes": [
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people"
+      "Empty — fresh supply rejected by section gates (quality): people",
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities"
     ]
   },
   "logicImpact": {
@@ -262,6 +278,18 @@
         "title": "Blackstone Sells Amazon Warehouse in South Florida",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_signature"
+      },
+      {
+        "id": "ac5a06279b78f2e5f0f1bde6fd174a3725b6c55d",
+        "title": "Judge Orders South Brunswick To Allow Warehouses In New LI-5 Zone - Patch",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "53de3341a17d8a4d223426c6e34e950faaa9f546",
+        "title": "Terreno Realty Completes $51.3 Million Industrial Development in Hialeah, Florida - citybiz",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
       },
       {
         "id": "d8e03b8cb5828a025a2c92aa421aefd4eed6d894",
@@ -666,6 +694,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "476d638633670facc961f67e198412cb55e1960e",
+        "title": "555 Rt 57 W, Port Murray, NJ 07865 - Industrial for Lease - LoopNet",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "5d29d844e60912f3db26456054c5a46f404074ef",
         "title": "Prologis Says Industrial Rents Must Rise 27% Before New Construction Makes Sense",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -836,24 +870,6 @@
       {
         "id": "130e214e09fa3c9de233c4a57f70e1bf792ccf8a",
         "title": "Industrial For Lease — 4995 NW 77th Ave, Doral, FL 33166, USA | United States - Colliers",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "149de9a9c345109afe94b51ea65c362516ceda79",
-        "title": "JLL Arranges Permanent Financing for 124,720 SF Industrial Building in Edison, New Jersey - REBusinessOnline",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5d9ff552063c2e45ccba5dd411994fcd913e29da",
-        "title": "Terreno Realty Signs 82,000-Square-Foot Industrial Lease in Avenel, New Jersey - citybiz",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "e8472c0e67a351acaa8c5b1b84f8702ce03741a2",
-        "title": "Fragrance distributor buys 63,000 sq. ft. Edison warehouse for $18.1 million - Real Estate NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
