@@ -1,10 +1,12 @@
 import { NormalizedItem } from '../types/index.js';
+import { newsletterWebSettings } from './newsletter-web.js';
 import { getPublisherName } from '../shared/publisher-name.js';
 
 // Build HTML briefing in required format. Expects sections with arrays of items: { title, link, publisher, author, pubDate, description }
 export function buildBriefing({ relevant = [], transactions = [], availabilities = [], people = [] }: { relevant?: NormalizedItem[]; transactions?: NormalizedItem[]; availabilities?: NormalizedItem[]; people?: NormalizedItem[] }, period: string = "Current Period") {
     // Calculate date range for the header
     const now = new Date();
+    const { dashboardUrl } = newsletterWebSettings();
 
     // Parse period - supports "48 hours", "7 days", etc.
     let hoursBack = 48; // default 48 hours
@@ -98,7 +100,6 @@ export function buildBriefing({ relevant = [], transactions = [], availabilities
 
             // Create tracking keyword from publisher/source
             const trackKeyword = encodeURIComponent(publisher.toLowerCase().replace(/[^a-z0-9]/g, '-'));
-            const webAppUrl = 'https://woodmont-industrial.github.io/Woodmont-Industrial-News-Briefing';
 
             return `<div class="article-card">
                 <div class="article-title-header">
@@ -117,8 +118,8 @@ export function buildBriefing({ relevant = [], transactions = [], availabilities
                     </div>
                     <div class="action-buttons-inline">
                         <a href="${link}" class="read-more-btn" target="_blank">Read Full Article →</a>
-                        <a href="${webAppUrl}?action=track&keyword=${trackKeyword}" class="action-btn btn-track" target="_blank">✅ Track</a>
-                        <a href="${webAppUrl}?action=ignore&keyword=${trackKeyword}" class="action-btn btn-ignore" target="_blank">🚫 Ignore</a>
+                        ${dashboardUrl ? `<a href="${dashboardUrl}?action=track&keyword=${trackKeyword}" class="action-btn btn-track" target="_blank">✅ Track</a>
+                        <a href="${dashboardUrl}?action=ignore&keyword=${trackKeyword}" class="action-btn btn-ignore" target="_blank">🚫 Ignore</a>` : ''}
                     </div>
                 </div>
             </div>`;

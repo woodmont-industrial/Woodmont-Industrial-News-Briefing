@@ -43,6 +43,9 @@ jobs:
           node --import tsx src/build/site-archive.test.ts
           node --import tsx src/build/site-archive-isolation.test.ts
 
+      - name: Test newsletter rendering without Pages
+        run: node --import tsx src/server/newsletter-web.test.ts
+
       - name: Test engineering changelog datasets
         run: node scripts/engineering-changelog.test.mjs
 
@@ -53,6 +56,8 @@ jobs:
   build:
     runs-on: ubuntu-24.04  # Playwright 1.57 cannot install Chromium on ubuntu-latest (26.04)
     name: Build
+    env:
+      RUN_LIVE_BUILD: ${{ vars.NEWSLETTER_CI_MODE != 'lean' || github.event_name == 'workflow_dispatch' }}
     steps:
       - name: Checkout
         uses: actions/checkout@v4
@@ -66,15 +71,25 @@ jobs:
       - name: Install dependencies
         run: npm install
 
+      - name: Check deterministic build outputs in lean mode
+        if: env.RUN_LIVE_BUILD == 'false'
+        run: |
+          node --import tsx src/build/site-archive.test.ts
+          node --import tsx src/build/site-archive-isolation.test.ts
+          echo "Live source and browser build deferred to manual CI." >> "$GITHUB_STEP_SUMMARY"
+
       - name: Install Playwright browsers
+        if: env.RUN_LIVE_BUILD == 'true'
         run: npx playwright install chromium --with-deps
 
       - name: Build static files
+        if: env.RUN_LIVE_BUILD == 'true'
         run: npm run build-static
         timeout-minutes: 10
         continue-on-error: true
 
       - name: Verify build output
+        if: env.RUN_LIVE_BUILD == 'true'
         run: |
           if [ -d "docs" ]; then
             echo "✅ Build completed successfully"

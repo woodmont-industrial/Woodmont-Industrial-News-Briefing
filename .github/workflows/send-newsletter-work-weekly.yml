@@ -41,6 +41,9 @@ jobs:
       - name: Send Work Weekly Newsletter
         env:
           # Primary: Power Automate Webhook (corporate O365 email)
+          NEWSLETTER_WEB_MODE: ${{ vars.NEWSLETTER_WEB_MODE }}
+          NEWSLETTER_LOGO_URL: ${{ vars.NEWSLETTER_LOGO_URL }}
+          NEWSLETTER_ARCHIVE_URL: ${{ vars.NEWSLETTER_ARCHIVE_URL }}
           WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
           WEBHOOK_SECRET: ${{ secrets.WEBHOOK_SECRET }}
           EMAIL_TO: ${{ secrets.EMAIL_TO }}
