@@ -6,6 +6,7 @@
 import { NormalizedItem } from '../types/index.js';
 import { getPublisherName } from '../shared/publisher-name.js';
 import { escapeHtml, escapeAttr, safeUrl } from '../shared/html-escape.js';
+import { newsletterWebSettings } from './newsletter-web.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
 
 // Known paywalled sources
@@ -56,7 +57,7 @@ export function buildWorkBriefing(
     });
     const isFriday = today.getDay() === 5;
 
-    const actionUrl = 'https://woodmont-industrial.github.io/Woodmont-Industrial-News-Briefing/index.html';
+    const { dashboardUrl, logoUrl, archiveUrl } = newsletterWebSettings();
 
     const extractTrackKeyword = (title: string): string => {
         const companyMatch = title.match(/[A-Z][a-z]+(?:\s+[A-Z][a-z]+)+/);
@@ -197,10 +198,11 @@ export function buildWorkBriefing(
 
         // Action links
         const trackKeyword = extractTrackKeyword(title);
-        const trackUrl = `${actionUrl}?action=track&keyword=${encodeURIComponent(trackKeyword)}`;
+        const actionUrl = dashboardUrl ? dashboardUrl + '/index.html' : null;
+        const trackUrl = actionUrl ? `${actionUrl}?action=track&keyword=${encodeURIComponent(trackKeyword)}` : null;
         const articleId = encodeURIComponent(url);
         const titleParam = encodeURIComponent(title.substring(0, 80));
-        const ignoreUrl = `${actionUrl}?action=ignore&articleId=${articleId}&title=${titleParam}`;
+        const ignoreUrl = actionUrl ? `${actionUrl}?action=ignore&articleId=${articleId}&title=${titleParam}` : null;
         const shareSubject = encodeURIComponent(`FW: ${title}`);
         const shareBody = encodeURIComponent(`Thought you'd find this relevant:\n\n${title}\n${url}`);
         const shareUrl = `mailto:?subject=${shareSubject}&body=${shareBody}`;
@@ -211,11 +213,12 @@ export function buildWorkBriefing(
         const publisherTag = publisher ? `<span style="color: #777; font-size: 12px;">(${escapeHtml(publisher)})</span> ` : '';
         // safeUrl rejects non-http(s) (data:, javascript:, etc.) → '#'.
         const sourceHref = safeUrl(url);
-        const trackHref = safeUrl(trackUrl);
-        const ignoreHref = safeUrl(ignoreUrl);
+        const actions = trackUrl && ignoreUrl
+            ? ` <a href="${escapeAttr(trackUrl)}" style="color: #10b981; text-decoration: none;">[Track]</a> <a href="${escapeAttr(ignoreUrl)}" style="color: #dc2626; text-decoration: none;">[Ignore]</a>`
+            : '';
 
         return `<li style="margin-bottom: 14px; line-height: 1.5; color: #333;">
-            ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'} <a href="${escapeAttr(trackHref)}" style="color: #10b981; text-decoration: none;">[Track]</a> <a href="${escapeAttr(ignoreHref)}" style="color: #dc2626; text-decoration: none;">[Ignore]</a>
+            ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${actions}
         </li>`;
     };
 
@@ -256,10 +259,9 @@ export function buildWorkBriefing(
 
         <!-- Logo (centered, top) -->
         <div style="text-align: center; margin: 0 0 20px 0;">
-            <img src="https://woodmont-industrial.github.io/Woodmont-Industrial-News-Briefing/assets/woodmont-logo.jpg"
-                 alt="Woodmont Industrial Partners"
-                 width="220"
-                 style="max-width: 220px; height: auto; display: inline-block; border: 0;">
+            ${logoUrl ? `<img src="${escapeAttr(logoUrl)}" alt="Woodmont Industrial Partners" width="220"
+                 style="max-width: 220px; height: auto; display: inline-block; border: 0;">`
+                : '<strong style="color: #1e3a5f; font-size: 17px;">Woodmont Industrial Partners</strong>'}
         </div>
 
         <!-- Header -->
@@ -267,7 +269,8 @@ export function buildWorkBriefing(
             ${headerTitle}
         </h1>
         <p style="margin: 0 0 15px 0; font-size: 14px; color: #333; text-align: center;">
-            <strong>Date:</strong> ${formattedDate}
+            <strong>Date:</strong> ${formattedDate}${archiveUrl
+                ? ` · <a href="${escapeAttr(archiveUrl)}" style="color: #2563eb;">Open internal briefing archive</a>` : ''}
         </p>
         <hr style="border: none; border-top: 2px solid #2563eb; margin: 0 0 25px 0;">
 

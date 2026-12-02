@@ -1,5 +1,6 @@
 import { NormalizedItem } from '../types/index.js';
 import { getPublisherName } from '../shared/publisher-name.js';
+import { newsletterWebSettings } from './newsletter-web.js';
 import { escapeHtml, escapeAttr, safeUrl } from '../shared/html-escape.js';
 
 /**
@@ -40,7 +41,7 @@ export function buildGothBriefing(
     const dateRange = `${startDate.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })} – ${now.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' })}`;
 
     // Dashboard URL for tracking links
-    const dashboardUrl = 'https://woodmont-industrial.github.io/Woodmont-Industrial-News-Briefing';
+    const { dashboardUrl } = newsletterWebSettings();
 
     // Extract a trackable keyword from title
     const extractTrackKeyword = (title: string): string => {
@@ -73,16 +74,15 @@ export function buildGothBriefing(
 
         // Create tracking link
         const trackKeyword = extractTrackKeyword(title);
-        const trackUrl = `${dashboardUrl}?track=${encodeURIComponent(trackKeyword)}`;
+        const trackUrl = dashboardUrl ? `${dashboardUrl}?track=${encodeURIComponent(trackKeyword)}` : null;
 
         const safeHref = safeUrl(url);
-        const safeTrackHref = safeUrl(trackUrl);
         return `<li style="margin-bottom: 16px; padding-bottom: 14px; border-bottom: 1px solid #e8e8e8; list-style: none;">
             <a href="${escapeAttr(safeHref)}" style="color: #1e3c72; text-decoration: none; font-weight: 600; font-size: 15px; line-height: 1.4; display: block;">${escapeHtml(title)}</a>
             ${description ? `<p style="margin: 8px 0 0 0; color: #555; font-size: 13px; line-height: 1.5;">${escapeHtml(description)}</p>` : ''}
             <div style="margin-top: 8px;">
                 <a href="${escapeAttr(safeHref)}" style="color: #2563eb; text-decoration: none; font-size: 12px;">Read at ${escapeHtml(source || 'source')} →</a>
-                <span style="font-size: 11px; margin-left: 12px;"><a href="${escapeAttr(safeTrackHref)}" style="color: #10b981; text-decoration: none;">[Track]</a> <span style="color: #999;">[Share] [Ignore]</span></span>
+                ${trackUrl ? `<span style="font-size: 11px; margin-left: 12px;"><a href="${escapeAttr(trackUrl)}" style="color: #10b981; text-decoration: none;">[Track]</a> <span style="color: #999;">[Share] [Ignore]</span></span>` : ''}
             </div>
         </li>`;
     };
