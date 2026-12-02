@@ -98,6 +98,39 @@ jobs:
                 console.log('Weekend in America/New_York — no automated send.');
                 return;
               }
+              // ---- BEGIN HOLIDAY CALENDAR (America/New_York) ----
+              // No automated send on these days; feed collection and builds keep running.
+              // A human workflow_dispatch can still send. Rule-based, so it never expires.
+              // Saturday holidays are observed Friday, Sunday holidays Monday. Keep this
+              // block identical in send-only.yml and newsletter-watchdog.yml (gate-tests).
+              // The day after Thanksgiving is deliberately NOT a holiday (11/27/2026 sent).
+              const EXTRA_NO_SEND_DATES = []; // one-off 'YYYY-MM-DD' dates, e.g. '2026-12-24'
+              const holidayOf = (d) => {
+                const y = d.getFullYear(), m = d.getMonth(), day = d.getDate();
+                const nthWeekday = (mm, wd, n) => 1 + ((wd - new Date(y, mm, 1).getDay() + 7) % 7) + 7 * (n - 1);
+                const lastWeekday = (mm, wd) => { const e = new Date(y, mm + 1, 0); return e.getDate() - ((e.getDay() - wd + 7) % 7); };
+                const observedIs = (yy, mm, dd) => {
+                  const w = new Date(yy, mm, dd).getDay();
+                  const o = new Date(yy, mm, dd + (w === 6 ? -1 : w === 0 ? 1 : 0));
+                  return o.getFullYear() === y && o.getMonth() === m && o.getDate() === day;
+                };
+                const iso = y + '-' + String(m + 1).padStart(2, '0') + '-' + String(day).padStart(2, '0');
+                if (EXTRA_NO_SEND_DATES.includes(iso)) return 'listed no-send date ' + iso;
+                if (observedIs(y, 0, 1) || observedIs(y + 1, 0, 1)) return "New Year's Day";
+                if (m === 4 && day === lastWeekday(4, 1)) return 'Memorial Day';
+                if (observedIs(y, 6, 4)) return 'Independence Day';
+                if (m === 8 && day === nthWeekday(8, 1, 1)) return 'Labor Day';
+                if (m === 10 && day === nthWeekday(10, 4, 4)) return 'Thanksgiving';
+                if (observedIs(y, 11, 25)) return 'Christmas Day';
+                return null;
+              };
+              // ---- END HOLIDAY CALENDAR ----
+              const holiday = holidayOf(ny);
+              if (holiday) {
+                core.setOutput('skip', 'true');
+                console.log(`Holiday (${holiday}) in America/New_York — no automated send.`);
+                return;
+              }
             }
             // DELIVERY-WINDOW GUARD for the external scheduler. A dispatch that
             // arrives far outside the approved window is a misconfiguration, not

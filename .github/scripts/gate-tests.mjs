@@ -387,4 +387,52 @@ const todayOf = (iso) => iso.split('T')[0];
     check('fresh receipt + open window + ALREADY SENT -> dedup still blocks', r.skip === 'true');
 }
 
+// ---- Holiday calendar (2026-12-01 review: replace the one-day Thanksgiving list) ----
+// Rule-based US holidays with weekend observance, same block in the send gate and the
+// watchdog. 8:00 AM ET is 13:00Z in EST and 12:00Z in EDT; the watchdog check is 9:30 AM ET.
+{
+    let r;
+    const est8 = (d) => d + 'T13:00:00Z', edt8 = (d) => d + 'T12:00:00Z';
+    const blocked = [
+        ['Thanksgiving 2026 (Thu 11/26)', est8('2026-11-26')],
+        ['Christmas 2026 (Fri 12/25)', est8('2026-12-25')],
+        ["New Year's Day 2027 (Fri 1/1)", est8('2027-01-01')],
+        ['Memorial Day 2027 (Mon 5/31)', edt8('2027-05-31')],
+        ['Independence Day 2027 observed (Sun 7/4 -> Mon 7/5)', edt8('2027-07-05')],
+        ['Labor Day 2027 (Mon 9/6)', edt8('2027-09-06')],
+        ['Thanksgiving 2027 (Thu 11/25) — the list no longer expires', est8('2027-11-25')],
+        ['Christmas 2027 observed (Sat 12/25 -> Fri 12/24)', est8('2027-12-24')],
+        ["New Year's Day 2028 observed (Sat 1/1 -> Fri 12/31/2027)", est8('2027-12-31')],
+    ];
+    for (const [name, at] of blocked) {
+        for (const ev of ['repository_dispatch', 'schedule', 'workflow_run']) {
+            r = await runScript(sendGate, { nowUtc: at, eventName: ev, sentFile: EMPTY });
+            check(name + ' ' + ev + ' -> blocked', r.skip === 'true');
+        }
+    }
+    const sends = [
+        ['Day after Thanksgiving 2026 (Fri 11/27) still sends', est8('2026-11-27')],
+        ['Christmas Eve 2026 (Thu 12/24) still sends', est8('2026-12-24')],
+        ['MLK Day 2027 (Mon 1/18) is not on the calendar, sends', est8('2027-01-18')],
+        ['Mon 7/5/2027 is blocked but Fri 7/2/2027 sends', edt8('2027-07-02')],
+    ];
+    for (const [name, at] of sends) {
+        r = await runScript(sendGate, { nowUtc: at, eventName: 'repository_dispatch', sentFile: EMPTY });
+        check(name, r.skip === 'false');
+    }
+    r = await runScript(sendGate, { nowUtc: est8('2026-12-25'), eventName: 'workflow_dispatch', sentFile: EMPTY });
+    check('Christmas human workflow_dispatch -> still allowed', r.skip === 'false');
+    r = await runScript(watchdog, { nowUtc: '2026-12-25T14:30:00Z', eventName: 'schedule', sentFile: EMPTY });
+    check('Christmas 9:30 AM ET watchdog unsent -> no dispatch', r.dispatches.length === 0);
+    r = await runScript(watchdog, { nowUtc: '2026-12-24T14:30:00Z', eventName: 'schedule', sentFile: EMPTY });
+    check('Christmas Eve 9:30 AM ET watchdog unsent -> dispatches', r.dispatches.length === 1);
+    const blockOf = (f) => {
+        const t = fs.readFileSync(path.join(repoRoot, f), 'utf-8').replace(/\r\n/g, '\n');
+        const m = t.match(/\/\/ ---- BEGIN HOLIDAY CALENDAR[\s\S]*?\/\/ ---- END HOLIDAY CALENDAR ----/);
+        return m ? m[0].split('\n').map(l => l.trim()).join('\n') : null;
+    };
+    const a = blockOf('.github/workflows/send-only.yml'), b = blockOf('.github/workflows/newsletter-watchdog.yml');
+    check('holiday calendar is identical in send-only.yml and newsletter-watchdog.yml', !!a && a === b);
+}
+
 console.log(`\n${pass} checks passed`);

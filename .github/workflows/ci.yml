@@ -46,6 +46,9 @@ jobs:
       - name: Test engineering changelog datasets
         run: node scripts/engineering-changelog.test.mjs
 
+      - name: Test send gates (floor, window, weekend, holiday calendar, freshness, dedup, watchdog)
+        run: node .github/scripts/gate-tests.mjs
+
   # Build verification
   build:
     runs-on: ubuntu-24.04  # Playwright 1.57 cannot install Chromium on ubuntu-latest (26.04)
