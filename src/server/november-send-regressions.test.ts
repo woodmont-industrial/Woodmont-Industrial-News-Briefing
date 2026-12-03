@@ -163,15 +163,19 @@ const staleSale = (days: number) => mapFeedItemsToArticles([{
 assert.equal(isSizeOnlyRubricRejection(staleSale(5)), true, 'a recent deal the rubric dated wrongly still runs');
 assert.equal(isSizeOnlyRubricRejection(staleSale(21)), true, 'the existing backfill window still governs a three-week-old deal');
 
-// An identical headline is a repeat for the whole 30-day send pool, not just 14 days
+// An identical headline is a repeat for the whole 60-day sent memory (2026-12-03: was 30 days,
+// which let stories sent on 11/2 and 11/3 ship again on 12/3)
 const sentDocs = fs.mkdtempSync(path.join(os.tmpdir(), 'sent-title-keys-'));
 fs.writeFileSync(path.join(sentDocs, 'sent-articles.json'), JSON.stringify({ sent: [
     { id: 'a', sentAt: daysAgo(22).slice(0, 10), titleKey: normalizeTitleKey('Example Pharma Expands Montgomery County, Pennsylvania, Manufacturing Operations') },
-    { id: 'b', sentAt: daysAgo(40).slice(0, 10), titleKey: normalizeTitleKey('Example Maker Expands Lehigh Valley, Pennsylvania, Manufacturing Operations') },
+    { id: 'c', sentAt: daysAgo(40).slice(0, 10), titleKey: normalizeTitleKey('Example Firm Expands Bucks County, Pennsylvania, Manufacturing Operations') },
+    { id: 'b', sentAt: daysAgo(70).slice(0, 10), titleKey: normalizeTitleKey('Example Maker Expands Lehigh Valley, Pennsylvania, Manufacturing Operations') },
 ] }));
 const sentKeys = loadSentTitleKeys(sentDocs);
 assert.ok(sentKeys.has(normalizeTitleKey('Example Pharma Expands Montgomery County, Pennsylvania, Manufacturing Operations')));
-assert.equal(sentKeys.size, 1, 'sends older than the 30-day pool no longer block');
+assert.ok(sentKeys.has(normalizeTitleKey('Example Firm Expands Bucks County, Pennsylvania, Manufacturing Operations')),
+    'a 40-day-old send still blocks');
+assert.equal(sentKeys.size, 2, 'sends older than the 60-day memory no longer block');
 fs.rmSync(sentDocs, { recursive: true, force: true });
 
 // A sale re-reported weeks later is one deal (East Rutherford $25M, sent October 19 and again

@@ -22,6 +22,7 @@ import {
     isTargetRegion, isNotExcludedRegion,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
     loadSentArticles, loadSentSignatures,
+    finalGateBlockReason, passesRelevantEditorialVerdict, type FinalGateSection,
 } from '../server/newsletter-filters.js';
 import { RELEVANT_KEYWORDS } from '../shared/region-data.js';
 import { extractDealSignature, extractDealSignatures } from '../shared/url-utils.js';
@@ -34,6 +35,7 @@ const RESERVE_PATH = path.join(DOCS_DIR, 'preferences', 'reserve-pool.json');
 const FEED_PATH = path.join(DOCS_DIR, 'feed.json');
 
 const WINDOW_DAYS = 90;
+const NO_TRUSTED_SOURCES: ReadonlySet<string> = new Set();
 const TOP_N_PER_SECTION = 25;
 
 interface ReserveItem {
@@ -232,7 +234,21 @@ async function main() {
     ): ReserveItem[] => {
         const inCategory = candidates.filter(a => (a as any).category === category);
         const regional = inCategory.filter(regionFilter);
-        const sectionFiltered = sectionFilter(regional);
+        // Stock only stories the send's FINAL GATE will let through. On 2026-12-01, 21 of
+        // the 25 relevant reserve items failed it (no NJ/PA/FL, trusted source or macro
+        // topic), so the reserve padded nothing that shipped. Gate before the top-N cut
+        // so the slots go to stories that can actually be sent.
+        // The reserve admits a story on region or macro grounds only (no trusted-source
+        // shortcut): stricter than the send, so everything stocked is sure to pass.
+        const gateSection = (category.charAt(0).toUpperCase() + category.slice(1)) as FinalGateSection;
+        let gateBlocked = 0;
+        const sectionFiltered = sectionFilter(regional).filter(a => {
+            const asSent = { ...a, source: (a as any)._source?.name || (a as any).source || '' } as NormalizedItem;
+            const ok = (category !== 'relevant' || passesRelevantEditorialVerdict(asSent))
+                && finalGateBlockReason(asSent, gateSection, NO_TRUSTED_SOURCES) === null;
+            if (!ok) gateBlocked++;
+            return ok;
+        });
         // Dedup within the section by primary signature (don't include duplicate deals)
         const seen = new Set<string>();
         const unique: NormalizedItem[] = [];
@@ -247,7 +263,7 @@ async function main() {
             .sort((x, y) => y.score - x.score)
             .slice(0, TOP_N_PER_SECTION)
             .map(({ a, score }) => toReserveItem(a, score));
-        console.log(`  ${category}: ${inCategory.length} in-cat → ${regional.length} regional → ${sectionFiltered.length} filtered → ${unique.length} unique → top ${scored.length} kept`);
+        console.log(`  ${category}: ${inCategory.length} in-cat → ${regional.length} regional → ${sectionFiltered.length} filtered (${gateBlocked} fail final gate) → ${unique.length} unique → top ${scored.length} kept`);
         return scored;
     };
 

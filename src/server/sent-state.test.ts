@@ -70,15 +70,15 @@ const readState = (dir: string) => JSON.parse(fs.readFileSync(path.join(dir, 'se
     check('loadSentTitleKeys ignores lastSendDate', loadSentTitleKeys(tmp).has('r'.repeat(30)));
 }
 
-// ---- 5. 30-day pruning still works and does not disturb the stamp ----
+// ---- 5. 60-day pruning still works and does not disturb the stamp ----
 {
     const tmp = mkTmp();
     fs.writeFileSync(path.join(tmp, 'sent-articles.json'), JSON.stringify({
-        sent: [{ id: 'ancient', sentAt: daysAgo(45) }, { id: 'recent', sentAt: daysAgo(5) }],
+        sent: [{ id: 'ancient', sentAt: daysAgo(70) }, { id: 'recent', sentAt: daysAgo(5) }],
     }, null, 2));
     saveSentArticles(tmp, [{ id: 'new1' }]);
     const state = readState(tmp);
-    check('45-day-old entry pruned, recent kept, new appended',
+    check('70-day-old entry pruned (60-day memory), recent kept, new appended',
         state.sent.length === 2 && !state.sent.some((e: any) => e.id === 'ancient'));
     check('pruning path also stamps lastSendDate', state.lastSendDate === today);
 }

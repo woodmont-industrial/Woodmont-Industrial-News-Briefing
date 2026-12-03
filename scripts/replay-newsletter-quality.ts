@@ -96,7 +96,12 @@ async function main(){
             assert.equal(['b459ba4b50ad3cb167fd300592925fcca59c75e5','ad329057bf3aaafc0627ae9fe3b42800f835ba91']
                 .filter(id=>after.renderedIds.includes(id)).length,1,'the same distribution-center opening renders once');
             assert.ok(!after.renderedIds.includes('ec19570414edb09798a27ed5d5889c66ba47527a'),'an expansion headline sent two weeks earlier is a repeat');
-            assert.equal(after.sections.relevant.length,4,'the corrected November 2 stored-input replay renders four eligible Relevant articles');
+            // Six since 2026-12-01: fill steps now skip stories the final gate would remove before
+            // counting them, so ineligible picks no longer hold slots and two older eligible regional
+            // stories fill them (Lake County warehouse-park zoning; Orlando Q3 industrial market).
+            assert.equal(after.sections.relevant.length,6,'the corrected November 2 stored-input replay renders six eligible Relevant articles');
+            for (const id of ['c022d1cdf98fce4e8ab53f6eccb3621e5626cae6','044a94a71c7956123a1902259cb7c76e72c3cba8'])
+                assert.ok(after.sections.relevant.includes(id),'eligible Florida stories fill the slots ineligible picks used to hold');
             assert.equal(after.articleCount,after.renderedIds.length,'every counted article is visible');
             assert.ok(!after.sections.availabilities.includes('b6a8017e8448e7f13ab7d5bafd720dbfbc759090'),
                 'a construction announcement is not offered space');

@@ -15,15 +15,15 @@ import {
     dedupeByNearTitle, isNearTitleDuplicate,
     reCategorizeRelevantAsPeople, qualifiesForPeopleRescue,
     postDescriptionRegionCheck, loadArticlesFromFeed, filterArticlesByTimeRange,
-    sortByDealThenDate, getValidDate, mapFeedItemsToArticles, prepareNewsletterReservePool,
+    sortByDealThenDate, getValidDate, BACKFILL_MAX_AGE_DAYS, withinBackfillAge, mapFeedItemsToArticles, prepareNewsletterReservePool,
     loadIncludedArticles, clearIncludedArticles,
     loadSentArticles, loadSentSignatures, saveSentArticles,
-    loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey
+    loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey, loadArchivedSends
 } from './newsletter-filters.js';
 import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, computeNewsletterScore, writeQualityHistory, writeDailyLogicImpact, Section, resetLogicImpact, recordPeopleRescued, recordCrossDayPoolRepeatSuppressed } from './newsletter-diagnostics.js';
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
-import { passesRelevantEditorialVerdict } from './newsletter-filters.js';
+import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
@@ -409,6 +409,17 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         const currentVerdicts = indexEditorialVerdicts(allLoadedArticles);
         const passesRelevantVerdict = (article: NormalizedItem) =>
             passesRelevantEditorialVerdict(withCurrentEditorialVerdict(article, currentVerdicts), diag);
+        // Would this story survive the FINAL GATE in `section`? Every fill step checks this
+        // before it counts a story toward a section minimum or the thin-send total. 2026-12-01
+        // padded the edition 6 -> 10, the final gate then removed 8 of the 10, and 2 shipped.
+        const SECTION_GATE: Record<string, FinalGateSection> = {
+            relevant: 'Relevant', transactions: 'Transactions', availabilities: 'Availabilities', people: 'People',
+        };
+        const fillTrustedSources = trustedDirectSources();
+        const shipsIn = (a: NormalizedItem, section: FinalGateSection): boolean =>
+            (section !== 'Relevant' || passesRelevantVerdict(a)) && finalGateBlockReason(a, section, fillTrustedSources) === null;
+        const gateSkipped: Record<string, number> = {};
+        const countGateSkip = (step: string) => { gateSkipped[step] = (gateSkipped[step] || 0) + 1; };
         const tracer = getActiveTracer();
         tracer?.markMany(allLoadedArticles, 'loaded', 'info');
         console.log(`📰 Loaded ${allLoadedArticles.length} articles from feed`);
@@ -431,6 +442,16 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         const sentSigSet = loadSentSignatures(docsDir);
         const sentTitleKeys = loadSentTitleKeys(docsDir);
         const sentDealEvents = loadSentDealEvents(docsDir);
+        // What readers actually received in the last SENT_MEMORY_DAYS days, from the archived
+        // editions. Covers sent-state entries pruned under the old 30-day memory (BKM 11/2 and
+        // Tronix3D 11/3 were mailed again on 12/3) and other copies of the same story.
+        const sentUrls = new Set<string>();
+        for (const sent of loadArchivedSends(docsDir)) {
+            if (sent.url) sentUrls.add(sent.url);
+            if (sent.titleKey.length >= 25) sentTitleKeys.add(sent.titleKey);
+            const event = dealEventFromTitleKey(sent.titleKey);
+            if (event) sentDealEvents.push(event);
+        }
         // Sends saved before the subject signature existed carry none, so rebuild it from the
         // original article while it is still in the feed: a later copy of the same occupier
         // story is then caught (Merck, Sitex, Glenmark on 2026-11-13). Only the subject key —
@@ -446,6 +467,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const record = (reason: string) => { if (countInPool) recordCrossDayPoolRepeatSuppressed(a, reason); };
             const id = a.id || a.link || '';
             if (sentArticleIds.has(id)) { record('sent_id'); return true; }
+            if (sentUrls.has(a.link || '') || sentUrls.has((a as any).url || '')) { record('sent_url'); return true; }
             if (sentSigSet.size > 0) {
                 const sigs = sentStateSignatures(a.title || '', (a as any).description || (a as any).summary || '');
                 if (sigs.some(s => sentSigSet.has(s))) {
@@ -602,6 +624,20 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         availabilities = dedupeByNearTitle(availabilities, noScore, 'availabilities', nearTitleSuppressed);
         people = dedupeByNearTitle(people, noScore, 'people', nearTitleSuppressed);
 
+        // Drop picks the final gate would remove BEFORE the minimums are checked, so the
+        // backfill tiers below see the real shortfall and fill it with stories that ship.
+        {
+            const keep = (items: NormalizedItem[], label: string) => items.filter(a => {
+                if (shipsIn(a, SECTION_GATE[label])) return true;
+                countGateSkip(`primary ${label}`);
+                return false;
+            });
+            relevant = keep(relevant, 'relevant');
+            transactions = keep(transactions, 'transactions');
+            availabilities = keep(availabilities, 'availabilities');
+            people = keep(people, 'people');
+        }
+
         // Fill empty sections from ALL regional articles, restricted to the section's own
         // category so a transactions article doesn't get pushed into availabilities (or vice
         // versa) just because it matches the keyword filter.
@@ -617,6 +653,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             console.log(`⚠️ Only ${section.length} ${label} — found ${candidates.length} from all sources`);
             for (const a of candidates) {
                 if (section.length >= min) break;
+                if (!shipsIn(a, SECTION_GATE[label])) { countGateSkip(`backfill ${label}`); continue; }
                 section.push(a);
                 usedIds.add(a.id || a.link);
             }
@@ -633,6 +670,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             console.log(`⚠️ Only ${relevant.length} relevant — found ${relevantCandidates.length} from all sources`);
             for (const a of relevantCandidates) {
                 if (relevant.length >= MIN_RELEVANT) break;
+                if (!shipsIn(a, 'Relevant')) { countGateSkip('backfill relevant'); continue; }
                 relevant.push(a);
                 usedIds.add(a.id || a.link);
             }
@@ -644,7 +682,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // Deep backfill: if any section is still below minimum, expand to 30-day window
         const needsDeepBackfill = relevant.length < MIN_RELEVANT || transactions.length < MIN_TRANSACTIONS || availabilities.length < MIN_AVAILABILITIES || people.length < MIN_PEOPLE;
         if (needsDeepBackfill) {
-            const deepArticles = filterArticlesByTimeRange(articles, 30 * 24);
+            const deepArticles = filterArticlesByTimeRange(articles, BACKFILL_MAX_AGE_DAYS * 24);
             const deepRegional = deepArticles.filter(isTargetRegion).filter(a => !usedIds.has(a.id || a.link) && a.category !== 'exclude');
             // Broader pool for relevant: not excluded region (national OK, but no Alabama/Texas/etc.)
             const deepNotExcluded = deepArticles.filter(a => !usedIds.has(a.id || a.link) && a.category !== 'exclude').filter(isNotExcludedRegion);
@@ -659,6 +697,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 console.log(`🔎 Deep backfill ${label}: ${section.length} < ${min}, found ${candidates.length} in 30-day pool`);
                 for (const a of candidates) {
                     if (section.length >= min) break;
+                    if (!shipsIn(a, SECTION_GATE[label])) { countGateSkip(`deep ${label}`); continue; }
                     section.push(a);
                     usedIds.add(a.id || a.link);
                 }
@@ -691,12 +730,24 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // fill so real deals are preferred over macro/data-center filler. Drawn from the
         // 30-day pool (not the fresh window) so it works on thin post-weekend days.
         try {
-            const dealPool = filterArticlesByTimeRange(articles, 30 * 24)
-                .filter(a => a.category === 'transactions' && !usedIds.has(a.id || a.link));
+            const dealPool = filterArticlesByTimeRange(articles, BACKFILL_MAX_AGE_DAYS * 24)
+                .filter(a => a.category === 'transactions' && !usedIds.has(a.id || a.link))
+                .sort((a, b) => (getValidDate(b)?.getTime() ?? 0) - (getValidDate(a)?.getTime() ?? 0));
+            const freshDealCutoff = Date.now() - 72 * 60 * 60 * 1000;
+            // Use older local deals to rescue a quiet edition. Fresh local deals can fill
+            // the rest of Relevant; older stories stay available for the next quiet day.
+            const minimumEditionWithBacklog = 6;
+            const routedDealEvents: NonNullable<ReturnType<typeof dealEventFromTitleKey>>[] = [];
             let routedCount = 0;
             for (const a of dealPool) {
                 if (relevant.length >= MAX_PER_SECTION) break;
+                const olderDeal = (getValidDate(a)?.getTime() ?? 0) < freshDealCutoff;
+                if (olderDeal && relevant.length + transactions.length + availabilities.length + people.length >= minimumEditionWithBacklog) break;
                 if (!isRoutableRegionalDeal(a)) continue;
+                if (!shipsIn(a, 'Relevant')) { countGateSkip('routed deal'); continue; }
+                const event = dealEventFromTitleKey(normalizeTitleKey(a.title || ''));
+                if (event && routedDealEvents.some(sent => dealEventsSameDeal(event, sent))) continue;
+                if (event) routedDealEvents.push(event);
                 (a as any).category = 'relevant';
                 (a as any)._routedFromTransactions = true;
                 relevant.push(a);
@@ -759,6 +810,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                                 pubDate: r.date_published,
                                 ...(r as any),
                             } as NormalizedItem;
+                            if (!withinBackfillAge(item)) continue;
                             if (isSentRepeat(item, false)) continue;
                             if (label === 'relevant' && !passesRelevantVerdict(item)) continue;
                             // A reserve score is not proof of a regional qualifying deal.
@@ -767,6 +819,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                                 || applyTransactionFilter([item], diag).length === 0)) continue;
                             // Same for People: the reserve held a workplace-ranking item (2026-11-13)
                             if (label === 'people' && applyPeopleFilter([item], diag).length === 0) continue;
+                            if (!shipsIn(item, SECTION_GATE[label])) { countGateSkip(`reserve ${label}`); continue; }
                             section.push(item);
                             usedIds.add(key);
                         }
@@ -819,7 +872,9 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                             id: r.id, title: r.title, link: r.url, description: r.description || '',
                             category: r.category, source: r.source, pubDate: r.date_published, ...(r as any),
                         } as NormalizedItem;
-                        if (isSentRepeat(item, false) || !passesRelevantVerdict(item)) continue;
+                        if (isSentRepeat(item, false)) continue;
+                        if (!withinBackfillAge(item)) continue;
+                        if (!shipsIn(item, 'Relevant')) { countGateSkip('thin-send relevant'); continue; }
                         relevant.push(item);
                         usedIds.add(key);
                     }
@@ -835,10 +890,14 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 console.warn('⚠️ Thin-send padding failed:', (e as Error).message);
             }
         }
+        if (Object.keys(gateSkipped).length) {
+            console.log(`🚦 Skipped before counting (final gate would remove): ${Object.entries(gateSkipped).map(([k, n]) => `${k} ${n}`).join(', ')}`);
+        }
         stageMark('reserveAndThinPad');   // adds from tier-4 reserve fill + thin-send guarantee
 
         // Merge manually included articles from raw picks — but validate region/industrial first
         const includedArticles = loadIncludedArticles(docsDir);
+        const manualIds = new Set(includedArticles.map(a => a.id || a.link));
         let includedCount = 0;
         for (const article of includedArticles) {
             const articleKey = article.id || article.link;
@@ -1069,79 +1128,33 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // === FINAL GATE: ALLOWLIST approach — articles must PROVE they belong ===
         // Instead of trying to block every bad region (whack-a-mole), we require articles to match
         // at least one of: target region, trusted source, or national macro topic.
-        const TRUSTED_DIRECT_SOURCES = new Set([
+        // A function declaration (hoisted to the top of this try block) so the fill steps
+        // earlier in the send can apply the same allowlist before this point is reached.
+        function trustedDirectSources(): Set<string> { return new Set([
             're-nj.com', 'roi-nj.com', 'bisnow.com', 'globest.com', 'commercialsearch.com',
             'commercialobserver.com', 'connectcre.com', 'credaily.com', 'supplychaindive.com',
             'freightwaves.com', 'blog.naiop.org', 'commercialcafe.com',
             'areadevelopment.com', 'rejournals.com', 'ir.prologis.com', 'lvb.com', 'njbiz.com',
             'dcvelocity.com', 'logisticsmgmt.com', 'cpexecutive.com',
-        ]);
+        ]); }
+        const TRUSTED_DIRECT_SOURCES = trustedDirectSources();
 
         // 2026-06-11: expanded after Capital Partners "Ft. Myers" got false-positive blocked
         // (Ft. Myers wasn't in the list, news.google.com isn't a trusted source). Added the
         // top FL/NJ/PA cities + counties + 'northeast' regional descriptor (catches GC people
         // moves like PREMIER's Trautmann named superintendent for Northeast industrial market).
 
-        const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rates?|absorption|industrial market|warehouse market|warehouse demand|logistics market|reit|industrial reit|supply chain|freight market|e-commerce|automation|robotics|build-to-suit|spec development|industrial outlook|market report|quarterly report|national industrial|us industrial|u\.s\. industrial|industrial sector|logistics sector|warehouse sector|industrial fund|industrial portfolio|industrial real estate|warehouse real estate|big.?box|shallow.?bay|last.?mile|cold storage market)\b/i;
-
+        // NATIONAL_MACRO_PATTERN and the allowlist checks now live in newsletter-filters.ts
+        // (finalGateBlockReason) so the fill steps share them.
         const finalGate = (articles: NormalizedItem[], sectionName: string): NormalizedItem[] => {
             return articles.filter(a => {
-                if (isNonStoryArtifact(a.title || '')) return false;
                 if (sectionName === 'Relevant' && !passesRelevantVerdict(a)) return false;
-                const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
+                const block = finalGateBlockReason(a, sectionName as FinalGateSection, TRUSTED_DIRECT_SOURCES);
+                if (block) {
+                    if (block !== 'non-story') console.log(`🚫 FINAL GATE blocked (${block}): "${(a.title || '').substring(0, 60)}" [${sectionName}]`);
+                    return false;
+                }
                 const url = (a.link || a.url || '').toLowerCase();
-                const source = (a.source || (a as any)._source?.website || '').toLowerCase();
-
-                // DC-policy safety net for post-desc refills: out-of-region DC projects never
-                // ship; DC national-scale/unknown exceptions are Relevant-only. (Primary
-                // enforcement + the one-per-send cap is applyDataCenterPolicy above.)
-                const dcv = dcVerdictOf(a);
-                if (dcv === 'reject-oor') {
-                    console.log(`🚫 FINAL GATE blocked (DC out-of-region project): "${a.title?.substring(0, 60)}" [${sectionName}]`);
-                    return false;
-                }
-                if (isDcExceptionItem(a) && sectionName !== 'Relevant') {
-                    console.log(`🚫 FINAL GATE blocked (DC exception outside Relevant): "${a.title?.substring(0, 60)}" [${sectionName}]`);
-                    return false;
-                }
-
-                // Re-run the industrial content check (catches pharma, residential, restaurants)
-                if (!isStrictlyIndustrial(text)) {
-                    console.log(`🚫 FINAL GATE blocked (not industrial): "${a.title?.substring(0, 60)}" [${sectionName}]`);
-                    return false;
-                }
-
-                // ALLOWLIST CHECK: article must prove it belongs via one of 3 paths
-                const hasTargetRegion = isTargetRegion(a);
-                const isTrustedSource = TRUSTED_DIRECT_SOURCES.has(source) ||
-                    [...TRUSTED_DIRECT_SOURCES].some(d => url.includes(d));
-                const isNationalMacro = NATIONAL_MACRO_PATTERN.test(text);
-
-                // REGION GUARD (2026-06-26): if the article explicitly names a non-target
-                // US region (CA/TX/etc. — OUT_OF_MARKET_KEYWORDS) and has NO NJ/PA/FL
-                // signal, block it EVEN from a trusted source or macro framing. Trusted
-                // sources previously bypassed region entirely, so globest's "...Tustin
-                // Redevelopment" (Tustin = CA) flew straight in. Only fires when there's
-                // zero target region, so an NJ/PA/FL story that merely mentions another
-                // market still passes.
-                if (!hasTargetRegion && OUT_OF_MARKET_KEYWORDS.some(kw => text.includes(kw))) {
-                    console.log(`🚫 FINAL GATE blocked (non-target US region, no NJ/PA/FL): "${a.title?.substring(0, 60)}" [${sectionName}]`);
-                    return false;
-                }
-
-                if (!hasTargetRegion && !isTrustedSource && !isNationalMacro) {
-                    console.log(`🚫 FINAL GATE blocked (no target region, not trusted source, not macro): "${a.title?.substring(0, 60)}" [${sectionName}]`);
-                    return false;
-                }
-
-                // LoopNet listings: must be NJ/PA/FL explicitly (not just passing the general allowlist)
-                const titleText = (a.title || '');
-                if (/loopnet/i.test(titleText)) {
-                    if (!hasTargetRegion) {
-                        console.log(`🚫 FINAL GATE blocked (LoopNet non-target): "${titleText.substring(0, 60)}" [${sectionName}]`);
-                        return false;
-                    }
-                }
 
                 // Fix Google News articles with no real description (title repeated as desc)
                 // Instead of blocking, clean up the description so the article can still be sent
@@ -1366,11 +1379,11 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // Deep post-desc refill: if sections still below minimum, try 30-day pool with descriptions
         const stillNeedsDeep = relevant.length < MIN_RELEVANT || transactions.length < MIN_TRANSACTIONS || availabilities.length < MIN_AVAILABILITIES || people.length < MIN_PEOPLE;
         if (stillNeedsDeep) {
-            const deepArticles7d = filterArticlesByTimeRange(articles, 30 * 24);
+            const deepArticles7d = filterArticlesByTimeRange(articles, BACKFILL_MAX_AGE_DAYS * 24);
             const deepUnused = deepArticles7d.filter(a => !usedIdsPostDesc.has(a.id || a.link) && a.category !== 'exclude');
             const deepRegional7d = deepUnused.filter(isTargetRegion);
             if (deepUnused.length > 0) {
-                console.log(`📅 Deep post-desc refill: ${deepRegional7d.length} regional, ${deepUnused.length} total from 30-day pool`);
+                console.log(`📅 Deep post-desc refill: ${deepRegional7d.length} regional, ${deepUnused.length} total from ${BACKFILL_MAX_AGE_DAYS}-day pool`);
                 // Generate descriptions for deep candidates before post-desc check
                 const deepCandidates = [
                     ...applyStrictFilter(deepUnused.filter(isNotExcludedRegion), RELEVANT_KEYWORDS, 'Relevant (deep-pd)'),
@@ -1602,6 +1615,15 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         }
 
         // Final section contract also covers reserve and manual-inclusion paths.
+        // Age contract (2026-12-03): whatever path added it, no automatic story older than
+        // BACKFILL_MAX_AGE_DAYS by its publisher date ships. Manual inclusions are exempt.
+        {
+            const fresh = (a: NormalizedItem) => manualIds.has(a.id || a.link) || withinBackfillAge(a);
+            const stale = [...relevant, ...transactions, ...availabilities, ...people].filter(a => !fresh(a));
+            for (const a of stale) console.log(`🗓️  Age contract removed (older than ${BACKFILL_MAX_AGE_DAYS} days): "${(a.title || '').substring(0, 60)}"`);
+            relevant = relevant.filter(fresh); transactions = transactions.filter(fresh);
+            availabilities = availabilities.filter(fresh); people = people.filter(fresh);
+        }
         const listings = transactions.filter(a => newsletterCategory(a) === 'availabilities');
         transactions = transactions.filter(a => newsletterCategory(a) !== 'availabilities');
         for (const item of listings) {
@@ -1614,8 +1636,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         transactions = transactions.filter(a => !isConstructionAnnouncement(a));
         availabilities = applyAvailabilityFilter(availabilities.filter(a => !isConstructionAnnouncement(a)), diag);
         for (const item of construction) {
-            if (!isTargetRegion(item) || !passesRelevantVerdict(item)) continue;
-            if (!isStrictlyIndustrial(getText(item))) continue;
+            if (!isTargetRegion(item) || !shipsIn(item, 'Relevant')) continue;
             item.category = 'relevant';
             if (!relevant.some(a => (a.id || a.link) === (item.id || item.link))) relevant.push(item);
         }
@@ -1738,8 +1759,12 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             diag.recordQuality(quality);
             const penaltyStr = quality.penalties.length
                 ? ' — ' + quality.penalties.map(p => `-${p.points} ${p.type}`).join(', ')
-                : ' — clean';
-            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade}) | Supply ${quality.supply}${penaltyStr}`);
+                : ' — no penalties';
+            // "Supply" is the 30-day market; the edition line is what readers got. 12/1 logged
+            // "Supply Rich — clean" for a 2-story send.
+            const ed = quality.edition;
+            const editionStr = ed ? ` | Edition ${ed.stories} stories, ${ed.sectionsFilled}/4 sections${ed.thin ? ' (THIN)' : ''}` : '';
+            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade})${editionStr} | 30-day supply ${quality.supply}${penaltyStr}`);
             writeQualityHistory(docsDir, new Date().toISOString().split('T')[0], diag.toJSON().runId, quality);
         } catch (e) {
             console.warn('⚠️ Quality score failed:', (e as Error).message);
