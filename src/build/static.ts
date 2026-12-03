@@ -14,11 +14,11 @@ import { RSS_FEEDS } from '../feeds/config.js';
 import { filterArticlesWithAI, AIClassificationResult } from '../filter/ai-classifier.js';
 import { generateDescriptions } from '../filter/description-generator.js';
 import { SCRAPER_CONFIGS } from '../scrapers/scraper-config.js';
-import { normalizeTitle, normalizeUrlForDedupe, extractDealSignature } from '../shared/url-utils.js';
+import { normalizeTitle, normalizeUrlForDedupe, extractDealSignature, isMetroDealSignature } from '../shared/url-utils.js';
 import { meetsDealThreshold } from '../shared/deal-threshold.js';
 import { TARGET_REGIONS, MAJOR_EXCLUDE_REGIONS, EXCLUDE_POLITICAL, INTERNATIONAL_EXCLUDE, INDUSTRIAL_PROPERTY_KEYWORDS, REGIONAL_SOURCES, EXCLUDE_NON_INDUSTRIAL, isStrictlyIndustrial, hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent } from '../shared/region-data.js';
 import { isTargetRegion, isNotExcludedRegion, postDescriptionRegionCheck } from '../server/newsletter-filters.js';
-import { buildIndustrialDrop } from './industrial-gate.js';
+import { buildIndustrialDrop, NJ_REGIONAL_CRE_CONTEXT } from './industrial-gate.js';
 import { reviewEditorialCandidates, stampPredictedPublish, writeEditorialFeed } from './editorial-review.js';
 import { enrichNewsletterFacts } from './newsletter-facts.js';
 import { generateRSSXML, generateRawFeed, generateFeedHealthReport } from './feed-generators.js';
@@ -414,8 +414,7 @@ export async function buildStaticRSS(): Promise<void> {
 
             if (isNJRegional) {
                 // Must have some CRE or industrial relevance
-                const hasCREOrIndustrial = hasIndustrialContext ||
-                    /\b(COMMERCIAL|REAL ESTATE|CRE|LEASE|SOLD|ACQUIRED|DEVELOPMENT|CONSTRUCTION|TENANT|BROKER|REIT|PORTFOLIO|TRANSACTION|SQUARE FEET|SF\b|ACRE)\b/.test(text);
+                const hasCREOrIndustrial = hasIndustrialContext || NJ_REGIONAL_CRE_CONTEXT.test(text);
                 if (!hasCREOrIndustrial) {
                     log('info', `EXCLUDED (NJ regional, no CRE context): ${item.title?.substring(0, 60)}`);
                     return false;
@@ -921,8 +920,12 @@ export async function buildStaticRSS(): Promise<void> {
             }
 
             // Skip if same deal signature already exists (same SF + location from different source)
+            // Only a signature with a metro is specific enough to drop a story here. A state-only
+            // one ("about 50,000 SF, no price, New Jersey") matched different deals: a 45,621 SF
+            // Burlington County flex approval was dropped as the "same deal" as a 50,000 SF building
+            // elsewhere in NJ (2026-12-04 audit). Same-send dedup still collapses real duplicates.
             const dealSig = extractDealSignature(item.title || '', item.description || '');
-            if (dealSig && seenDealSigs.has(dealSig)) {
+            if (dealSig && isMetroDealSignature(dealSig) && seenDealSigs.has(dealSig)) {
                 log('info', `DEDUP (same deal): ${(item.title || '').substring(0, 60)} [sig: ${dealSig}]`);
                 return false;
             }

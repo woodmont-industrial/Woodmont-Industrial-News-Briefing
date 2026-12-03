@@ -62,7 +62,7 @@ function isApprovedSource(source: string, link: string, approvedDomains: string[
  * Score keyword matches with weighted system
  */
 function scoreKeywords(text: string, keywords: string[], weight: number): number {
-    const matches = keywords.filter(keyword => text.includes(keyword.toLowerCase())).length;
+    const matches = keywords.filter(keyword => matchesKeyword(text, keyword)).length;
     return matches > 0 ? Math.min(matches * weight, 10) : 0;
 }
 
@@ -78,8 +78,30 @@ function hasPriceSignals(text: string): boolean {
  * Check for size signals (square feet, acres)
  */
 function hasSizeSignals(text: string): boolean {
-    return /\d+(?:,\d+)*\s*(?:sf|sq\.?ft|square\s*feet|sqft)/i.test(text) ||
+    // "sq. ft." (with a space) is RE-NJ's house style; without it a 144,000 sq. ft. lease
+    // expansion and a 91,000 sq. ft. sale scored as not relevant (2026-12-04 audit).
+    return /\d+(?:,\d+)*\s*(?:k\s*)?(?:sf|sq\.?\s*ft|square[\s-]*f(?:ee|oo)t|sqft)/i.test(text) ||
           /\d+(?:\.\d+)?\s*(?:acre|acres)/i.test(text);
+}
+
+// Google News links are opaque redirect codes ("…/articles/CBMi…"). Matching keywords
+// inside them is chance: 11 of 63 RE-NJ stories were "excluded" because their code contained
+// "uk" (2026-12-04 audit). Keywords are matched on the headline and description, plus the
+// link only when it is a readable publisher URL.
+export function keywordText(title: string, description: string, link: string): string {
+    const readableLink = /(^|\/\/)(news\.google\.|[^/]*\.google\.com\/rss)/i.test(link) ? '' : link;
+    return `${title} ${description} ${readableLink}`.toLowerCase();
+}
+
+// Short terms are whole words: as substrings "uk", "ipo" and "film" (exclusions) hit "Duke",
+// "Milwaukee" and "filming", and "ios" (industrial outdoor storage) hits "studios" and "scenarios".
+function matchesKeyword(text: string, keyword: string): boolean {
+    const k = keyword.toLowerCase();
+    if (k.length > 4) return text.includes(k);
+    return new RegExp(`(^|[^a-z0-9])${k.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}($|[^a-z0-9])`).test(text);
+}
+export function hasExclusion(text: string, keywords: string[]): boolean {
+    return keywords.some(k => matchesKeyword(text, k));
 }
 
 /**
@@ -94,7 +116,7 @@ export async function classifyArticleWithRules(
   ): Promise<{ isRelevant: boolean; category: string; score: number; tier?: 'A' | 'B' | 'C' }> {
     try {
           const rules = await loadRules();
-          const text = (title + ' ' + description + ' ' + link).toLowerCase();
+          const text = keywordText(title, description, link);
 
       // 1. Check source overrides first (highest priority)
       const override = checkSourceOverride(source || '', link, rules);
@@ -117,8 +139,7 @@ export async function classifyArticleWithRules(
       }
 
       // 3. Check exclusions
-      const exclusionScore = scoreKeywords(text, rules.keywords.exclusions || [], 1);
-          if (exclusionScore > 0) {
+          if (hasExclusion(text, rules.keywords.exclusions || [])) {
                   return {
                             isRelevant: false,
                             category: 'excluded',
