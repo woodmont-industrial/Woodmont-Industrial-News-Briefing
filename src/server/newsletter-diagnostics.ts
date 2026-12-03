@@ -23,6 +23,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { hasNewsletterTargetRegion, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty } from '../shared/newsletter-facts.js';
+import { sameStoryHeadlines } from '../shared/url-utils.js';
 
 // =============================================================================
 // REASON CODES
@@ -473,7 +474,9 @@ export function computeNewsletterScore(
             if (sigFirst.has(sig)) isDup = true; else sigFirst.set(sig, i);
         }
         if (!isDup) {
-            for (let j = 0; j < i; j++) { if (titlesSimilar(norms[i], norms[j])) { isDup = true; break; } }
+            for (let j = 0; j < i; j++) {
+                if (titlesSimilar(norms[i], norms[j]) || sameStoryHeadlines(allItems[i].title || '', allItems[j].title || '')) { isDup = true; break; }
+            }
         }
         if (isDup && !dupFlagged.has(i)) {
             dupFlagged.add(i);

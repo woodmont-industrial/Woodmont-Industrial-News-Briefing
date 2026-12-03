@@ -13,7 +13,7 @@ import { isOppositionLedDataCenterHeadline, isServiceCompanyAcquisition, isNonSt
 import { hasNewsletterTargetRegion, newsletterTargetCount, newsletterTargetMatches, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty, newsletterFactFields } from '../shared/newsletter-facts.js';
 import { meetsDealThreshold, getDealScore } from '../shared/deal-threshold.js';
-import { dealEventFromTitleKey, type DealEvent } from '../shared/url-utils.js';
+import { dealEventFromTitleKey, sameStoryHeadlines, type DealEvent } from '../shared/url-utils.js';
 import type { DiagnosticContext, Section } from './newsletter-diagnostics.js';
 import { normTitle, titlesSimilar, recordNearDuplicateSuppressed } from './newsletter-diagnostics.js';
 import { getPublisherName } from '../shared/publisher-name.js';
@@ -969,7 +969,7 @@ function ntSourcePriority(a: NormalizedItem): number {
  *  collapse) and the post-desc refill (so a freed slot isn't refilled with the same dup). */
 export function isNearTitleDuplicate(a: NormalizedItem, b: NormalizedItem): boolean {
     const ta = a.title || '', tb = b.title || '';
-    if (!titlesSimilar(normTitle(ta), normTitle(tb))) return false;
+    if (!titlesSimilar(normTitle(ta), normTitle(tb)) && !sameStoryHeadlines(ta, tb)) return false;
     if (ntLocationConflict(ta, tb)) return false;
     if (ntMetricConflict(ta, tb)) return false;
     return true;
@@ -1445,7 +1445,27 @@ export type FinalGateBlock =
     | 'not industrial'
     | 'non-target US region, no NJ/PA/FL'
     | 'no target region, not trusted source, not macro'
-    | 'LoopNet non-target';
+    | 'LoopNet non-target'
+    | 'routine emergency incident'
+    | 'job ad';
+
+// Routine emergency response: the headline is the incident (a leak, fire, injuries) and says
+// nothing about the property's ownership, use, size, value or future. 12/4 fresh-build replay:
+// a cold-storage CO2 leak ran twice in Relevant. Judged on the headline alone; a headline that
+// reports a sale, lease, rebuild, closure or zoning step is real-estate news and ships.
+const INCIDENT_RE = /\b(?:hazmat|leaks?|fire|blaze|explosions?|evacuat\w*|sickened|injur\w*|killed|dies|died|deaths?|fatal\w*|shootings?|stabbing|crash(?:es|ed)?|collaps\w*|rescue[ds]?|firefighters?|police|arrest\w*|spills?|ammonia|carbon (?:dioxide|monoxide))\b/i;
+const MATERIAL_RE = /\b(?:sells?|sold|sale|acquir\w*|buys?|bought|leases?|leased|tenant|sq\.?\s*ft|square[- ]f(?:ee|oo)t|\d[\d,.]*\s*(?:k\s*)?sf\b|\$\s*\d|million|billion|rebuil\w*|demoli\w*|redevelop\w*|zoning|rezon\w*|approv\w*|permits?|closes|closing|closure|shut(?:s|ting)? down|relocat\w*|insur\w*|damag\w*|destroy\w*|gutted|lawsuits?|sues?|fined|fines|violations?|osha|lays? off|layoffs?)\b/i;
+export function isRoutineIncident(title: string): boolean {
+    const t = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
+    return INCIDENT_RE.test(t) && !MATERIAL_RE.test(t);
+}
+
+// Ordinary job ads and hiring notices. A named CRE hire ("<Name> joins <firm>") is a People
+// story and is decided by isRegionalCrePersonnelMove, which the caller checks first.
+const JOB_AD_RE = /\b(?:now hiring|(?:is|are) hiring|hiring (?:full[- ]time|part[- ]time|seasonal|temporary|immediately|now)|job fairs?|career fairs?|hiring events?|recruiting|recruitment (?:event|drive)|apply (?:now|today)|job openings?|open positions)\b|\bhiring\b[^-–—|]{0,60}\b(?:selectors|workers|associates|drivers|operators|technicians|employees|staff|positions|team members)\b/i;
+export function isJobAd(title: string): boolean {
+    return JOB_AD_RE.test(title.replace(/\s+[-–—|]\s+[^-–—|]*$/, ''));
+}
 
 /** Why the final gate would remove this story from `section`, or null if it ships.
  *  Pure: no logging, no description cleanup. The Relevant editorial verdict is checked
@@ -1461,6 +1481,8 @@ export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSectio
 
     if (dcVerdictOf(a) === 'reject-oor') return 'DC out-of-region project';
     if (isDcExceptionItem(a) && section !== 'Relevant') return 'DC exception outside Relevant';
+    if (isRoutineIncident(a.title || '')) return 'routine emergency incident';
+    if (isJobAd(a.title || '') && !isRegionalCrePersonnelMove(a)) return 'job ad';
     if (!isStrictlyIndustrial(text) && !isWoodmontSubject(a.title || '')
         && !(section === 'People' && isRegionalCrePersonnelMove(a))) return 'not industrial';
 
