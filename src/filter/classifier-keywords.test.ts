@@ -11,6 +11,8 @@ import { classifyArticle } from './classifier.js';
 import { keywordText, hasExclusion } from './rule-engine.js';
 import { extractDealSignature, isMetroDealSignature } from '../shared/url-utils.js';
 import { NJ_REGIONAL_CRE_CONTEXT } from '../build/industrial-gate.js';
+import { isStrictlyIndustrial } from '../shared/region-data.js';
+import { hasNewsletterTargetRegion } from '../shared/newsletter-geography.js';
 
 const quiet = console.log;
 console.log = () => {};
@@ -72,6 +74,15 @@ const kept = (c: { tier?: string }) => c.tier === 'A' || c.tier === 'B';
         // NJ regional publisher stories need real-estate context; RE-NJ wording counts.
         assert.ok(NJ_REGIONAL_CRE_CONTEXT.test('ALPHA, BRAVO SELL BERGEN COUNTY SHALLOW-BAY BUILDINGS TOTALING 91,000 SQ. FT.'));
         assert.ok(!NJ_REGIONAL_CRE_CONTEXT.test('EXAMPLE TOWN HOSTS HOLIDAY TREE LIGHTING'));
+
+        // More fetched supply exposed two later-gate gaps (2026-12-04 fresh build).
+        assert.ok(!isStrictlyIndustrial('example: alpha capital sells 202,000 sq. ft. trophy portfolio in summit in state’s largest office deal since early 2025'),
+            'an office portfolio sale is not industrial');
+        assert.ok(isStrictlyIndustrial('example: alpha capital sells 202,000 sq. ft. warehouse portfolio in edison, largest industrial deal of the year'),
+            'a warehouse portfolio sale is still industrial');
+        assert.ok(!hasNewsletterTargetRegion('New development could add millions of square feet of industrial space in the Miami Valley'),
+            'the Miami Valley (Ohio) is not Miami, Florida');
+        assert.ok(hasNewsletterTargetRegion('Example buys 120,000 SF warehouse in Miami for $30M'), 'Miami itself is still Florida');
 
         console.log = quiet;
         console.log('classifier-keywords: all checks pass');

@@ -43,6 +43,9 @@ function hasNonTargetQualifier(text: string, match: RegExpMatchArray): boolean {
     if (PREFIX_QUALIFIER_PATTERN.test(text.slice(0, match.index || 0))) return true;
     const tail = text.slice((match.index || 0) + match[0].length);
     if (QUALIFIER_PATTERN.test(tail)) return true;
+    // Florida's county is Miami-Dade. "Miami Valley", "Miami County" and "Miami University" are
+    // in Ohio and other states (a Dayton TV story on the Miami Valley read as Florida, 2026-12-04).
+    if (/^miami$/i.test(match[0]) && /^\s+(?:valley|county|university|township|twp)\b/i.test(tail)) return true;
     const code = /^\s*(?:,\s*|\(\s*|\s+)([a-z]{2})(?![a-z])/i.exec(tail);
     return !!code && NON_TARGET_CODES.has(code[1].toUpperCase())
         && (code[1] === code[1].toUpperCase() || /^\s*[,\(]/.test(tail));
