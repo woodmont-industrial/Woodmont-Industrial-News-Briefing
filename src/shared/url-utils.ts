@@ -701,6 +701,45 @@ export function counterpartyKeysSameDeal(a: CounterpartyDealKey, b: Counterparty
     return stateKnown || sqftKnown || dollarsKnown;
 }
 
+/**
+ * Two differently worded headlines about one event, e.g. two TV stations on one local
+ * incident (12/4 fresh-build replay: "Carbon dioxide leak … prompts hazmat response at cold
+ * storage facility in <town>" and "About 20 sickened by carbon dioxide leak at <town> cold
+ * storage facility"). Most of the shorter headline's distinctive words appear in the other.
+ * Two different deal events (a sale and a lease) on one property never match here, and
+ * callers still apply their own location and metric conflict checks.
+ */
+const STORY_STOPWORDS = new Set(['about', 'after', 'amid', 'from', 'into', 'over', 'with', 'that', 'this', 'their', 'than',
+    'more', 'says', 'said', 'will', 'were', 'have', 'been', 'its', 'new', 'jersey', 'york', 'pennsylvania', 'florida', 'county']);
+const storyHead = (title: string) => title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '').replace(/^\s*news\s*\|\s*/i, '');
+const storyWordList = (title: string) => storyHead(title).toLowerCase()
+    .replace(/[^a-z0-9 ]/g, ' ').split(/\s+/)
+    .filter(w => w.length > 3 && !STORY_STOPWORDS.has(w));
+const storyWords = (title: string) => new Set(storyWordList(title));
+const storyNumbers = (title: string) => new Set((title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '').match(/\d[\d,.]*/g) || [])
+    .map(n => n.replace(/[,.]$/, '')));
+export function sameStoryHeadlines(a: string, b: string): boolean {
+    const wa = storyWords(a), wb = storyWords(b);
+    const small = Math.min(wa.size, wb.size), large = Math.max(wa.size, wb.size);
+    if (small < 5) return false;
+    let shared = 0;
+    for (const w of wa) if (wb.has(w)) shared++;
+    // Most of each headline, not just of the shorter one: templated headlines ("<Company>
+    // expands <county> manufacturing operations") share their template but not their subject.
+    if (shared < 5 || shared / small < 0.7 || shared / large < 0.6) return false;
+    // Different street numbers, sizes or prices mean different properties or deals.
+    const na = storyNumbers(a), nb = storyNumbers(b);
+    if (na.size && nb.size && ![...na].every(n => nb.has(n)) && ![...nb].every(n => na.has(n))) return false;
+    const ea = dealEventClass(a), eb = dealEventClass(b);
+    if (ea && eb && ea !== eb) return false;
+    // Different subjects in one template ("<Company> expands … manufacturing operations",
+    // "<Buyer> acquires … outdoor storage in <town>"): when neither headline's lead word
+    // appears anywhere in the other, they are about different companies.
+    const leadA = storyWordList(a)[0], leadB = storyWordList(b)[0];
+    if (!wb.has(leadA) && !wa.has(leadB)) return false;
+    return true;
+}
+
 const SUBJECT_STOPWORDS = new Set(['the', 'a', 'an', 'new', 'inside', 'why', 'how', 'what', 'report', 'exclusive', 'update']);
 const FACILITY_RE = /\b(distribution (?:center|centre|hub|operations)|fulfillment (?:center|centre|operations)|cold[ -]storage (?:facility|warehouse)|manufacturing (?:plant|facility|operations)|logistics (?:park|center|centre|hub|facility|operations)|warehouse|headquarters|facility)\b/i;
 // Publishers name one facility differently ("Distribution Center", "Distribution Operations",
