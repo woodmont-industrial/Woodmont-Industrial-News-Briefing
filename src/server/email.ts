@@ -7,7 +7,7 @@ import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 import { generateDescriptions, createDescriptionBudget } from '../filter/description-generator.js';
 import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial } from '../shared/region-data.js';
-import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal } from '../shared/url-utils.js';
+import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal } from '../shared/url-utils.js';
 import {
     getText, containsAny, isPolitical, isTargetRegion, isNotExcludedRegion, isRoutableRegionalDeal, isIndustrialProperty, hasGeographicFailure,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
@@ -598,9 +598,27 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const d = getValidDate(a);
             return d && Date.now() - d.getTime() <= 24 * 3600 * 1000 ? 'tier1_24h' : 'tier2_48h_72h';
         };
+        // Stories added after the initial picks (deal routing, deep backfill) are counted by
+        // their own age too: a 2-day-old deal routed into Relevant is fresh, not 30-day deep
+        // (12/4 replay: deals 45h and 47h old were graded as deep backfill).
+        const backfillTier = (a: NormalizedItem): 'tier1_24h' | 'tier2_48h_72h' | 'tier3_30d_deep' => {
+            const t = getValidDate(a)?.getTime();
+            if (t === undefined) return 'tier3_30d_deep';
+            const age = Date.now() - t;
+            return age <= 24 * 3600 * 1000 ? 'tier1_24h' : age <= 72 * 3600 * 1000 ? 'tier2_48h_72h' : 'tier3_30d_deep';
+        };
+        // How each story entered the edition. The freshness grade is recounted from the stories
+        // that actually render, so a pick later removed as a duplicate no longer counts
+        // (12/4 fresh-build replay: 9 graded stories for a 7-story email).
+        type FillTier = 'tier1_24h' | 'tier2_48h_72h' | 'tier3_30d_deep' | 'tier4_reserve' | 'tier5_manual_include';
+        const fillTier = new Map<NormalizedItem, FillTier>();
+        const tierItem = (section: Section, tier: FillTier, a: NormalizedItem) => {
+            diag.recordTier(section, tier, 1);
+            fillTier.set(a, tier);
+        };
         for (const [section, items] of [['relevant', relevant], ['transactions', transactions],
             ['availabilities', availabilities], ['people', people]] as Array<[Section, NormalizedItem[]]>) {
-            for (const a of items) diag.recordTier(section, ageTier(a), 1);
+            for (const a of items) tierItem(section, ageTier(a), a);
         }
 
         // Re-categorize: move people articles out of "relevant"/"transactions" into "people"
@@ -692,7 +710,6 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 filterFn: (items: NormalizedItem[]) => NormalizedItem[], label: string,
                 pool: NormalizedItem[]) => {
                 if (section.length >= min) return;
-                const before = section.length;
                 const candidates = filterFn(pool.filter(a => !usedIds.has(a.id || a.link)));
                 console.log(`🔎 Deep backfill ${label}: ${section.length} < ${min}, found ${candidates.length} in 30-day pool`);
                 for (const a of candidates) {
@@ -700,9 +717,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     if (!shipsIn(a, SECTION_GATE[label])) { countGateSkip(`deep ${label}`); continue; }
                     section.push(a);
                     usedIds.add(a.id || a.link);
+                    tierItem(label as Section, backfillTier(a), a);
                 }
-                const filledByThisTier = section.length - before;
-                if (filledByThisTier > 0) diag.recordTier(label as Section, 'tier3_30d_deep', filledByThisTier);
             };
 
             // Each deep backfill must restrict to its own category — otherwise an article
@@ -752,11 +768,11 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 (a as any)._routedFromTransactions = true;
                 relevant.push(a);
                 usedIds.add(a.id || a.link);
+                tierItem('relevant', backfillTier(a), a);
                 routedCount++;
             }
             if (routedCount > 0) {
                 console.log(`↪️  Routed ${routedCount} sub-threshold regional deals → relevant (real local deal-flow over filler)`);
-                diag.recordTier('relevant', 'tier3_30d_deep', routedCount);
             }
             stageMark('dealRouting');
         } catch (e) {
@@ -821,6 +837,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                             if (label === 'people' && applyPeopleFilter([item], diag).length === 0) continue;
                             if (!shipsIn(item, SECTION_GATE[label])) { countGateSkip(`reserve ${label}`); continue; }
                             section.push(item);
+                            fillTier.set(item, 'tier4_reserve');
                             usedIds.add(key);
                         }
                         const added = section.length - before;
@@ -876,6 +893,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         if (!withinBackfillAge(item)) continue;
                         if (!shipsIn(item, 'Relevant')) { countGateSkip('thin-send relevant'); continue; }
                         relevant.push(item);
+                        fillTier.set(item, 'tier4_reserve');
                         usedIds.add(key);
                     }
                     const added = relevant.length - before;
@@ -919,7 +937,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             else if (cat === 'availabilities') availabilities.push(article);
             else if (cat === 'people') people.push(article);
             else relevant.push(article);
-            diag.recordTier(cat as Section, 'tier5_manual_include', 1);
+            tierItem(cat as Section, 'tier5_manual_include', article);
             includedCount++;
         }
         if (includedArticles.length > 0) {
@@ -1197,6 +1215,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // Friday Week-in-Review: TOP articles from each day this week (Mon-Fri)
         // Reads from docs/weekly-top-articles.json which stores each day's sent articles
         let weekInReview: NormalizedItem[] | undefined;
+        const WEEK_IN_REVIEW_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
         if (isFriday) {
             console.log('📅 Friday detected — building Week-in-Review from daily top articles');
             // Load excluded-articles.json so leaks that shipped earlier in the week (and
@@ -1236,6 +1255,11 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                             ...editorialVerdictFields(a),
                         } as NormalizedItem;
                         if ((item.category || 'relevant') === 'relevant' && !passesRelevantVerdict(item)) continue;
+                        // The recap covers this week's news. A daily send that carried an older
+                        // backfill story (12/3: a manufacturing story published 11/2) must not lift it into the
+                        // Friday recap again; stories without a usable date fall back to their send day.
+                        const published = Date.parse(String(item.date_published || ''));
+                        if (Number.isFinite(published) && Date.now() - published > WEEK_IN_REVIEW_MAX_AGE_MS) continue;
                         allWeekArticles.push(item);
                     }
                 }
@@ -1260,11 +1284,14 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 // (the Sagard/Monmouth Junction PR rerun no longer eats a Week-in-Review slot).
                 // Seeded from today's sections so a weekly pick already shown in a section drops.
                 const wirEntityKeys: Array<{ key: string; sqft: number | null; dollars: number | null }> = [];
+                const wirPairs: CounterpartyDealKey[] = [];
                 for (const a of [...relevant, ...transactions, ...availabilities, ...people]) {
                     wirIds.add(a.id || a.link || '');
                     sigsFor(a).forEach(s => wirSigs.add(s));
                     const ek = extractEntityDealKey(a.title || '', a.description || '');
                     if (ek) wirEntityKeys.push(ek);
+                    const pk = extractCounterpartyDealKey(a.title || '', a.description || '');
+                    if (pk) wirPairs.push(pk);
                 }
                 const dedupedWeek = allWeekArticles.filter(a => {
                     if (wirIds.has(a.id || a.link || '')) {
@@ -1281,8 +1308,14 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         console.log(`🔁 Week-in-Review entity-key dedup removed: "${(a.title || '').substring(0, 55)}" (${ek.key})`);
                         return false;
                     }
+                    const pk = extractCounterpartyDealKey(a.title || '', a.description || '');
+                    if (pk && wirPairs.some(p => counterpartyKeysSameDeal(p, pk))) {
+                        console.log(`🔁 Week-in-Review seller/buyer dedup removed: "${(a.title || '').substring(0, 55)}" (${pk.key})`);
+                        return false;
+                    }
                     sigs.forEach(s => wirSigs.add(s));
                     if (ek) wirEntityKeys.push(ek);
+                    if (pk) wirPairs.push(pk);
                     return true;
                 });
                 weekInReview = dedupedWeek.slice(0, 5);
@@ -1743,6 +1776,16 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const nyTarget = new Date(nyNow); nyTarget.setHours(DELIVERY_TARGET.hour, DELIVERY_TARGET.minute, 0, 0);
             const lateMinutes = Math.round((nyNow.getTime() - nyTarget.getTime()) / 60000);
             const triggerEvent = process.env.TRIGGER_EVENT || process.env.GITHUB_EVENT_NAME || '';
+            // Grade freshness on the edition readers get: one entry per rendered story, in the
+            // section it renders in, by how it entered (reserve/manual) or else by its own age.
+            for (const [section, items] of [['relevant', relevant], ['transactions', transactions],
+                ['availabilities', availabilities], ['people', people]] as Array<[Section, NormalizedItem[]]>) {
+                diag.resetTierFill(section);
+                for (const a of items) {
+                    const how = fillTier.get(a);
+                    diag.recordTier(section, how === 'tier4_reserve' || how === 'tier5_manual_include' ? how : backfillTier(a), 1);
+                }
+            }
             const quality = computeNewsletterScore(
                 diag.toJSON(),
                 { relevant, transactions, availabilities, people },

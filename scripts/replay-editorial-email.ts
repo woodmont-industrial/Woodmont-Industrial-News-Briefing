@@ -61,7 +61,7 @@ async function main() {
         const weekly = traces.filter((trace: any) => trace.events.some((event: any) => event.stage === 'weekInReview'));
         const result = { frozenNowUtc: asOf, dryRun: true, networkRequests: requests,
             articleCount: metadata.articleCount, score: metadata.score,
-            editorialScore: diagnostics.quality?.editorialQualityScore, sections,
+            editorialScore: diagnostics.quality?.editorialQualityScore, age: diagnostics.quality?.age, sections,
             renderedIds: rendered.map((trace: any) => trace.id).sort(),
             weekInReviewIds: weekly.map((trace: any) => trace.id).sort(),
             stages: Object.fromEntries(traces.filter((trace: any) => trace.id !== '__HTML__').map((trace: any) =>
