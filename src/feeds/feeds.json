@@ -1505,14 +1505,14 @@
     "tier": "B"
   },
   {
-    "url": "https://news.google.com/rss/search?q=site:costar.com+industrial+OR+warehouse+OR+logistics+OR+distribution+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
+    "url": "https://news.google.com/rss/search?q=site%3Acostar.com%20(industrial%20OR%20warehouse%20OR%20logistics%20OR%20%22outdoor%20storage%22)%20(%22New%20Jersey%22%20OR%20Pennsylvania%20OR%20Florida%20OR%20Philadelphia%20OR%20%22Lehigh%20Valley%22%20OR%20Miami%20OR%20Tampa%20OR%20Orlando%20OR%20Jacksonville%20OR%20Newark%20OR%20%22South%20Florida%22)&hl=en-US&gl=US&ceid=US:en",
     "name": "Google News CoStar",
     "region": "US",
     "source": "Google News",
     "type": "industrial-news",
     "timeout": 30000,
-    "_note": "Proxy for costar.com (403 Akamai blocked)",
-    "enabled": false,
+    "_note": "Re-enabled 2026-12-03 with an NJ/PA/FL region clause (source audit: no active backup for this publisher).",
+    "enabled": true,
     "tier": "D"
   },
   {
@@ -1878,14 +1878,15 @@
     "tier": "D"
   },
   {
-    "url": "https://news.google.com/rss/search?q=site:globest.com+industrial+OR+warehouse+%22New+Jersey%22+OR+Pennsylvania+OR+Florida&hl=en-US&gl=US&ceid=US:en",
+    "url": "https://news.google.com/rss/search?q=site%3Aglobest.com%20(intitle%3Aindustrial%20OR%20intitle%3Awarehouse%20OR%20intitle%3Alogistics%20OR%20intitle%3A%22outdoor%20storage%22%20OR%20intitle%3A%22cold%20storage%22)&hl=en-US&gl=US&ceid=US:en",
     "name": "Google News GlobeSt Industrial",
     "region": "US",
     "source": "Google News",
     "type": "industrial-news",
     "timeout": 30000,
-    "enabled": false,
-    "tier": "D"
+    "enabled": true,
+    "tier": "D",
+    "_note": "Re-enabled 2026-12-03: headline must name an industrial asset, which removes the office/multifamily noise. National market coverage; the newsletter filters still apply."
   },
   {
     "url": "https://news.google.com/rss/search?q=site:commercialobserver.com+industrial+OR+warehouse+OR+logistics+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
@@ -2099,18 +2100,15 @@
     "tier": "C"
   },
   {
-    "url": "https://news.google.com/rss/search?q=site:commercialsearch.com+industrial+OR+warehouse+OR+logistics+OR+%22distribution+center%22&hl=en-US&gl=US&ceid=US:en",
+    "url": "https://news.google.com/rss/search?q=site%3Acommercialsearch.com%20(industrial%20OR%20warehouse%20OR%20logistics)%20(%22New%20Jersey%22%20OR%20Pennsylvania%20OR%20Florida%20OR%20Philadelphia%20OR%20%22Lehigh%20Valley%22%20OR%20Miami%20OR%20Tampa%20OR%20Orlando%20OR%20Jacksonville%20OR%20Newark%20OR%20%22South%20Florida%22)&hl=en-US&gl=US&ceid=US:en",
     "name": "Google News CommercialSearch Industrial",
     "region": "US",
     "source": "Google News",
     "type": "industrial-news",
     "timeout": 30000,
-    "_note": "Proxy for commercialsearch.com industrial (Cloudflare blocked)",
-    "enabled": false,
-    "tier": "D",
-    "active": false,
-    "deactivatedReason": "Listing aggregator or global news with no NJ/PA/FL filter — was source of international leaks (Norway/Austria/Madagascar/Australia/UK).",
-    "deactivatedAt": "2026-05-05"
+    "_note": "Re-enabled 2026-12-03 with an NJ/PA/FL region clause (source audit: no active backup for this publisher).",
+    "enabled": true,
+    "tier": "D"
   },
   {
     "url": "https://news.google.com/rss/search?q=site:connect.media+industrial+OR+warehouse+OR+logistics+OR+%22commercial+real+estate%22+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
@@ -2391,5 +2389,16 @@
     "type": "transactions",
     "timeout": 30000,
     "tier": "A"
+  },
+  {
+    "name": "Google News Woodmont",
+    "url": "https://news.google.com/rss/search?q=%22Woodmont%20Industrial%20Partners%22%20OR%20%22Woodmont%20Properties%22%20OR%20%22Woodmont%20Industrial%22&hl=en-US&gl=US&ceid=US:en",
+    "region": "NJ",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 30000,
+    "tier": "A",
+    "enabled": true,
+    "_note": "Added 2026-12-03: company news and hires (a 10/16 Woodmont VP hire never reached an edition)."
   }
 ]
