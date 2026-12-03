@@ -10,7 +10,10 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import { execFileSync } from 'node:child_process';
 import type { NormalizedItem } from '../types/index.js';
+import { buildIndustrialDrop } from '../build/industrial-gate.js';
+import { generateJSONFeed } from '../build/feed-generators.js';
 import { isWoodmontSubject, isStrictlyIndustrial } from '../shared/region-data.js';
 import {
     applyPeopleFilter, isRegionalCrePersonnelMove, isRoutableRegionalDeal, isTargetRegion,
@@ -78,10 +81,16 @@ try {
             ${title.replace(/&/g, '&amp;').replace(/'/g, '&#39;')} — <span style="color: #555;">Example description.</span> <span style="color: #777;">(Example)</span> <a href="${href.replace(/\//g, '&#47;')}" style="color: #2563eb;">Source</a>
         </li>`;
         const day = (n: number) => daysAgo(n).toISOString().slice(0, 10);
-        fs.writeFileSync(path.join(archive, `${day(31)}.html`), `<ul>${li("Example Capital buys 3rd Broward warehouse this year for $33M - Example Journal", 'https://publisher.example/deal')}</ul>`);
-        fs.writeFileSync(path.join(archive, `${day(75)}.html`), `<ul>${li('Very old example industrial story beyond the memory window', 'https://publisher.example/old')}</ul>`);
+        const edition = (n: number, title: string, href: string, meta: object | null) => {
+            fs.writeFileSync(path.join(archive, `${day(n)}.html`), `<ul>${li(title, href)}</ul>`);
+            if (meta) fs.writeFileSync(path.join(archive, `${day(n)}.json`), JSON.stringify(meta));
+        };
+        edition(31, 'Example Capital buys 3rd Broward warehouse this year for $33M - Example Journal', 'https://publisher.example/deal', { sentToRelay: true });
+        edition(75, 'Very old example industrial story beyond the memory window', 'https://publisher.example/old', { sentToRelay: true });
+        edition(20, 'Example failed-send warehouse story readers never received', 'https://publisher.example/failed', { sentToRelay: false });
+        edition(19, 'Example edition with no delivery record at all', 'https://publisher.example/no-meta', null);
         const sends = loadArchivedSends(docs);
-        assert.equal(sends.length, 1, 'only editions inside the memory window are read');
+        assert.equal(sends.length, 1, 'only relay-accepted editions inside the memory window are read');
         assert.equal(sends[0].titleKey, normalizeTitleKey('Example Capital buys 3rd Broward warehouse this year for $33M - Another Publisher'),
             'a later copy under another publisher suffix has the same key');
         assert.equal(sends[0].url, 'https://publisher.example/deal');
@@ -94,6 +103,59 @@ try {
         assert.ok(ids.has('kept-45') && ids.has('new-today') && !ids.has('pruned-61'), 'entries are kept for 60 days');
     } finally {
         fs.rmSync(docs, { recursive: true, force: true });
+    }
+
+    // ---- Build to email, offline: People and delivery-checked memory ----
+    {
+        const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'coverage-v2-replay-'));
+        try {
+            const now = '2026-12-03T13:00:20Z';
+            const fresh = '2026-12-02T15:00:00Z';
+            const story = (id: string, title: string, category: string, description: string, link: string) =>
+                ({ id, title, category, description, link, source: 'Example Publication', pubDate: fresh, _woodmontApprove: true }) as unknown as NormalizedItem;
+            // A regional hire with no "industrial" keyword anywhere.
+            const hire = story('regional-hire', 'Taylor Example joins NAI Example as senior vice president - Real Estate NJ', 'people',
+                'Taylor Example will lead leasing and sales assignments across northern New Jersey.', 'https://re-nj.com/example-hire');
+            const delivered = story('delivered', 'Example Logistics leases 150,000 SF warehouse in Carteret, New Jersey', 'relevant',
+                'Example Logistics signed a lease for a 150,000 SF warehouse in Carteret, New Jersey.', 'https://re-nj.com/example-delivered');
+            const undelivered = story('undelivered', 'Example Developer completes 200,000 SF warehouse in Bethlehem, Pennsylvania', 'relevant',
+                'Example Developer completed a 200,000 SF warehouse in Bethlehem, Pennsylvania.', 'https://re-nj.com/example-undelivered');
+            const control = story('control', 'Example Owner buys 120,000 SF Edison, New Jersey warehouse for $31M', 'transactions',
+                'Example Owner bought a 120,000 SF warehouse in Edison, New Jersey for $31 million.', 'https://re-nj.com/example-control');
+
+            // The build stage keeps the regional hire, and still drops a non-CRE hire.
+            const upper = (a: NormalizedItem) => `${a.title} ${a.description}`.toUpperCase();
+            assert.equal(buildIndustrialDrop(hire, upper(hire)), null, 'the build keeps a regional CRE hire with no industrial keyword');
+            const accountant = story('accountant', 'Example Person joins accounting firm Example Partners as managing director - ROI-NJ', 'people', '', 'https://roi-nj.com/x');
+            assert.notEqual(buildIndustrialDrop(accountant, upper(accountant)), null, 'the build still drops a non-CRE hire');
+
+            fs.mkdirSync(path.join(scratch, 'preferences'));
+            fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
+            fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([hire, delivered, undelivered, control])));
+            fs.writeFileSync(path.join(scratch, 'included-articles.json'), JSON.stringify({ articles: [] }));
+            fs.writeFileSync(path.join(scratch, 'preferences/reserve-pool.json'), JSON.stringify({ sections: {} }));
+            fs.writeFileSync(path.join(scratch, 'weekly-top-articles.json'), JSON.stringify({ week: {} }));
+            const archived = (date: string, a: NormalizedItem, sentToRelay: boolean) => {
+                fs.writeFileSync(path.join(scratch, 'newsletter-archive', `${date}.html`),
+                    `<ul><li style="x">${a.title} — <span>Example.</span> <a href="${a.link}" style="x">Source</a></li></ul>`);
+                fs.writeFileSync(path.join(scratch, 'newsletter-archive', `${date}.json`), JSON.stringify({ sentToRelay }));
+            };
+            // Same headlines under new ids: only the archive can recognize them.
+            archived('2026-11-20', { ...delivered, link: 'https://publisher.example/a' } as NormalizedItem, true);
+            archived('2026-11-21', { ...undelivered, link: 'https://publisher.example/b' } as NormalizedItem, false);
+
+            const output = path.join(scratch, 'result.json');
+            execFileSync(process.execPath, ['--import', 'tsx', 'scripts/replay-editorial-email.ts', scratch, output, now],
+                { cwd: process.cwd(), env: { PATH: process.env.PATH, TZ: 'America/New_York' }, stdio: 'pipe' });
+            const result = JSON.parse(fs.readFileSync(output, 'utf8'));
+            assert.equal(result.networkRequests, 0);
+            assert.ok(result.sections.people.includes('regional-hire'), 'the regional hire is selected for People News');
+            assert.ok(result.renderedIds.includes('regional-hire'), 'the regional hire renders in the People News section of the email');
+            assert.ok(!result.renderedIds.includes('delivered'), 'a story readers received stays suppressed');
+            assert.ok(result.renderedIds.includes('undelivered'), 'a story from a failed send is still eligible');
+        } finally {
+            fs.rmSync(scratch, { recursive: true, force: true });
+        }
     }
 
     // ---- Backfill age ----

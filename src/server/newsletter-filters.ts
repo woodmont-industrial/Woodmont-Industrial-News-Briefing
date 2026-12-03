@@ -1237,8 +1237,9 @@ export interface ArchivedSend { date: string; title: string; titleKey: string; u
 
 /**
  * Stories in the archived editions of the last SENT_MEMORY_DAYS days, read from
- * newsletter-archive/YYYY-MM-DD.html. This is the record of what readers actually received, so it
- * also covers sends whose sent-articles.json entries were pruned under the old 30-day memory.
+ * newsletter-archive/YYYY-MM-DD.html when the matching YYYY-MM-DD.json records sentToRelay: true.
+ * This is the record of what readers actually received, so it also covers sends whose
+ * sent-articles.json entries were pruned under the old 30-day memory.
  */
 export function loadArchivedSends(docsDir: string): ArchivedSend[] {
     const dir = path.join(docsDir, 'newsletter-archive');
@@ -1249,6 +1250,12 @@ export function loadArchivedSends(docsDir: string): ArchivedSend[] {
     for (const file of files) {
         const date = /^(\d{4}-\d{2}-\d{2})\.html$/.exec(file)?.[1];
         if (!date || date < cutoff) continue;
+        // Only editions the relay accepted count as sent. The sender archives a failed attempt
+        // too; without this check its stories would be suppressed for 60 days unseen by readers.
+        try {
+            const meta = JSON.parse(fs.readFileSync(path.join(dir, `${date}.json`), 'utf-8'));
+            if (meta?.sentToRelay !== true) continue;
+        } catch { continue; }
         let html = '';
         try { html = fs.readFileSync(path.join(dir, file), 'utf-8'); } catch { continue; }
         for (const li of html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) || []) {
