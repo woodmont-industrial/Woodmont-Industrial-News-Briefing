@@ -1878,14 +1878,15 @@
     "tier": "D"
   },
   {
-    "url": "https://news.google.com/rss/search?q=site:globest.com+industrial+OR+warehouse+%22New+Jersey%22+OR+Pennsylvania+OR+Florida&hl=en-US&gl=US&ceid=US:en",
+    "url": "https://news.google.com/rss/search?q=site%3Aglobest.com%20(intitle%3Aindustrial%20OR%20intitle%3Awarehouse%20OR%20intitle%3Alogistics%20OR%20intitle%3A%22outdoor%20storage%22%20OR%20intitle%3A%22cold%20storage%22)&hl=en-US&gl=US&ceid=US:en",
     "name": "Google News GlobeSt Industrial",
     "region": "US",
     "source": "Google News",
     "type": "industrial-news",
     "timeout": 30000,
-    "enabled": false,
-    "tier": "D"
+    "enabled": true,
+    "tier": "D",
+    "_note": "Re-enabled 2026-12-03: headline must name an industrial asset, which removes the office/multifamily noise. National market coverage; the newsletter filters still apply."
   },
   {
     "url": "https://news.google.com/rss/search?q=site:commercialobserver.com+industrial+OR+warehouse+OR+logistics+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
