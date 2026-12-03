@@ -413,6 +413,23 @@ export function isCarceralAsset(text: string): boolean {
  * an industrial landlord. "Vibe coding" or generic tech articles do NOT qualify even
  * if they mention "freight" in passing.
  */
+/**
+ * True when the HEADLINE is about Woodmont itself: a hire, lease, tenant, purchase or sale by the
+ * company (2026-12-03). The company's own news was being dropped: "Rosen joins Woodmont Industrial
+ * Partners as vice president of acquisitions" failed the industrial check, and the Jupiter
+ * two-lease story fell below the transaction size floor. A passing mention in the body, another
+ * "Woodmont" (a hospital, a school team) or a residential project does not qualify.
+ */
+const WOODMONT_LEADS_RE = /^Woodmont(?:\s+Industrial(?:\s+Partners)?|\s+Properties)?(?:['’]s)?\s+(?:adds?|inks?|signs?|lands?|buys|acquires?|sells?|completes?|secures?|leases?|names?|hires?|promotes?|taps|welcomes?|expands?|closes?|delivers?|breaks\s+ground)\b/i;
+const WOODMONT_INDUSTRIAL_RE = /\bWoodmont\s+Industrial(?:\s+Partners)?\b/i;
+const WOODMONT_EVENT_RE = /\b(?:joins?|named|hired|hires|appointed|promoted|promotes|taps|welcomes|adds|inks|signs|lands|acquires?|buys|sells|sold|leases?|secures|completes)\b/i;
+export function isWoodmontSubject(title: string): boolean {
+    const t = (title || '').replace(/^(?:News|People)\s*[|:]\s*/i, '').trim();
+    // The parent company also builds housing and downtown projects; those stay under the normal rules.
+    if (/\b(homes?|housing|residential|apartments?|units|townhomes?|condos?|retail|downtown|mixed[- ]use|hotel)\b/i.test(t)) return false;
+    return WOODMONT_LEADS_RE.test(t) || (WOODMONT_INDUSTRIAL_RE.test(t) && WOODMONT_EVENT_RE.test(t));
+}
+
 export function isStrictlyIndustrial(text: string): boolean {
     const lower = text.toLowerCase();
 
@@ -464,6 +481,14 @@ export function isStrictlyIndustrial(text: string): boolean {
         // "43K SF Commercial Flex"). Specific phrases only (NOT bare "flex" → office leak).
         'commercial flex', 'industrial flex', 'flex/industrial', 'flex building',
     ];
+    // "Distribution" alone is often a company name, not a property ("Tampa's Symphonic Distribution
+    // is leading its own global movement", a music distributor, shipped 2026-12-03). When it is the
+    // only core keyword, require evidence of an industrial property or operation.
+    const coreHits = CORE_INDUSTRIAL.filter(kw => lower.includes(kw));
+    if (coreHits.length === 1 && coreHits[0] === 'distribution'
+        && !/\b(distribution\s+(?:centers?|facilit(?:y|ies)|hubs?|buildings?|warehouses?|operations?|space|campus)|warehouses?|square\s+feet|sq\.?\s*ft|\d+\s*sf\b|acres?|leases?|leased|tenants?|plants?|freight|trucking|supply\s+chain)\b/.test(lower)) {
+        return false;
+    }
     if (CORE_INDUSTRIAL.some(kw => lower.includes(kw))) {
         // "industrial" alone can be misleading ("industrial heir", "industrial revolution")
         // If only match is "industrial", require a second CRE/property signal
@@ -667,7 +692,7 @@ export const LISTING_EVENT_RE = /\b(lists|markets|offers)\b(?:\s+(?:up|out|for\s
 // A genuine COMPLETED-deal action — if present, the item stays a transaction even with a listing
 // verb ("Company sells and lists remaining building"). Bare noun "lease" (as in "for lease") is
 // deliberately excluded so an availability phrasing does not read as a completed deal.
-export const COMPLETED_DEAL_ACTION_RE = /\b(acquires?|acquired|sells?|sold|buys?|bought|purchas(?:es?|ed)|leased|signs?\s+(?:a\s+)?lease|inks?\s+(?:a\s+)?lease|finances?|financed|refinances?|closes?\s+(?:on|the\s+deal|deal)|closed|trades?|traded)\b/i;
+export const COMPLETED_DEAL_ACTION_RE = /\b(acquires?|acquired|sells?|sold|buys?|bought|purchas(?:es?|ed)|leased|(?:signs?|inks?)\s+(?:(?:a|two|three|four|five|\d+)\s+)?leases?|finances?|financed|refinances?|closes?\s+(?:on|the\s+deal|deal)|closed|trades?|traded)\b/i;
 
 // True when text describes a property/site being listed/marketed/offered for sale or lease and
 // there is NO completed-deal action. This is the single source of truth for all three layers.

@@ -717,7 +717,7 @@ export function subjectFacilitySignature(title: string, description?: string): s
     return key?.state ? `${key.key}_${key.state}` : null;
 }
 
-export type DealEvent = { entity: string; event: string; state: string; town: string | null; area: string | null; address: string | null; sqft: number | null; dollars: number | null };
+export type DealEvent = { entity: string; event: string; state: string; town: string | null; area: string | null; address: string | null; sqft: number | null; dollars: number | null; assetTag?: string };
 
 // Multi-town areas a headline may name instead of the town: the Meadowlands sale sent
 // November 2 came back November 17 as an East Rutherford sale
@@ -739,15 +739,21 @@ const keyNumber = (s: string) => /^\d{1,3}( \d{3})+$/.test(s) ? parseInt(s.repla
  * A sale with no named firm still counts when it has a $10M+ price and a town or area.
  */
 export function dealEventFromTitleKey(key: string): DealEvent | null {
-    const entity = CRE_ENTITY_RES.find(e => e.re.test(key))?.name ?? '';
     const event = dealEventClass(key);
     if (event !== 'acquire' && event !== 'lease' && event !== 'finance') return null;
+    // Some versions omit both price and size. Match the named buyer and a distinctive
+    // combination of uses while still checking for conflicts in town or deal figures.
+    const fleetWarehouseBuyer = event === 'acquire' && /\bwarehouse\b/.test(key) && /\bfleet maintenance facility\b/.test(key)
+        ? key.match(/^([a-z][a-z0-9]+(?: [a-z0-9]+){0,2}) (?:acquires?|acquired|buys|bought|purchases?|purchased)\b/)?.[1]
+        : undefined;
+    const assetTag = fleetWarehouseBuyer ? 'warehouse-fleet-maintenance' : undefined;
+    const entity = fleetWarehouseBuyer ?? CRE_ENTITY_RES.find(e => e.re.test(key))?.name ?? '';
     if (!entity && event !== 'acquire') return null;
     const sf = key.match(/\b(\d+(?: \d+)*)\s*(k|m)?\s*(?:sf|sq ft|square f(?:eet|oot))\b/);
     const sqft = sf ? Math.round(keyNumber(sf[1]) * (sf[2] === 'm' ? 1e6 : sf[2] === 'k' ? 1e3 : 1)) : null;
     const usd = key.match(/\b(\d+(?: \d)?)\s*(million|billion|m|b)\b(?!\s*(?:sf|sq|square))/);
     const dollars = usd ? keyNumber(usd[1]) * (/^b/.test(usd[2]) ? 1000 : 1) : null;
-    if (sqft === null && dollars === null) return null;
+    if (sqft === null && dollars === null && !assetTag) return null;
     const town = ENTITY_MARKET_ENTRIES.find(e => e.re.test(key))?.slug ?? null;
     // Multi-town regions name a state but no single town
     const state = /\bpennsylvania\b|\bpa\b|\blehigh valley\b/.test(key) ? 'pa'
@@ -758,7 +764,7 @@ export function dealEventFromTitleKey(key: string): DealEvent | null {
     const area = SALE_AREA_RES.find(e => e.re.test(key))?.area ?? null;
     if (!entity && (dollars === null || dollars < PROPERTY_SALE_MIN_MILLIONS || (!town && !area))) return null;
     const address = key.match(/\b\d{1,6}\s+(?:[a-z]+\s+){1,5}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|court|ct|way|lane|ln)\b/)?.[0] ?? null;
-    return { entity, event, state, town, area, address, sqft, dollars };
+    return { entity, event, state, town, area, address, sqft, dollars, ...(assetTag ? { assetTag } : {}) };
 }
 
 const closeFigure = (x: number, y: number) => Math.abs(x - y) <= Math.max(x, y) * 0.02;
@@ -790,7 +796,7 @@ export function dealEventsSameDeal(a: DealEvent, b: DealEvent): boolean {
         if (!closeFigure(x, y)) return false;
         shared++;
     }
-    return shared > 0;
+    return shared > 0 || (!!a.assetTag && a.assetTag === b.assetTag);
 }
 
 export function normalizeUrlForDedupe(url: string): string {

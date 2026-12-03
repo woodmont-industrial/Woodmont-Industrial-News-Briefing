@@ -8,7 +8,7 @@ import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { NormalizedItem } from '../types/index.js';
 import { editorialVerdictFields } from '../filter/editorial-verdict.js';
-import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
+import { isCompletedHeadlineDeal, isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isOppositionLedDataCenterHeadline, isServiceCompanyAcquisition, isNonStoryArtifact, isCompanyRecognitionHeadline } from '../shared/editorial-headline.js';
 import { hasNewsletterTargetRegion, newsletterTargetCount, newsletterTargetMatches, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty, newsletterFactFields } from '../shared/newsletter-facts.js';
@@ -24,8 +24,8 @@ import {
     RELEVANT_KEYWORDS, PEOPLE_ACTION_KEYWORDS, INDUSTRIAL_CONTEXT_KEYWORDS,
     TRANSACTION_ACTION_WORDS, APPROVAL_KEYWORDS, EXCLUDE_FROM_PEOPLE,
     APPROVED_DOMAINS, REGIONAL_SOURCES, BROKERAGE_SOURCES,
-    isStrictlyIndustrial,
-    hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent
+    isStrictlyIndustrial, OUT_OF_MARKET_KEYWORDS,
+    hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent, isWoodmontSubject
 } from '../shared/region-data.js';
 
 /** Count the same bounded geographic phrases used by the final email gate. */
@@ -237,6 +237,9 @@ export function isTargetRegion(article: NormalizedItem): boolean {
         if (!APPROVED_DOMAINS.some(d => hostname.includes(d))) return false;
     } catch { /* keep going if URL parse fails */ }
 
+    // The company's own news is in-market by definition (2026-12-03).
+    if (isWoodmontSubject(article.title || '')) return true;
+
     if (hasVerifiedTargetProperty(article)) return true;
 
     // INCLUDE if from a NJ/PA/FL regional source
@@ -354,6 +357,12 @@ const RUBRIC_ADVISORY_SECTIONS = new Set<Section>(['availabilities', 'people']);
 // alongside it (asset class, listing page, personnel, excluded market, no location) keeps
 // the rejection binding. Publication windows remain the send selector's responsibility.
 const SIZE_OR_AGE_REASON_RE = /\b(?:threshold|below|minimum|100K|100,000|deal size|older than 7 days|stale)\b/i;
+const DEAL_SIZE_REASON_RE = /\b(?:transaction size|deal size|transactions? thresholds?|below (?:the )?(?:\$[\d.,]+[MB]?\s+)?thresholds?|size (?:not disclosed|requirement)|(?:50K|100K)\s*SF)\b/i;
+const PENDING_DEAL_RE = /\b(?:(?:to|will|plans to|agrees to|in talks to|seeks to)\s+(?:acquire|purchase|buy|sell|lease)|(?:proposed|potential|pending)\s+(?:sale|acquisition|lease))\b/i;
+// Data-center conversions already have their own coverage policy; this fallback
+// is for industrial operating properties and should not re-add conversion rewrites.
+const DATA_CENTER_CONVERSION_RE = /\b(?:to (?:become|build|convert)|for (?:an? )?|into (?:an? )?)\s*(?:new\s+)?data\s*cent(?:er|re)\b/i;
+const PROPERTY_ADDITION_RE = /\badds?\s+(?:an?\s+)?(?:fully\s+occupied\s+)?\d[\d,.]*\s*(?:sf|sq\.?(?:\s*ft\.?)?|square\s+feet)\s+(?:industrial\s+building|warehouses?)\b/i;
 const EDITORIAL_REASON_RE = /\b(?:Rule\s*(?:4|5|7|9|13)\b|wrong asset|asset class|listing|aggregator|personnel|hire|excluded|office|retail|residential|multifamily|apartment|political|opinion|data cent|not (?:an? )?industrial|industrial focus|location\b)/i;
 export function isSizeOnlyRubricRejection(article: NormalizedItem): boolean {
     if ((article as any)._woodmontApprove !== false) return false;
@@ -365,6 +374,8 @@ export function isSizeOnlyRubricRejection(article: NormalizedItem): boolean {
 }
 
 function passesWoodmontRubric(article: NormalizedItem, diag: DiagnosticContext | undefined, section: Section): boolean {
+    // The AI reviewer does not veto the company's own hires and deals (2026-12-03).
+    if (isWoodmontSubject(article.title || '')) return true;
     const verdict = (article as any)._woodmontApprove;
     if (verdict === false && section === 'transactions' && isSizeOnlyRubricRejection(article)) {
         if (diag) diag.recordReject(section, 'RUBRIC_SIZE_ONLY_BYPASS');
@@ -398,6 +409,14 @@ export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: D
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
         return false;
     }
+    if ((article.category === 'transactions' || (article as any)._routedFromTransactions)
+        && (article as any)._woodmontApprove === false) {
+        const reason = String((article as any)._woodmontReason || '');
+        if (DEAL_SIZE_REASON_RE.test(reason) && !EDITORIAL_REASON_RE.test(reason) && hasRegionalDealEvidence(article)) {
+            if (diag) diag.recordReject('relevant', 'RUBRIC_SIZE_ONLY_BYPASS');
+            return true;
+        }
+    }
     return passesWoodmontRubric(article, diag, 'relevant');
 }
 
@@ -426,7 +445,7 @@ export function applyStrictFilter(items: NormalizedItem[], keywords: string[], s
 
 export function applyTransactionFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
-        if (isNonStoryArtifact(article.title || '')) {
+        if (isNonStoryArtifact(article.title || '') || isConstructionAnnouncement(article)) {
             if (diag) diag.recordReject('transactions', 'SECTION_RULE_FAILED');
             return false;
         }
@@ -467,30 +486,30 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
     return filtered;
 }
 
-/**
- * A genuine NJ/PA/FL industrial deal that did NOT make the marquee transactions cut —
- * too small, or its size/price isn't stated in the headline (a "full occupancy" or a
- * broker-named lease), or a rubric/domain gate rejected it. Rather than DROP these (they
- * ARE real local deal-flow), the caller routes them into the 'relevant' section so the
- * newsletter carries actual regional deals instead of macro/reserve filler.
- *
- * Deliberately LIGHTER than applyTransactionFilter: no deal-size floor or approved-domain
- * gate. Relevant's editorial verdict still applies. Requires target region + industrial + not-political +
- * not-wrong-asset-class, and a concrete DEAL signal (an action word, an approval, a stated
- * size, or a dollar figure) so vague market commentary doesn't leak in.
- */
-export function isRoutableRegionalDeal(article: NormalizedItem): boolean {
-    if (!passesRelevantEditorialVerdict(article)) return false;
-    if (isMarketingListingEvent(article.title || '', { headline: true }) || isMarketingListingEvent(getText(article))) return false;
-    if (!isTargetRegion(article)) return false;
+// A local fallback needs a closed deal in the headline. A price or size alone
+// can be a construction budget, asking price, or forecast.
+function hasRegionalDealEvidence(article: NormalizedItem): boolean {
+    const title = article.title || '';
     const text = getText(article);
-    if (isPolitical(text)) return false;
+    if (PENDING_DEAL_RE.test(title) || DATA_CENTER_CONVERSION_RE.test(title) || isConstructionAnnouncement(article)) return false;
+    if (isMarketingListingEvent(title, { headline: true }) || isMarketingListingEvent(text)) return false;
+    if (!isTargetRegion(article) || isPolitical(text)) return false;
     if (hasWrongPropertyType(text) && !hasStrongIndustrialOverride(text)) return false;
     if (!isIndustrialProperty(text)) return false;
-    return containsAny(text, TRANSACTION_ACTION_WORDS)
-        || containsAny(text, APPROVAL_KEYWORDS)
-        || meetsDealThreshold(text).sizeSF !== null
-        || /\$\s*\d/.test(text);
+    // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
+    // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
+    if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
+    return isCompletedHeadlineDeal(title)
+        || PROPERTY_ADDITION_RE.test(title)
+        || /\b(?:lands?|secures?|obtains?)\b.{0,65}\b(?:loan|financing)\b/i.test(title)
+        || /\b(?:facilitates?|brokers?|arranges?)\s+(?:a\s+)?new\s+(?:industrial\s+)?lease\b/i.test(title)
+        // A brokered sale is a completed deal even without a price (2026-12-03: "Cushman & Wakefield
+        // arranges sale of shallow-bay industrial properties in Englewood and Carlstadt" was dropped).
+        || /\b(?:arranges?|arranged|brokers?|brokered|facilitates?|facilitated|negotiates?|negotiated)\s+(?:the\s+)?(?:\$[\d.,]+\s*[MB]\s+)?(?:sale|purchase|acquisition)\s+of\b/i.test(title);
+}
+
+export function isRoutableRegionalDeal(article: NormalizedItem): boolean {
+    return hasRegionalDealEvidence(article) && passesRelevantEditorialVerdict(article);
 }
 
 export function applyAvailabilityFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
@@ -630,6 +649,39 @@ function hasIndustrialContextForPeople(text: string): boolean {
     return containsAny(text, INDUSTRIAL_CONTEXT_KEYWORDS) || EDA_TOKEN_RE.test(text);
 }
 
+/**
+ * A regional CRE career move (2026-12-03). Brokerage and developer hires rarely say "industrial",
+ * so the industrial-keyword test emptied People (16 regional moves dropped on 12/3, including NAI
+ * Hanson, Cushman & Wakefield and JLL). All four must hold: a named person, a confirmed move, a CRE
+ * firm or role, and an NJ/PA/FL tie (target-region text or a regional publisher).
+ */
+const CRE_FIRMS = 'CBRE|JLL|Jones\\s+Lang|Cushman|Colliers|Newmark|NAI|Avison\\s+Young|Marcus\\s*&\\s*Millichap|Lee\\s*&\\s*Associates|Savills|Transwestern|Kidder\\s+Mathews|Bergman|Kislak|Binswanger|SIOR|Woodmont';
+// "Real estate" alone is not enough: it matched "hot real estate market" and a state commission seat.
+const CRE_FIRM_OR_ROLE_RE = new RegExp(`\\b(?:${CRE_FIRMS}|brokerage|broker|commercial\\s+real\\s+estate|CRE|industrial|leasing|capital\\s+markets|acquisitions|asset\\s+management)\\b`, 'i');
+const CRE_FIRM_NAME_RE = new RegExp(`^(?:${CRE_FIRMS})$`, 'i');
+const MOVE_VERB = '(?:joins|promoted|named|appointed|elevated|hired|tapped)';
+const NAMED_MOVER_RE = new RegExp(`\\b[A-Z][a-zA-Z'’.-]{2,}(?:['’]s)?\\s+${MOVE_VERB}\\b`);
+const HIRES_NAMED_RE = /\b(?:taps|hires|welcomes|names|appoints|promotes|elevates|adds|recruits)\s+(?:[A-Z]\.\s*)?[A-Z][a-z'’-]{2,}\b/;
+const NOT_A_PERSON_RE = /^(?:Broker|Firm|Company|Team|Group|Office|Partners|Associates|Former|Veteran|Senior|New|The)$/i;
+const REGIONAL_PUBLISHER_RE = /\s[-–—|]\s*(?:Real Estate NJ|ROI-NJ|NJBIZ|Philadelphia Business Journal|South Florida Business Journal|Tampa Bay Business Journal|Jacksonville Business Journal|Orlando Business Journal|Lehigh Valley Business|Commercial Observer)\s*$/i;
+export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
+    const title = article.title || '';
+    const mover = NAMED_MOVER_RE.exec(title)?.[0].split(/\s+/)[0].replace(/['’]s$/, '');
+    const hired = HIRES_NAMED_RE.exec(title)?.[0].split(/\s+/).pop();
+    // A firm being hired ("Newmark hired to lease …") or a place ("Dallas") is not a person.
+    const isPerson = (token?: string) => !!token && !NOT_A_PERSON_RE.test(token) && !CRE_FIRM_NAME_RE.test(token)
+        && !hasNewsletterTargetRegion(token) && !hasExplicitNonTargetCity(token);
+    const named = isPersonnelJoin(title) || isPerson(mover) || isPerson(hired);
+    if (!named) return false;
+    // A roundup that also covers another market is not a regional move.
+    if (hasExplicitNonTargetCity(title) || countRegionMatches(title.toUpperCase())[1] > 0) return false;
+    // Judge the headline without its publisher suffix: "- Real Estate NJ" is not a CRE role.
+    const headline = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
+    if (!CRE_FIRM_OR_ROLE_RE.test(`${headline} ${article.description || ''}`)) return false;
+    return isTargetRegion(article) || REGIONAL_PUBLISHER_RE.test(title)
+        || /\b(?:re-nj|roi-nj|njbiz)\.com\b/i.test((article as any).url || article.link || '');
+}
+
 export function applyPeopleFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
         if (!passesWoodmontRubric(article, diag, 'people')) return false;
@@ -641,7 +693,8 @@ export function applyPeopleFilter(items: NormalizedItem[], diag?: DiagnosticCont
         // Ambiguous corporate verbs (award/selected/announced/…) only count with a person/role
         // signal, so a company winning an award isn't a people item.
         const hasAction = hasGatedPeopleAction(article, PEOPLE_ACTION_KEYWORDS);
-        const hasIndustrial = hasIndustrialContextForPeople(text);
+        const hasIndustrial = hasIndustrialContextForPeople(text) || isRegionalCrePersonnelMove(article)
+            || isWoodmontSubject(article.title || '');
         // If title OR body has strong people signal, allow even if body mentions transactions
         const titleUpper = (article.title || '').toUpperCase();
         const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper)
@@ -1093,6 +1146,17 @@ export function loadArticlesFromFeed(): { articles: NormalizedItem[]; feedPath: 
     return { articles, feedPath, docsDir };
 }
 
+/**
+ * Oldest story any automatic backfill may use, by the publisher's date (2026-12-03). Thin days
+ * used to reach back 30 days, which shipped month-old stories as news (11/3 items on 12/2) and,
+ * with the old 30-day sent memory, re-sent them. Manually included stories are exempt.
+ */
+export const BACKFILL_MAX_AGE_DAYS = 14;
+export function withinBackfillAge(article: NormalizedItem): boolean {
+    const date = getValidDate(article);
+    return !!date && Date.now() - date.getTime() <= BACKFILL_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+}
+
 export function filterArticlesByTimeRange(articles: NormalizedItem[], hours: number): NormalizedItem[] {
     const cutoff = new Date(Date.now() - hours * 60 * 60 * 1000);
     return articles.filter(a => {
@@ -1151,6 +1215,61 @@ export function clearIncludedArticles(docsDir: string): void {
 // =====================================================================
 
 interface SentEntry { id: string; sentAt: string; sigs?: string[]; titleKey?: string }
+
+/**
+ * How long a sent story is remembered (2026-12-03). It must be well beyond the 14-day backfill
+ * limit and the 30-day supply window: with a 30-day memory, BKM's Broward purchase (sent 11/2)
+ * and Tronix3D (sent 11/3) were forgotten on the morning of 12/3 and mailed again.
+ */
+export const SENT_MEMORY_DAYS = 60;
+function sentMemoryCutoff(): Date {
+    const d = new Date();
+    d.setDate(d.getDate() - SENT_MEMORY_DAYS);
+    return d;
+}
+
+function decodeArchiveHtml(text: string): string {
+    return text.replace(/&#(\d+);/g, (_m, n) => String.fromCharCode(Number(n)))
+        .replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+}
+
+export interface ArchivedSend { date: string; title: string; titleKey: string; url: string }
+
+/**
+ * Stories in the archived editions of the last SENT_MEMORY_DAYS days, read from
+ * newsletter-archive/YYYY-MM-DD.html when the matching YYYY-MM-DD.json records sentToRelay: true.
+ * This is the record of what readers actually received, so it also covers sends whose
+ * sent-articles.json entries were pruned under the old 30-day memory.
+ */
+export function loadArchivedSends(docsDir: string): ArchivedSend[] {
+    const dir = path.join(docsDir, 'newsletter-archive');
+    const cutoff = sentMemoryCutoff().toISOString().slice(0, 10);
+    const out: ArchivedSend[] = [];
+    let files: string[] = [];
+    try { files = fs.readdirSync(dir); } catch { return out; }
+    for (const file of files) {
+        const date = /^(\d{4}-\d{2}-\d{2})\.html$/.exec(file)?.[1];
+        if (!date || date < cutoff) continue;
+        // Only editions the relay accepted count as sent. The sender archives a failed attempt
+        // too; without this check its stories would be suppressed for 60 days unseen by readers.
+        try {
+            const meta = JSON.parse(fs.readFileSync(path.join(dir, `${date}.json`), 'utf-8'));
+            if (meta?.sentToRelay !== true) continue;
+        } catch { continue; }
+        let html = '';
+        try { html = fs.readFileSync(path.join(dir, file), 'utf-8'); } catch { continue; }
+        for (const li of html.match(/<li\b[^>]*>[\s\S]*?<\/li>/g) || []) {
+            const href = /<a href="([^"]+)"[^>]*>Source<\/a>/.exec(li)?.[1];
+            if (!href) continue;
+            const body = li.replace(/^<li\b[^>]*>/, '');
+            const title = decodeArchiveHtml(body.split(/\s—\s<span|<span|<a\s/)[0].replace(/<[^>]+>/g, '')).replace(/\s+/g, ' ').trim();
+            if (!title) continue;
+            out.push({ date, title, titleKey: normalizeTitleKey(title), url: decodeArchiveHtml(href) });
+        }
+    }
+    return out;
+}
+
 interface SentArticlesData {
     sent: SentEntry[];
     // Date (UTC YYYY-MM-DD) of the most recent successful send, stamped on EVERY
@@ -1177,7 +1296,7 @@ export function normalizeTitleKey(title: string): string {
 }
 
 /**
- * Load normalized title keys from articles sent in the last 30 days (the send pool's reach). Used for
+ * Load normalized title keys from articles sent in the last SENT_MEMORY_DAYS days. Used for
  * cross-day title dedup — catches syndicated same-headline repeats that carry no
  * deal signature (the recurring "Florida data center development" story).
  */
@@ -1186,14 +1305,13 @@ export function loadSentTitleKeys(docsDir: string): Set<string> {
     try {
         if (!fs.existsSync(sentPath)) return new Set();
         const data: SentArticlesData = JSON.parse(fs.readFileSync(sentPath, 'utf-8'));
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const cutoff = sentMemoryCutoff();
         const keys = new Set<string>();
         for (const e of data.sent || []) {
-            if (new Date(e.sentAt) < thirtyDaysAgo) continue;
+            if (new Date(e.sentAt) < cutoff) continue;
             if (e.titleKey && e.titleKey.length >= 25) keys.add(e.titleKey);
         }
-        console.log(`📋 Loaded ${keys.size} sent title-keys (last 30 days)`);
+        console.log(`📋 Loaded ${keys.size} sent title-keys (last ${SENT_MEMORY_DAYS} days)`);
         return keys;
     } catch (e) {
         console.warn('Could not load sent title keys:', e);
@@ -1202,16 +1320,15 @@ export function loadSentTitleKeys(docsDir: string): Set<string> {
 }
 
 /**
- * Deal events (named firm + sale/lease/financing + figures) sent in the last 30 days. Wider
+ * Deal events (named firm + sale/lease/financing + figures) sent in the last SENT_MEMORY_DAYS days. Wider
  * than the 14-day signature window because a publisher can re-report a sale weeks later
  * (East Rutherford $25M: sent 2026-10-19, re-reported as "Meadowlands" and sent again 11-02).
  */
 export function loadSentDealEvents(docsDir: string): DealEvent[] {
     try {
         const data: SentArticlesData = JSON.parse(fs.readFileSync(path.join(docsDir, 'sent-articles.json'), 'utf-8'));
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
-        return (data.sent || []).filter(e => e.titleKey && new Date(e.sentAt) >= thirtyDaysAgo)
+        const cutoff = sentMemoryCutoff();
+        return (data.sent || []).filter(e => e.titleKey && new Date(e.sentAt) >= cutoff)
             .map(e => dealEventFromTitleKey(e.titleKey!)).filter((e): e is DealEvent => e !== null);
     } catch {
         return [];
@@ -1220,19 +1337,18 @@ export function loadSentDealEvents(docsDir: string): DealEvent[] {
 
 /**
  * Load previously sent article IDs from docs/sent-articles.json.
- * Returns a Set of article IDs that were sent in the last 30 days.
+ * Returns a Set of article IDs that were sent in the last SENT_MEMORY_DAYS days.
  */
 export function loadSentArticles(docsDir: string): Set<string> {
     const sentPath = path.join(docsDir, 'sent-articles.json');
     try {
         if (!fs.existsSync(sentPath)) return new Set();
         const data: SentArticlesData = JSON.parse(fs.readFileSync(sentPath, 'utf-8'));
-        const thirtyDaysAgo = new Date();
-        thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+        const cutoff = sentMemoryCutoff();
         const recentIds = (data.sent || [])
-            .filter(e => new Date(e.sentAt) >= thirtyDaysAgo)
+            .filter(e => new Date(e.sentAt) >= cutoff)
             .map(e => e.id);
-        console.log(`📋 Loaded ${recentIds.length} previously sent article IDs (last 30 days)`);
+        console.log(`📋 Loaded ${recentIds.length} previously sent article IDs (last ${SENT_MEMORY_DAYS} days)`);
         return new Set(recentIds);
     } catch (e) {
         console.warn('Could not load sent-articles.json:', e);
@@ -1241,8 +1357,8 @@ export function loadSentArticles(docsDir: string): Set<string> {
 }
 
 /**
- * Load deal signatures from previously sent articles (last 14 days only — older deals
- * may legitimately resurface). Used for cross-day dedup so the same deal reported by a
+ * Load deal signatures from previously sent articles (last SENT_MEMORY_DAYS days; was 14, which
+ * let a re-reported deal ship again once the backfill reached back past it). Used for cross-day dedup so the same deal reported by a
  * different source on a later day doesn't ship a second time.
  */
 export function loadSentSignatures(docsDir: string): Set<string> {
@@ -1250,14 +1366,13 @@ export function loadSentSignatures(docsDir: string): Set<string> {
     try {
         if (!fs.existsSync(sentPath)) return new Set();
         const data: SentArticlesData = JSON.parse(fs.readFileSync(sentPath, 'utf-8'));
-        const fourteenDaysAgo = new Date();
-        fourteenDaysAgo.setDate(fourteenDaysAgo.getDate() - 14);
+        const cutoff = sentMemoryCutoff();
         const sigs = new Set<string>();
         for (const e of data.sent || []) {
-            if (new Date(e.sentAt) < fourteenDaysAgo) continue;
+            if (new Date(e.sentAt) < cutoff) continue;
             for (const s of e.sigs || []) sigs.add(s);
         }
-        console.log(`📋 Loaded ${sigs.size} sent deal-signatures (last 14 days)`);
+        console.log(`📋 Loaded ${sigs.size} sent deal-signatures (last ${SENT_MEMORY_DAYS} days)`);
         return sigs;
     } catch (e) {
         console.warn('Could not load sent signatures:', e);
@@ -1273,8 +1388,7 @@ export function loadSentSignatures(docsDir: string): Set<string> {
 export function saveSentArticles(docsDir: string, sentItems: Array<{ id: string; sigs?: string[]; titleKey?: string }>): void {
     const sentPath = path.join(docsDir, 'sent-articles.json');
     const today = new Date().toISOString().split('T')[0]; // YYYY-MM-DD
-    const thirtyDaysAgo = new Date();
-    thirtyDaysAgo.setDate(thirtyDaysAgo.getDate() - 30);
+    const cutoff = sentMemoryCutoff();
 
     let existing: SentEntry[] = [];
     try {
@@ -1285,9 +1399,9 @@ export function saveSentArticles(docsDir: string, sentItems: Array<{ id: string;
     } catch { /* start fresh */ }
 
     // Prune old entries
-    const pruned = existing.filter(e => new Date(e.sentAt) >= thirtyDaysAgo);
+    const pruned = existing.filter(e => new Date(e.sentAt) >= cutoff);
     const prunedCount = existing.length - pruned.length;
-    if (prunedCount > 0) console.log(`🧹 Pruned ${prunedCount} sent-article entries older than 30 days`);
+    if (prunedCount > 0) console.log(`🧹 Pruned ${prunedCount} sent-article entries older than ${SENT_MEMORY_DAYS} days`);
 
     // Append new IDs
     const existingIds = new Set(pruned.map(e => e.id));
@@ -1312,4 +1426,51 @@ export function sortByDealThenDate(a: NormalizedItem, b: NormalizedItem): number
     const scoreB = getDealScore(b);
     if (scoreB !== scoreA) return scoreB - scoreA;
     return new Date(b.pubDate || 0).getTime() - new Date(a.pubDate || 0).getTime();
+}
+
+// === FINAL GATE (shared) ===
+// The allowlist a story must pass to ship: target region, trusted source, or national
+// macro topic, plus the industrial, data-center and LoopNet checks. It lives here so the
+// fill steps (backfill, reserve, thin-send padding) can apply it BEFORE they count a story
+// toward a section minimum. 2026-12-01 padded the edition 6 -> 10 with reserve stories that
+// the final gate then removed, and the send shipped 2 stories.
+
+export const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rates?|absorption|industrial market|warehouse market|warehouse demand|logistics market|reit|industrial reit|supply chain|freight market|e-commerce|automation|robotics|build-to-suit|spec development|industrial outlook|market report|quarterly report|national industrial|us industrial|u\.s\. industrial|industrial sector|logistics sector|warehouse sector|industrial fund|industrial portfolio|industrial real estate|warehouse real estate|big.?box|shallow.?bay|last.?mile|cold storage market)\b/i;
+
+export type FinalGateSection = 'Relevant' | 'Transactions' | 'Availabilities' | 'People';
+export type FinalGateBlock =
+    | 'non-story'
+    | 'DC out-of-region project'
+    | 'DC exception outside Relevant'
+    | 'not industrial'
+    | 'non-target US region, no NJ/PA/FL'
+    | 'no target region, not trusted source, not macro'
+    | 'LoopNet non-target';
+
+/** Why the final gate would remove this story from `section`, or null if it ships.
+ *  Pure: no logging, no description cleanup. The Relevant editorial verdict is checked
+ *  by the caller (it depends on the send's current verdict index). `trustedSources` is the
+ *  send's TRUSTED_DIRECT_SOURCES (kept in email.ts); pass an empty set to admit a story only
+ *  on region or macro grounds. */
+export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
+    trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (isNonStoryArtifact(a.title || '')) return 'non-story';
+    const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
+    const url = (a.link || (a as any).url || '').toLowerCase();
+    const source = (a.source || (a as any)._source?.website || '').toLowerCase();
+
+    if (dcVerdictOf(a) === 'reject-oor') return 'DC out-of-region project';
+    if (isDcExceptionItem(a) && section !== 'Relevant') return 'DC exception outside Relevant';
+    if (!isStrictlyIndustrial(text) && !isWoodmontSubject(a.title || '')
+        && !(section === 'People' && isRegionalCrePersonnelMove(a))) return 'not industrial';
+
+    const hasTargetRegion = isTargetRegion(a);
+    const isTrustedSource = trustedSources.has(source) ||
+        [...trustedSources].some(d => url.includes(d));
+    const isNationalMacro = NATIONAL_MACRO_PATTERN.test(text);
+
+    if (!hasTargetRegion && OUT_OF_MARKET_KEYWORDS.some(kw => text.toLowerCase().includes(kw))) return 'non-target US region, no NJ/PA/FL';
+    if (!hasTargetRegion && !isTrustedSource && !isNationalMacro) return 'no target region, not trusted source, not macro';
+    if (/loopnet/i.test(a.title || '') && !hasTargetRegion) return 'LoopNet non-target';
+    return null;
 }

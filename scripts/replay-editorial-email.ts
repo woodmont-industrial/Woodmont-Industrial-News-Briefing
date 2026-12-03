@@ -11,13 +11,15 @@ import { syncBuiltinESMExports } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 async function main() {
-    const [input, output, asOf = '2026-10-22T12:00:20Z'] = process.argv.slice(2);
-    assert.ok(input && output, 'Usage: replay-editorial-email.ts <scratch-input-docs> <result.json> [instant]');
+    const [input, output, asOf = '2026-10-22T12:00:20Z', priorSentState, nextSentState] = process.argv.slice(2);
+    assert.ok(input && output, 'Usage: replay-editorial-email.ts <scratch-input-docs> <result.json> [instant] [prior-sent-state|-] [next-sent-state]');
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'editorial-email-'));
     const log = console.log;
     let requests = 0;
     try {
         fs.cpSync(input, scratch, { recursive: true });
+        const sentState = path.join(scratch, 'sent-articles.json');
+        if (priorSentState && priorSentState !== '-') fs.copyFileSync(priorSentState, sentState);
         for (const key of Object.keys(process.env)) {
             if (/API_KEY|SMTP|WEBHOOK|EMAIL_TO|NEWSLETTER_RECIPIENTS/.test(key)) delete process.env[key];
         }
@@ -71,6 +73,7 @@ async function main() {
         assert.ok(weekly.every((trace: any) => html.includes(escapeHtml(trace.title))), 'weekly selections must appear in the HTML');
         fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
         fs.writeFileSync(output, JSON.stringify(result, null, 2) + '\n');
+        if (nextSentState) fs.copyFileSync(sentState, nextSentState);
         log(`PASS: offline email rendered ${picked.length} articles; zero network requests`);
     } finally {
         fs.rmSync(scratch, { recursive: true, force: true });

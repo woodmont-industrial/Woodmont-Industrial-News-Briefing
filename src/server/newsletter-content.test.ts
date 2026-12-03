@@ -4,7 +4,8 @@ import * as os from 'node:os';
 import * as path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { applyTransactionFilter, applyAvailabilityFilter, applyStrictFilter,
-    isRoutableRegionalDeal, mapFeedItemsToArticles, normalizeTitleKey, dcVerdictOf } from './newsletter-filters.js';
+    isRoutableRegionalDeal, mapFeedItemsToArticles, normalizeTitleKey, dcVerdictOf, finalGateBlockReason } from './newsletter-filters.js';
+import { dealEventFromTitleKey, dealEventsSameDeal } from '../shared/url-utils.js';
 import { RELEVANT_KEYWORDS } from '../shared/region-data.js';
 import { generateJSONFeed } from '../build/feed-generators.js';
 import type { NormalizedItem } from '../types/index.js';
@@ -63,6 +64,32 @@ for (const title of [
     assert.equal(applyStrictFilter([a], RELEVANT_KEYWORDS, 'Relevant').length, 1, title);
 }
 
+const smallSale = item('small-sale', 'Example Buyer buys 39,000 SF Mahwah, NJ industrial building for $7 million', {
+    _woodmontApprove: false, _woodmontReason: 'Transaction below thresholds: 39,000 SF and $7M, fails Rule 1 transaction size requirement',
+});
+const twoLeases = item('two-leases', 'Example Owner inks two leases in Jupiter, Florida industrial park', {
+    _woodmontApprove: false, _woodmontReason: 'Transaction size not disclosed; cannot confirm ≥$10M or ≥50K SF threshold',
+});
+const delivery = item('delivery', 'Example Builder completes $51.3 million industrial development in Hialeah, Florida');
+for (const a of [smallSale, twoLeases]) {
+    assert.ok(isRoutableRegionalDeal(a), 'a confirmed local deal survives a size-only editorial verdict');
+    assert.equal(applyTransactionFilter([a]).length, 0, 'the Transactions floor still applies');
+}
+assert.equal(isRoutableRegionalDeal({ ...smallSale, _woodmontReason: 'Wrong asset class and below transaction threshold' } as NormalizedItem), false);
+assert.equal(isRoutableRegionalDeal(item('pending', 'Example Buyer to acquire an industrial warehouse in Edison, New Jersey')), false);
+assert.equal(isRoutableRegionalDeal(item('estimate', 'A $7 million warehouse is under review in Edison, New Jersey')), false);
+assert.equal(isRoutableRegionalDeal(item('foreign', 'Example Buyer buys 39,000 SF California warehouse after selling a facility in New Jersey')), false);
+assert.equal(finalGateBlockReason(item('trusted-away', 'Example Buyer buys warehouse in San Jose, California', {
+    link: 'https://www.globest.com/example',
+}), 'Relevant', new Set(['globest.com'])), 'non-target US region, no NJ/PA/FL');
+assert.equal(mapFeedItemsToArticles([delivery])[0].category, 'relevant');
+assert.equal(applyTransactionFilter([delivery]).length, 0, 'the construction budget is not a sale price');
+const fleetDeal = (title: string) => dealEventFromTitleKey(normalizeTitleKey(title))!;
+const fleetWarehouse = fleetDeal('Example Buyer Acquires Pennsylvania Warehouse, IOS Fleet Maintenance Facility');
+assert.ok(dealEventsSameDeal(fleetWarehouse, fleetDeal('Example Buyer acquires final mile warehouse and fleet maintenance facility in Middletown, Pennsylvania')));
+assert.ok(!dealEventsSameDeal(fleetWarehouse, fleetDeal('Other Buyer Acquires Pennsylvania Warehouse, IOS Fleet Maintenance Facility')));
+assert.ok(!dealEventsSameDeal(fleetWarehouse, fleetDeal('Example Buyer Acquires Florida Warehouse, IOS Fleet Maintenance Facility')));
+
 const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'newsletter-content-'));
 assert.equal(dcVerdictOf(item('national-dc', 'Example REIT and Example Cloud form $5B data center joint venture')), 'reject-oor');
 assert.equal(dcVerdictOf(item('regional-dc', 'Example REIT buys $5B data center portfolio in Pennsylvania')), 'allow-macro');
@@ -86,6 +113,9 @@ try {
     const control = item('good-market', 'Industrial warehouse demand strengthens in New Jersey', { category: 'relevant' });
     const nationalDc = item('national-dc', 'Example REIT and Example Cloud form $5B data center joint venture', { category: 'relevant' });
     const completion = item('near-completion', 'Example Builder nears completion of 216,000 SF cold storage project in Bethlehem, Pennsylvania');
+    const smallDealReplay = replay([smallSale, twoLeases, delivery]);
+    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, smallSale.id, twoLeases.id].sort());
+    assert.deepEqual(smallDealReplay.sections.transactions, []);
     for (const route of ['feed', 'manual', 'reserve']) {
         const result = route === 'feed' ? replay([control, nationalDc, completion])
             : route === 'manual' ? replay([control], [nationalDc, completion]) : replay([control], [], [nationalDc, completion]);
@@ -114,6 +144,10 @@ try {
         item('reserve-below-floor', 'Example Buyer buys an Edison NJ warehouse for $4M'),
         item('reserve-ai-rejected', 'Example Buyer buys an Edison NJ warehouse for $30M', { _woodmontApprove: false }),
         item('reserve-regional-control', 'Example Buyer buys a Carteret NJ warehouse for $31M', {
+            pubDate: '2026-10-20T10:00:00Z',
+        }),
+        // 2026-12-03: backfill is limited to 14 days by publisher date.
+        item('reserve-regional-stale', 'Example Owner buys a Linden NJ warehouse for $32M', {
             pubDate: '2026-10-04T10:00:00Z',
         }),
     ];
@@ -122,7 +156,9 @@ try {
         assert.ok(!reserveResult.sections.transactions.includes(id), `${id}: reserves cannot bypass Transaction gates`);
     }
     assert.ok(reserveResult.sections.transactions.includes('reserve-regional-control'),
-        'a qualifying 26-day-old regional deal still renders from reserves');
+        'a qualifying 10-day-old regional deal still renders from reserves');
+    assert.ok(!Object.values(reserveResult.sections).flat().includes('reserve-regional-stale'),
+        'a 26-day-old reserve deal is past the 14-day backfill limit');
     assert.equal(reserveResult.networkRequests, 0);
     // A reserve deal that already went out is not sent again, by id or by headline
     // (the same refinancing shipped on consecutive days, 2026-11-10/11)
