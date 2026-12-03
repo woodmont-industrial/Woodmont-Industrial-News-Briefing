@@ -27,6 +27,12 @@ export function normalizeTitle(title: string): string {
  * Two articles about the same deal will share: square footage + location or dollar amount + location.
  * Returns null if no deal signature can be extracted.
  */
+/** True when a deal signature names a metro ("nj-north"), not only a state ("state-nj"). */
+export function isMetroDealSignature(sig: string): boolean {
+    const locs = sig.split('_').slice(2).join('_').split('|');
+    return locs.some(l => l && !l.startsWith('state-'));
+}
+
 export function extractDealSignature(title: string, description?: string): string | null {
     const text = `${title} ${description || ''}`.toLowerCase();
 

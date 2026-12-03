@@ -1,5 +1,5 @@
 import { NormalizedItem, FeedConfig, FeedType } from '../types/index.js';
-import { classifyArticleWithRules } from './rule-engine.js';
+import { classifyArticleWithRules, keywordText, hasExclusion } from './rule-engine.js';
 import {
     INDUSTRIAL_KEYWORDS, CRE_INTENT_KEYWORDS, PROPERTY_SIGNALS,
     HARD_NEGATIVE_NON_CRE, MARKET_KEYWORDS, GEOGRAPHY_KEYWORDS,
@@ -69,7 +69,7 @@ export function containsAny(text: string, keywords: string[]): boolean {
 
 // Classify article based on boss's four-section briefing format
 function classifyArticleOriginal330(title: string, description: string, link: string, source?: string, feedType?: FeedType): { isRelevant: boolean; category: string; score: number; tier?: 'A' | 'B' | 'C' } {
-    const t = (title + " " + description + " " + link).toLowerCase();
+    const t = keywordText(title, description, link);
 
     // APPROVED SOURCES - Only allow approved domains (same as before)
     const approvedDomains = [
@@ -115,7 +115,7 @@ function classifyArticleOriginal330(title: string, description: string, link: st
     }
 
     // Check exclusions
-    if (containsAny(t, EXCLUSION_KEYWORDS)) {
+    if (hasExclusion(t, EXCLUSION_KEYWORDS)) {
         return { isRelevant: false, category: "excluded", score: 0 };
     }
 

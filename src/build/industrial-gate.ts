@@ -23,3 +23,11 @@ export function buildIndustrialDrop(item: NormalizedItem, upperText: string): Bu
     if (PEOPLE_FLUFF_RE.test(upperText) && !hasIndustrialContext && !exempt) return 'people fluff, no industrial';
     return null;
 }
+
+/**
+ * Real-estate context a story from an NJ regional publisher (RE-NJ, NJBIZ, ROI-NJ) must show
+ * when it has no industrial keyword. Uppercase text. "sell(s)", "buys" and RE-NJ's "sq. ft."
+ * count: "<Seller>, <Seller> sell Bergen County shallow-bay buildings totaling 91,000 sq. ft."
+ * was dropped as having no CRE context (2026-12-04 audit).
+ */
+export const NJ_REGIONAL_CRE_CONTEXT = /\b(COMMERCIAL|REAL ESTATE|CRE|LEASES?|SOLD|SELLS?|BUYS?|ACQUIRE[SD]?|DEVELOPMENT|CONSTRUCTION|TENANT|BROKER|REIT|PORTFOLIO|TRANSACTION|SQUARE FEET|SQ\.\s*FT|SF\b|ACRE|SHALLOW-BAY)\b/;

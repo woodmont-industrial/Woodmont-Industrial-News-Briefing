@@ -262,7 +262,8 @@ export const OFFICE_TRANSACTION_RE = /\b(office\s+(lease|space|building|tower|ma
 // office park", a manufacturing/logistics HQ, or an office component inside a warehouse all still
 // qualify. Verified on 2055 historical articles: catches the Greenberg Traurig office lease; keeps
 // the CIP "industrial and office park" (Lyons Business Park) and the HQ-manufacturing series.
-export const OFFICE_LED_RE = /\b(?:office\s+footprint|office\s+(?:to|for)\s+(?:about\s+|nearly\s+|approximately\s+)?\d|office\s+expand(?:s|ed|ing|sion)?|office\s+lease\s+for|(?:at|to|into|within|inside)\s+(?:the\s+)?[\w'.,\- ]{0,40}?office\s+(?:development|building|tower|complex|campus|park))\b/i;
+// 2026-12-04: office SALES too ("sells 202,000 sq. ft. trophy portfolio … largest office deal").
+export const OFFICE_LED_RE = /\b(?:(?:largest|biggest|trophy)\s+office|office\s+(?:deal|sale|portfolio|campus|properties)|trophy\s+portfolio|office\s+footprint|office\s+(?:to|for)\s+(?:about\s+|nearly\s+|approximately\s+)?\d|office\s+expand(?:s|ed|ing|sion)?|office\s+lease\s+for|(?:at|to|into|within|inside)\s+(?:the\s+)?[\w'.,\- ]{0,40}?office\s+(?:development|building|tower|complex|campus|park))\b/i;
 export const RESIDENTIAL_TRANSACTION_RE = /\b(apartment|multifamily|condo(minium)?|residential\s+(building|tower|complex)|single[ -]family|townhome|student\s+housing|senior\s+living|assisted\s+living|homebuilding|homebuilder|home\s+builder)\b/i;
 export const RETAIL_TRANSACTION_RE = /\b(retail\s+(lease|space|center|building)|shopping\s+center|strip\s+mall|outlet\s+mall|restaurant\s+(lease|space)|storefront|showroom\s+lease|fashion\s+designer)\b/i;
 export const HOSPITALITY_TRANSACTION_RE = /\b(hotel\s+(lease|sale|deal|acquisition)|hospitality|resort|motel|airbnb|short[ -]term\s+rental)\b/i;
