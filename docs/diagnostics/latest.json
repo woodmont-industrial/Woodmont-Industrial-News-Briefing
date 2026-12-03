@@ -1,17 +1,17 @@
 {
-  "runId": "2026-12-02-1300",
-  "generatedAt": "2026-12-02T13:00:31.328Z",
+  "runId": "2026-12-03-1242",
+  "generatedAt": "2026-12-03T12:42:11.653Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 299,
-      "inWindow": 4,
-      "regionPass": 4,
+      "loaded": 301,
+      "inWindow": 3,
+      "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 4,
+      "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
+      "selected": 3,
       "supplyCandidates": 83,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
@@ -35,13 +35,14 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
+        "CATEGORY_MISMATCH": 0,
+        "WOODMONT_RUBRIC_REJECT": 1
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 4,
-        "tier3_30d_deep": 1,
+        "tier1_24h": 2,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 3,
         "tier4_reserve": 4,
         "tier5_manual_include": 0
       },
@@ -49,17 +50,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 299,
-      "inWindow": 4,
+      "loaded": 301,
+      "inWindow": 3,
       "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
       "supplyCandidates": 3,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -70,7 +71,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 3,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -80,24 +81,23 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 1,
+        "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier4_reserve": 1,
         "tier5_manual_include": 0
       },
       "underfilled": true,
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 299,
-      "inWindow": 0,
-      "regionPass": 0,
+      "loaded": 301,
+      "inWindow": 1,
+      "regionPass": 1,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
@@ -115,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 1,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -140,7 +140,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 299,
+      "loaded": 301,
       "inWindow": 1,
       "regionPass": 0,
       "industrialPass": 0,
@@ -186,7 +186,7 @@
     }
   },
   "perFeedBySection": {
-    "news.google.com": {
+    "Google News Industrial RE": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -200,7 +200,35 @@
         "people": 0
       }
     },
-    "Google News Broward County FL": {
+    "Google News Tampa Industrial": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "areadevelopment.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "news.google.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -224,33 +252,33 @@
   },
   "quality": {
     "scoringVersion": "2026-10-30-shared-geography-v1",
-    "score": 78,
-    "outOf10": 7.8,
+    "score": 76,
+    "outOf10": 7.6,
     "grade": "C",
-    "itemCount": 2,
-    "operationalScore": 78,
+    "itemCount": 4,
+    "operationalScore": 76,
     "operationalGrade": "C",
-    "editorialQualityScore": 82,
-    "editorialGrade": "B",
+    "editorialQualityScore": 76,
+    "editorialGrade": "C",
     "coverageSupplyScore": 60,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "NO_FRESH_SUPPLY",
+      "availabilities": "QUALITY_REJECTED",
       "people": "QUALITY_REJECTED"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
       "coverage": 18,
-      "freshness": 14.9,
+      "freshness": 12.5,
       "regional": 25,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 5,
-      "deep": 1,
-      "reserve": 4
+      "fresh": 2,
+      "deep": 3,
+      "reserve": 5
     },
     "delivery": {
       "score": 100,
@@ -259,8 +287,7 @@
     "supply": "Rich",
     "penalties": [],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): people",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities"
+      "Empty — fresh supply rejected by section gates (quality): availabilities, people"
     ]
   },
   "logicImpact": {
@@ -271,8 +298,14 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 120,
+    "crossDayPoolRepeatsSuppressed": 116,
     "audit": [
+      {
+        "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
+        "title": "NorthBridge Lands $83.3M Loan for Broward County Warehouse Portfolio - Connect CRE",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "54481f75ba7fe6796923769d7192ce8c9f76279f",
         "title": "Blackstone Sells Amazon Warehouse in South Florida",
@@ -380,6 +413,12 @@
         "title": "As Tenants Move to Class A, What Happens to Class B Industrial?",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "806f3075d4befbfdb6a19bbfea40e89884f83b4a",
+        "title": "As Tenants Move to Class A, What Happens to Class B Industrial? - Area Development",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
       },
       {
         "id": "87479f6ba546495af9627fc20ca5ce69f5a35c9d",
@@ -694,12 +733,6 @@
         "reason": "sent_id"
       },
       {
-        "id": "476d638633670facc961f67e198412cb55e1960e",
-        "title": "555 Rt 57 W, Port Murray, NJ 07865 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
         "id": "5d29d844e60912f3db26456054c5a46f404074ef",
         "title": "Prologis Says Industrial Rents Must Rise 27% Before New Construction Makes Sense",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -864,12 +897,6 @@
       {
         "id": "bc57e12171e242a5f2abd9ec2b369e9136bcf921",
         "title": "GridPoint Co-Founder Adrian De Luca Returns as CEO to Power New Battery Product",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "130e214e09fa3c9de233c4a57f70e1bf792ccf8a",
-        "title": "Industrial For Lease — 4995 NW 77th Ave, Doral, FL 33166, USA | United States - Colliers",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
