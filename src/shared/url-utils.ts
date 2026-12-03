@@ -685,13 +685,20 @@ export function extractCounterpartyDealKey(title: string, description?: string):
     const dM = text.match(/\$\s*(\d+(?:\.\d+)?)\s*(?:m|million)\b/i);
     return { key: `pair_${seller}_${buyer}`, state, sqft, dollars: dM ? Math.round(parseFloat(dM[1])) : null };
 }
-/** Same seller and buyer, and no conflicting state, size or price */
+/**
+ * Same seller and buyer, at least one deal detail that matches (state, size or price), and
+ * none that conflict. The same two parties can do more than one deal, so the parties alone
+ * never collapse two stories.
+ */
 export function counterpartyKeysSameDeal(a: CounterpartyDealKey, b: CounterpartyDealKey): boolean {
     if (a.key !== b.key) return false;
-    if (a.state && b.state && a.state !== b.state) return false;
-    if (a.sqft !== null && b.sqft !== null && Math.round(a.sqft / 10000) !== Math.round(b.sqft / 10000)) return false;
-    if (a.dollars !== null && b.dollars !== null && Math.round(a.dollars / 5) !== Math.round(b.dollars / 5)) return false;
-    return true;
+    const sqftKnown = a.sqft !== null && b.sqft !== null;
+    const dollarsKnown = a.dollars !== null && b.dollars !== null;
+    const stateKnown = !!a.state && !!b.state;
+    if (stateKnown && a.state !== b.state) return false;
+    if (sqftKnown && Math.round(a.sqft! / 10000) !== Math.round(b.sqft! / 10000)) return false;
+    if (dollarsKnown && Math.round(a.dollars! / 5) !== Math.round(b.dollars! / 5)) return false;
+    return stateKnown || sqftKnown || dollarsKnown;
 }
 
 const SUBJECT_STOPWORDS = new Set(['the', 'a', 'an', 'new', 'inside', 'why', 'how', 'what', 'report', 'exclusive', 'update']);

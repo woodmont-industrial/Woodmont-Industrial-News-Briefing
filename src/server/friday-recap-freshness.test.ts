@@ -30,6 +30,8 @@ try {
         assert.ok(!counterpartyKeysSameDeal(priced, otherState), 'the same parties in another state are a different deal');
         const otherPrice = key('Example Logistics sells Allentown warehouse to Example Compute for $20M - Publisher One')!;
         assert.ok(!counterpartyKeysSameDeal(priced, otherPrice), 'a conflicting price is a different deal');
+        const undetailed = key('Example Logistics sells portfolio to Example Compute - Publisher Four')!;
+        assert.ok(!counterpartyKeysSameDeal(priced, undetailed), 'the parties alone, with no matching detail, are not proof of one deal');
         assert.equal(key('Private user buys 58,000 SF Branchburg industrial building for $12.5 million - Publisher One'), null);
         assert.equal(key('Investor sells Kearny warehouse to developer - Publisher One'), null, 'generic parties never form a key');
     }
@@ -62,6 +64,8 @@ try {
                 '2026-12-02': [
                     weekly('sale-vague', 'Example Logistics sells industrial facility to Example Compute for data center in Pennsylvania - Publisher Two', 'transactions', hoursAgo(150)),
                     weekly('loan-b', 'Example Lender provides $83M loan for Broward County warehouse portfolio - Publisher One', 'transactions', hoursAgo(60)),
+                    // A second, distinct deal between the same seller and buyer.
+                    weekly('pair-second-deal', 'Example Logistics sells Orlando warehouse to Example Compute for $40M - Publisher One', 'transactions', hoursAgo(55)),
                 ],
                 '2026-12-03': [
                     // An old backfill story that rode along in Thursday's send.
@@ -84,10 +88,12 @@ try {
             assert.equal(result.age.fresh, result.articleCount, 'every story in this edition is graded fresh');
 
             const recap: string[] = result.weekInReviewIds;
-            assert.equal(recap.filter(id => id.startsWith('sale-')).length - (recap.includes('sale-c') ? 1 : 0), 1,
+            assert.equal(recap.filter(id => id === 'sale-priced' || id === 'sale-vague').length, 1,
                 'one Example Logistics → Example Compute sale fills exactly one recap slot');
+            assert.ok(recap.includes('pair-second-deal'), 'a different deal between the same two parties keeps its own slot');
             assert.ok(!recap.includes('old-backfill'), 'a month-old story is not in the weekly recap');
-            assert.ok(recap.includes('lease-a') && recap.includes('loan-b') && recap.includes('sale-c'), 'distinct stories from the week remain');
+            assert.ok(recap.includes('loan-b') && recap.includes('sale-c'), 'distinct stories from the week remain');
+            assert.equal(recap.length, 5);
         } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
         }
