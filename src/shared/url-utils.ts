@@ -650,6 +650,50 @@ export function entityKeysSameDeal(
     return true;
 }
 
+/**
+ * Seller → buyer key for a sale headline: "<Seller> sells … to <Buyer>" or
+ * "<Buyer> buys|acquires … from <Seller>". Publishers describe one property differently
+ * ("Lehigh Valley Warehouse … $163M" vs "industrial facility … in Pennsylvania"), so the
+ * town-level entity key misses the pair; the two named parties do not change.
+ * 12/4 Friday recap: one industrial sale took two of five slots.
+ */
+const PARTY_GENERIC = /^(?:a|an|the|private|local|investor|investors|buyer|seller|owner|developer|user|company|firm|fund|reit|partnership|family|joint)\b/i;
+const partySlug = (raw: string): string | null => {
+    const words = raw.trim().replace(/['’]s$/i, '').split(/\s+/)
+        .filter(w => !/^(?:inc|llc|lp|corp|co|ltd|group|holdings|partners|the)\.?,?$/i.test(w));
+    if (!words.length || !/^[A-Z0-9]/.test(words[0]) || PARTY_GENERIC.test(words[0])) return null;
+    const slug = words.slice(0, 2).join(' ').toLowerCase().replace(/[^a-z0-9& ]/g, '').trim().replace(/\s+/g, '-');
+    return slug.length >= 3 ? slug : null;
+};
+export interface CounterpartyDealKey { key: string; state: string | null; sqft: number | null; dollars: number | null }
+export function extractCounterpartyDealKey(title: string, description?: string): CounterpartyDealKey | null {
+    const head = title.replace(/\s+[-–—|]\s+[^-–—|]+$/, '').trim();
+    const end = String.raw`(?=\s+(?:for|in|at|as|amid|after|near)\b|[,:;]|$)`;
+    let seller: string | null = null, buyer: string | null = null;
+    const sell = new RegExp(String.raw`^(.+?)\s+(?:sells|sold|offloads|unloads)\s+.+?\s+to\s+(.+?)` + end, 'i').exec(head);
+    const buy = new RegExp(String.raw`^(.+?)\s+(?:buys|bought|acquires|acquired|purchases|purchased)\s+.+?\s+from\s+(.+?)` + end, 'i').exec(head);
+    if (sell) { seller = partySlug(sell[1]); buyer = partySlug(sell[2]); }
+    else if (buy) { buyer = partySlug(buy[1]); seller = partySlug(buy[2]); }
+    if (!seller || !buyer || seller === buyer) return null;
+    const original = `${title} ${description || ''}`;
+    const text = original.toLowerCase();
+    const town = ENTITY_MARKET_ENTRIES.find(e => e.re.test(text))?.slug ?? null;
+    const state = /\blehigh valley\b/i.test(original) ? 'pa' : storyState(original, town);
+    const sfK = text.match(/(\d+(?:\.\d+)?)\s*k\s*(?:sf|sq\.?\s*f)/i);
+    const sfFull = text.match(/(\d{1,3}(?:,\d{3})+)[\s-]*(?:sf|sq\.?\s*f|square[\s-]*feet|square[\s-]*foot)/i);
+    const sqft = sfK ? Math.round(parseFloat(sfK[1]) * 1000) : sfFull ? parseInt(sfFull[1].replace(/,/g, '')) : null;
+    const dM = text.match(/\$\s*(\d+(?:\.\d+)?)\s*(?:m|million)\b/i);
+    return { key: `pair_${seller}_${buyer}`, state, sqft, dollars: dM ? Math.round(parseFloat(dM[1])) : null };
+}
+/** Same seller and buyer, and no conflicting state, size or price */
+export function counterpartyKeysSameDeal(a: CounterpartyDealKey, b: CounterpartyDealKey): boolean {
+    if (a.key !== b.key) return false;
+    if (a.state && b.state && a.state !== b.state) return false;
+    if (a.sqft !== null && b.sqft !== null && Math.round(a.sqft / 10000) !== Math.round(b.sqft / 10000)) return false;
+    if (a.dollars !== null && b.dollars !== null && Math.round(a.dollars / 5) !== Math.round(b.dollars / 5)) return false;
+    return true;
+}
+
 const SUBJECT_STOPWORDS = new Set(['the', 'a', 'an', 'new', 'inside', 'why', 'how', 'what', 'report', 'exclusive', 'update']);
 const FACILITY_RE = /\b(distribution (?:center|centre|hub|operations)|fulfillment (?:center|centre|operations)|cold[ -]storage (?:facility|warehouse)|manufacturing (?:plant|facility|operations)|logistics (?:park|center|centre|hub|facility|operations)|warehouse|headquarters|facility)\b/i;
 // Publishers name one facility differently ("Distribution Center", "Distribution Operations",

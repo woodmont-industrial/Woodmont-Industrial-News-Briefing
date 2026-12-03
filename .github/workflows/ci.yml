@@ -252,6 +252,7 @@ jobs:
       - run: node --import tsx src/server/newsletter-content.test.ts
       - run: node --import tsx src/server/thin-edition.test.ts
       - run: node --import tsx src/server/newsletter-coverage-v2.test.ts
+      - run: node --import tsx src/server/friday-recap-freshness.test.ts
       - run: node --import tsx src/server/newsletter-render-count.test.ts
       - run: node --import tsx src/server/newsletter-region-score.test.ts
       - run: node --import tsx src/server/quality-method.test.ts

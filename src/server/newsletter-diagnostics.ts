@@ -727,6 +727,12 @@ export class DiagnosticContext {
         this.sections[section].tierFill[tier] += delta;
     }
 
+    /** Clear a section's tier counts so they can be recounted from the final edition. */
+    resetTierFill(section: Section) {
+        const tf = this.sections[section].tierFill;
+        for (const k of Object.keys(tf) as (keyof typeof tf)[]) tf[k] = 0;
+    }
+
     /** Set final selected count + underfill flag. */
     finalizeSection(section: Section, selectedCount: number, minRequired: number) {
         const sec = this.sections[section];
