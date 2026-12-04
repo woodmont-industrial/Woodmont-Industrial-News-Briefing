@@ -1,18 +1,65 @@
 {
-  "runId": "2026-12-03-1242",
-  "generatedAt": "2026-12-03T12:42:11.653Z",
-  "isFriday": false,
+  "runId": "2026-12-04-1300",
+  "generatedAt": "2026-12-04T13:00:25.062Z",
+  "isFriday": true,
   "sections": {
     "relevant": {
-      "loaded": 301,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 286,
+      "inWindow": 2,
+      "regionPass": 2,
+      "industrialPass": 0,
+      "sectionPass": 0,
+      "dedupRemoved": 0,
+      "stalePruned": 0,
+      "selected": 3,
+      "supplyCandidates": 65,
+      "rejectionReasons": {
+        "NO_TARGET_REGION_EVIDENCE": 0,
+        "EXCLUDED_NON_TARGET_REGION": 0,
+        "REGION_CONFLICT_WEAK_TARGET": 0,
+        "SOURCE_NOT_APPROVED": 0,
+        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
+        "PRIMARY_LOCATION_NON_TARGET": 0,
+        "NOT_INDUSTRIAL": 0,
+        "WRONG_ASSET_CLASS_OFFICE": 0,
+        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
+        "WRONG_ASSET_CLASS_RETAIL": 0,
+        "SECTION_RULE_FAILED": 1,
+        "BELOW_DEAL_THRESHOLD": 0,
+        "POLITICAL_CONTENT": 0,
+        "NO_RELEVANT_KEYWORDS": 0,
+        "NO_PEOPLE_ACTION": 0,
+        "DUPLICATE_ID": 0,
+        "DUPLICATE_SIGNATURE": 0,
+        "DUPLICATE_URL": 0,
+        "STALE_RESERVE_ITEM": 0,
+        "STALE_OUTSIDE_WINDOW": 0,
+        "EXCLUDED_BY_LIST": 0,
+        "CATEGORY_MISMATCH": 0,
+        "WOODMONT_RUBRIC_REJECT": 2,
+        "RUBRIC_SIZE_ONLY_BYPASS": 6
+      },
+      "nearMisses": [],
+      "tierFill": {
+        "tier1_24h": 0,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 2,
+        "tier4_reserve": 0,
+        "tier5_manual_include": 0
+      },
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+    },
+    "transactions": {
+      "loaded": 286,
+      "inWindow": 4,
+      "regionPass": 4,
       "industrialPass": 0,
       "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 3,
-      "supplyCandidates": 83,
+      "selected": 2,
+      "supplyCandidates": 10,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -25,7 +72,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 0,
+        "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -40,25 +87,25 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 2,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 3,
-        "tier4_reserve": 4,
+        "tier1_24h": 1,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 0,
+        "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
       "underfilled": true,
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
-    "transactions": {
-      "loaded": 301,
-      "inWindow": 3,
-      "regionPass": 3,
+    "availabilities": {
+      "loaded": 286,
+      "inWindow": 0,
+      "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 3,
+      "selected": 0,
+      "supplyCandidates": 49,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -71,51 +118,6 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 3,
-        "POLITICAL_CONTENT": 0,
-        "NO_RELEVANT_KEYWORDS": 0,
-        "NO_PEOPLE_ACTION": 0,
-        "DUPLICATE_ID": 0,
-        "DUPLICATE_SIGNATURE": 0,
-        "DUPLICATE_URL": 0,
-        "STALE_RESERVE_ITEM": 0,
-        "STALE_OUTSIDE_WINDOW": 0,
-        "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
-      },
-      "nearMisses": [],
-      "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
-        "tier4_reserve": 1,
-        "tier5_manual_include": 0
-      },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
-    },
-    "availabilities": {
-      "loaded": 301,
-      "inWindow": 1,
-      "regionPass": 1,
-      "industrialPass": 0,
-      "sectionPass": 0,
-      "dedupRemoved": 0,
-      "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 50,
-      "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
-        "EXCLUDED_NON_TARGET_REGION": 0,
-        "REGION_CONFLICT_WEAK_TARGET": 0,
-        "SOURCE_NOT_APPROVED": 0,
-        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
-        "PRIMARY_LOCATION_NON_TARGET": 0,
-        "NOT_INDUSTRIAL": 0,
-        "WRONG_ASSET_CLASS_OFFICE": 0,
-        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
-        "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 1,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -140,8 +142,8 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 301,
-      "inWindow": 1,
+      "loaded": 286,
+      "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
@@ -150,7 +152,7 @@
       "selected": 0,
       "supplyCandidates": 2,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -186,49 +188,21 @@
     }
   },
   "perFeedBySection": {
-    "Google News Industrial RE": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "Google News Tampa Industrial": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "areadevelopment.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
     "news.google.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 4,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 3,
+        "transactions": 1,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Bisnow Philadelphia": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -244,50 +218,55 @@
     }
   },
   "weekInReview": {
-    "totalCandidates": 0,
-    "afterAgeFilter": 0,
-    "afterDedup": 0,
-    "selected": 0,
+    "totalCandidates": 5,
+    "afterAgeFilter": 5,
+    "afterDedup": 5,
+    "selected": 5,
     "windowDays": 7
   },
   "quality": {
-    "scoringVersion": "2026-10-30-shared-geography-v1",
-    "score": 76,
-    "outOf10": 7.6,
-    "grade": "C",
-    "itemCount": 4,
-    "operationalScore": 76,
-    "operationalGrade": "C",
-    "editorialQualityScore": 76,
+    "scoringVersion": "2026-12-01-section-depth-v1",
+    "score": 65,
+    "outOf10": 6.5,
+    "grade": "D",
+    "itemCount": 5,
+    "operationalScore": 65,
+    "operationalGrade": "D",
+    "editorialQualityScore": 72,
     "editorialGrade": "C",
-    "coverageSupplyScore": 60,
+    "coverageSupplyScore": 37,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "QUALITY_REJECTED",
-      "people": "QUALITY_REJECTED"
+      "availabilities": "NO_FRESH_SUPPLY",
+      "people": "NO_FRESH_SUPPLY"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 18,
-      "freshness": 12.5,
-      "regional": 25,
+      "coverage": 11,
+      "freshness": 18.5,
+      "regional": 15,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 2,
-      "deep": 3,
-      "reserve": 5
+      "fresh": 3,
+      "deep": 2,
+      "reserve": 0
     },
     "delivery": {
       "score": 100,
       "grade": "A"
     },
     "supply": "Rich",
+    "edition": {
+      "stories": 5,
+      "sectionsFilled": 2,
+      "thin": false
+    },
     "penalties": [],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities, people"
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people"
     ]
   },
   "logicImpact": {
@@ -298,8 +277,14 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 116,
+    "crossDayPoolRepeatsSuppressed": 117,
     "audit": [
+      {
+        "id": "1677aefd2d473d63b296e3e8b6cbc3408e2a8265",
+        "title": "Cushman & Wakefield arranges sale of shallow-bay industrial properties in Englewood and Carlstadt - ROI-NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
         "title": "NorthBridge Lands $83.3M Loan for Broward County Warehouse Portfolio - Connect CRE",
@@ -397,10 +382,16 @@
         "reason": "sent_id"
       },
       {
+        "id": "178ea9b9f6961e96ae8afd302c5a5d661d392806",
+        "title": "Assembly Committee advances bill to address transparency on data center development - ROI-NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
         "id": "edf672d56102a082d29cd8f45e88f719ff428396",
         "title": "November 2026 Industrial Report: E-Commerce Anchors Resilient Industrial Growth Amid Cost & Supply Shifts",
         "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_title"
+        "reason": "sent_url"
       },
       {
         "id": "a959c8e05301dee8dc12e0389fbc51ac900a46d4",
@@ -623,6 +614,12 @@
         "title": "Development south of The Villages includes option for a data center - Central Florida Public Media",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "5e38dadc0eed92ef32006e919b879b5ecb59891a",
+        "title": "Crow Holdings Development, PGIM say construction has started at industrial campus in Logan Township - ROI-NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
       },
       {
         "id": "0aba00d057183364e9c5c120808f309aadd70a99",
@@ -879,24 +876,6 @@
       {
         "id": "5b223ee8b4d9fbc1cacc79041066bf5f4a89c49c",
         "title": "Deluccia: Window, door installer acquires 9,900 sq. ft. Branchburg industrial building - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "8f6fa9c9af9d88f86a624e478bbd54a3c3d1f941",
-        "title": "Blau & Berg: Asset manager buys South Plainfield industrial building for $22 million - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "badc3ca48703f313a9945dfa773cf062c3b50314",
-        "title": "Daytona Beach REIT snags 50-acre Jacksonville industrial site at $1M discount - The Business Journals",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "bc57e12171e242a5f2abd9ec2b369e9136bcf921",
-        "title": "GridPoint Co-Founder Adrian De Luca Returns as CEO to Power New Battery Product",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
