@@ -35,8 +35,6 @@ const BATCH_SIZE = 5; // Number of feeds to fetch in parallel
 const BATCH_DELAY_MS = 1000; // Delay between batches (1 second)
 const REQUEST_DELAY_MS = 200; // Small delay between individual requests in a batch
 
-// Set for the duration of fetchAllRSSArticles(); null outside a build fetch.
-let activeBackoff: HostBackoff | null = null;
 let lastFeedCoverage: FeedCoverage | null = null;
 export function getLastFeedCoverage(): FeedCoverage | null { return lastFeedCoverage; }
 
@@ -396,7 +394,7 @@ export const shouldRejectUrl = _shouldRejectUrl;
 const shouldIncludeArticle = _shouldIncludeArticle;
 
 // Improved fetch function using axios + rss-parser (for header support)
-async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
+async function fetchRSSFeedImproved(feed: FeedConfig, backoff: HostBackoff): Promise<FetchResult> {
     const start = Date.now();
     const cb = circuitBreaker.get(feed.url) || { failureCount: 0, blockedUntil: 0 };
 
@@ -415,21 +413,29 @@ async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
     }
 
     // Throttled hosts (Google News) are gated as a unit; see host-backoff.ts.
-    const gateHost = activeBackoff ? gatedHost(feed.url) : null;
+    const gateHost = gatedHost(feed.url);
+    const backoffResult = (reason: string): FetchResult => {
+        const articles = Array.from(itemStore.values()).filter(i => i.source === feed.name);
+        return {
+            status: 'error',
+            articles,
+            error: { type: 'host_backoff', message: `${gateHost} backing off (${reason})` },
+            meta: { feed: feed.name, fetchedRaw: 0, kept: articles.length, filteredOut: 0, durationMs: Date.now() - start }
+        };
+    };
     let probe = false;
     let gateReported = false;
-    if (gateHost && activeBackoff) {
-        const decision = await activeBackoff.acquire(gateHost);
-        if (!decision.ok) {
-            const oldArticles = Array.from(itemStore.values()).filter(i => i.source === feed.name);
-            return {
-                status: 'error',
-                articles: oldArticles,
-                error: { type: 'host_backoff', message: `${gateHost} backing off (${decision.reason}); not requested` },
-                meta: { feed: feed.name, fetchedRaw: 0, kept: oldArticles.length, filteredOut: 0, durationMs: Date.now() - start }
-            };
-        }
+    let deadlineSignal: AbortSignal | undefined;
+    if (gateHost) {
+        const decision = await backoff.acquire(gateHost);
+        if (!decision.ok) return backoffResult(decision.reason ?? 'host stopped');
         probe = decision.probe;
+        const remaining = backoff.deadlineMs - Date.now();
+        if (remaining <= 0) {
+            backoff.report(gateHost, undefined, { probe });
+            return backoffResult('fetch-deadline');
+        }
+        deadlineSignal = AbortSignal.timeout(remaining);
     }
 
     try {
@@ -445,6 +451,7 @@ async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
         try {
             const response = await axios.get(feed.url, {
                 timeout,
+                signal: deadlineSignal,
                 headers,
                 maxRedirects: 5,
                 validateStatus: () => true, // Don't throw on any status
@@ -473,9 +480,9 @@ async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
                 console.log(`   Followed redirects: ${feed.url !== finalUrl ? 'YES' : 'NO'}`);
             }
 
-            if (gateHost && activeBackoff) {
+            if (gateHost) {
                 gateReported = true;
-                activeBackoff.report(gateHost, response.status, {
+                backoff.report(gateHost, response.status, {
                     probe,
                     retryAfterMs: parseRetryAfter(response.headers['retry-after'], Date.now()),
                 });
@@ -494,6 +501,13 @@ async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
             }
 
             // Handle HTTP errors
+            // An explicit refusal from a gated host must not start requests outside the gate.
+            if (gateHost && response.status === 403) {
+                return {
+                    ...backoffResult('HTTP 403'),
+                    error: { type: 'blocked', message: '403 Forbidden', httpStatus: 403 },
+                };
+            }
             if (response.status === 403) {
                 const bodyPreview = String(response.data).slice(0, 500);
                 const fullBody = String(response.data);
@@ -646,7 +660,8 @@ async function fetchRSSFeedImproved(feed: FeedConfig): Promise<FetchResult> {
         } catch (axiosError) {
             const err = axiosError as AxiosError;
             // A network error says nothing about throttling, but it must free a probe slot.
-            if (gateHost && activeBackoff && !gateReported) activeBackoff.report(gateHost, undefined, { probe });
+            if (gateHost && !gateReported) backoff.report(gateHost, undefined, { probe });
+            if (deadlineSignal?.aborted) return backoffResult('fetch-deadline');
             if (err.code === 'ECONNABORTED' || err.message.includes('timeout')) {
                 throw new Error(`Request timed out after ${timeout}ms`);
             }
@@ -881,16 +896,13 @@ export async function fetchAllRSSArticles(): Promise<FetchResult[]> {
     // Fetch in batches to avoid triggering rate limits. Google News is gated as one host
     // (host-backoff.ts); feeds it throttled get one retry after it recovers.
     const backoff = new HostBackoff({ deadlineMs: fetchRecoveryDeadline(startTime) });
-    activeBackoff = backoff;
-    let rss: { results: FetchResult[]; retried: number; recovered: number };
-    try {
-        rss = await fetchInBatchesWithHostRetry(enabledFeeds, fetchRSSFeedImproved, {
-            batchSize: BATCH_SIZE, batchDelayMs: BATCH_DELAY_MS, requestDelayMs: REQUEST_DELAY_MS,
-            canRetry: feed => !backoff.isStopped(gatedHost(feed.url) || ''),
-        });
-    } finally {
-        activeBackoff = null;
-    }
+    const rss = await fetchInBatchesWithHostRetry(enabledFeeds, feed => fetchRSSFeedImproved(feed, backoff), {
+        batchSize: BATCH_SIZE, batchDelayMs: BATCH_DELAY_MS, requestDelayMs: REQUEST_DELAY_MS,
+        canRequest: feed => {
+            const host = gatedHost(feed.url);
+            return !host || !backoff.isStopped(host);
+        },
+    });
     results.push(...rss.results);
     if (rss.retried) {
         console.log(`🔁 Throttled-host retry pass: ${rss.recovered}/${rss.retried} feeds recovered`);

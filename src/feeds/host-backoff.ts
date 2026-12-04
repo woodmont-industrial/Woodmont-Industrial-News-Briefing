@@ -42,7 +42,7 @@ export function parseRetryAfter(value: unknown, nowMs: number): number | null {
     return Number.isFinite(at) ? Math.max(0, at - nowMs) : null;
 }
 
-export type StopReason = 'pause-past-deadline' | 'retry-after-past-deadline' | 'host-outage';
+export type StopReason = 'pause-past-deadline' | 'retry-after-past-deadline' | 'host-outage' | 'fetch-deadline';
 /** ok=false means skip this request; reason says why. probe=true marks a recovery probe. */
 export interface GateDecision { ok: boolean; probe: boolean; reason?: StopReason }
 
@@ -115,7 +115,7 @@ export class HostBackoff {
     get deadlineMs(): number { return this.opts.deadlineMs; }
 
     /** True once the host is treated as down for this build; its feeds are skipped. */
-    isStopped(host: string): boolean { return this.hosts.get(host)?.mode === 'stopped'; }
+    isStopped(host: string): boolean { return this.now() >= this.deadlineMs || this.hosts.get(host)?.mode === 'stopped'; }
 
     private state(host: string): HostState {
         let s = this.hosts.get(host);
@@ -163,6 +163,7 @@ export class HostBackoff {
     async acquire(host: string): Promise<GateDecision> {
         const s = this.state(host);
         for (;;) {
+            if (s.mode !== 'stopped' && this.now() >= this.deadlineMs) this.stop(s, 'fetch-deadline');
             if (s.mode === 'stopped') { s.skipped++; return { ok: false, probe: false, reason: s.stopReason }; }
             if (s.mode === 'open') return { ok: true, probe: false };
             if (s.mode === 'paused') {
@@ -171,7 +172,7 @@ export class HostBackoff {
                     s.waitedMs += waitMs;
                     s.wake = this.sleep(waitMs).then(() => {
                         s.wake = null;
-                        if (s.mode === 'paused') {
+                        if (s.mode === 'paused' && this.now() >= s.pausedUntil) {
                             s.mode = 'probing';
                             s.probesInFlight = 0;
                             s.probeSuccesses = 0;
@@ -199,7 +200,14 @@ export class HostBackoff {
         if (isThrottleStatus(status)) {
             s.throttled++;
             if (retryAfterMs !== null) s.lastRetryAfterMs = retryAfterMs;
-            if (s.mode === 'paused' || s.mode === 'stopped') return; // already backing off
+            if (s.mode === 'stopped') return;
+            if (s.mode === 'paused') {
+                if (retryAfterMs !== null) {
+                    s.pausedUntil = Math.max(s.pausedUntil, this.now() + retryAfterMs);
+                    if (s.pausedUntil >= this.deadlineMs) this.stop(s, 'retry-after-past-deadline');
+                }
+                return;
+            }
             s.consecutive++;
             if ((opts.probe && s.mode === 'probing') || retryAfterMs !== null || s.consecutive >= this.opts.burstThreshold) {
                 this.pause(s, retryAfterMs);
@@ -250,34 +258,42 @@ export async function fetchInBatchesWithHostRetry<F extends FeedLike, R extends 
     opts: {
         batchSize: number; batchDelayMs: number; requestDelayMs: number;
         sleep?: (ms: number) => Promise<void>;
-        /** e.g. skip feeds whose host is already down for this build. */
-        canRetry?: (feed: F) => boolean;
+        /** Whether to pace or retry a feed that can still be requested. */
+        canRequest?: (feed: F) => boolean;
     },
 ): Promise<{ results: R[]; retried: number; recovered: number }> {
     const sleep = opts.sleep ?? (ms => new Promise<void>(resolve => setTimeout(resolve, ms)));
-    const runBatches = async (list: F[]): Promise<R[]> => {
-        const out: R[] = [];
-        for (let i = 0; i < list.length; i += opts.batchSize) {
-            const batch = list.slice(i, i + opts.batchSize);
-            out.push(...await Promise.all(batch.map(async (feed, index) => {
-                if (index > 0) await sleep(opts.requestDelayMs * index);
-                return fetchOne(feed);
-            })));
-            if (i + opts.batchSize < list.length) await sleep(opts.batchDelayMs);
+    const results: R[] = [];
+    const runBatches = async (indexes: number[], onResult: (index: number, result: R) => void): Promise<void> => {
+        for (let i = 0; i < indexes.length; i += opts.batchSize) {
+            const batch = indexes.slice(i, i + opts.batchSize);
+            await Promise.all(batch.map(async (feedIndex, index) => {
+                const feed = feeds[feedIndex];
+                if (index > 0 && (opts.canRequest?.(feed) ?? true)) await sleep(opts.requestDelayMs * index);
+                onResult(feedIndex, await fetchOne(feed));
+            }));
+            const nextIndex = indexes[i + opts.batchSize];
+            if (nextIndex !== undefined && (opts.canRequest?.(feeds[nextIndex]) ?? true)) await sleep(opts.batchDelayMs);
         }
-        return out;
     };
-    const results = await runBatches(feeds);
-    const retryIndexes = results.map((r, i) => i)
-        .filter(i => isHostRetryable(feeds[i], results[i]) && (opts.canRetry?.(feeds[i]) ?? true));
-    if (!retryIndexes.length) return { results, retried: 0, recovered: 0 };
-    const retryResults = await runBatches(retryIndexes.map(i => feeds[i]));
-    let recovered = 0;
-    retryIndexes.forEach((feedIndex, k) => {
-        if (retryResults[k].status === 'ok') recovered++;
-        results[feedIndex] = retryResults[k];
-    });
-    return { results, retried: retryIndexes.length, recovered };
+    // A Google pause must not block later batches from independent publishers.
+    const google: number[] = [];
+    const other: number[] = [];
+    feeds.forEach((feed, index) => (gatedHost(feed.url) ? google : other).push(index));
+    const save = (index: number, result: R) => { results[index] = result; };
+    const recoverGoogle = async () => {
+        await runBatches(google, save);
+        const retryIndexes = google.filter(i =>
+            isHostRetryable(feeds[i], results[i]) && (opts.canRequest?.(feeds[i]) ?? true));
+        let recovered = 0;
+        await runBatches(retryIndexes, (index, result) => {
+            if (result.status === 'ok') recovered++;
+            save(index, result);
+        });
+        return { retried: retryIndexes.length, recovered };
+    };
+    const [{ retried, recovered }] = await Promise.all([recoverGoogle(), runBatches(other, save)]);
+    return { results, retried, recovered };
 }
 
 /**
@@ -294,6 +310,6 @@ export function fetchRecoveryDeadline(startMs: number, budgetMs = Number(process
     const hour = Number(ny.find(p => p.type === 'hour')?.value) % 24;
     const minute = Number(ny.find(p => p.type === 'minute')?.value);
     const minutesToCutoff = 7 * 60 + 30 - (hour * 60 + minute);
-    if (minutesToCutoff <= 0) return budgetEnd; // an afternoon or manual build: budget only
-    return Math.min(budgetEnd, startMs + minutesToCutoff * 60_000);
+    if (hour >= 8) return budgetEnd; // outside the morning build window: budget only
+    return Math.min(budgetEnd, Math.floor(startMs / 60_000) * 60_000 + minutesToCutoff * 60_000);
 }

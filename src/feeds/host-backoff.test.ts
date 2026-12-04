@@ -8,6 +8,9 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
+import axios from 'axios';
+import { RSS_FEEDS } from './config.js';
+import { fetchAllRSSArticles } from './fetcher.js';
 import {
     HostBackoff, parseRetryAfter, gatedHost, fetchRecoveryDeadline, fetchInBatchesWithHostRetry, isHostRetryable,
 } from './host-backoff.js';
@@ -55,7 +58,7 @@ async function simulate(opts: { googleFeeds: number; otherFeeds?: number; reply:
     };
     const run = await fetchInBatchesWithHostRetry(feeds, fetchOne, {
         batchSize: 5, batchDelayMs: 1000, requestDelayMs: 200, sleep: clock.sleep,
-        canRetry: f => !backoff.isStopped(gatedHost(f.url) || ''),
+        canRequest: f => !backoff.isStopped(gatedHost(f.url) || ''),
     });
     const urlOf = new Map(feeds.map(f => [f.name, f.url]));
     const coverage = summarizeFeedCoverage(run.results, n => urlOf.get(n), { recoveredOnRetry: run.recovered, hostBackoff: backoff.snapshot() });
@@ -77,11 +80,86 @@ assert.equal(gatedHost('https://www.re-nj.com/feed'), null, 'other publishers ke
     // 6:23 a.m. EST (the 12/4 fetch): the 12-minute budget binds.
     assert.equal(fetchRecoveryDeadline(at('2026-12-04T11:23:00Z'), 12 * MIN), at('2026-12-04T11:35:00Z'));
     // 7:25 a.m. EST (a late build): waits stop at 7:30, 30 minutes before the send.
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:25:00Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:25:42.500Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
     // 7:25 a.m. EDT in summer: same cutoff, one hour earlier in UTC.
     assert.equal(fetchRecoveryDeadline(at('2026-07-08T11:25:00Z'), 12 * MIN), at('2026-07-08T11:30:00Z'));
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:35:00Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
     // An afternoon rebuild has no send behind it: the budget alone applies.
     assert.equal(fetchRecoveryDeadline(at('2026-12-04T20:30:00Z'), 12 * MIN), at('2026-12-04T20:42:00Z'));
+}
+
+// Non-Google batches can finish while Google is waiting, even when listed last.
+{
+    const feeds = ['https://news.google.com/rss', 'https://publisher.example/feed'].map(url => ({ url }));
+    let finishGoogle!: () => void;
+    const googlePaused = new Promise<void>(resolve => { finishGoogle = resolve; });
+    const calls: string[] = [];
+    const completion = fetchInBatchesWithHostRetry(feeds, async feed => {
+        calls.push(feed.url);
+        if (gatedHost(feed.url)) await googlePaused;
+        return { status: 'ok' as const, url: feed.url };
+    }, { batchSize: 1, batchDelayMs: 0, requestDelayMs: 0 });
+    assert.deepEqual(calls, feeds.map(feed => feed.url), 'the independent publisher starts while Google waits');
+    finishGoogle();
+    assert.deepEqual((await completion).results.map(result => result.url), calls, 'results keep configured order');
+}
+
+// A late Retry-After from another in-flight request extends the original pause.
+{
+    const clock = virtualClock();
+    const host = 'news.google.com';
+    const gate = new HostBackoff({ deadlineMs: 12 * MIN, now: clock.now, sleep: clock.sleep });
+    gate.report(host, 503, { retryAfterMs: MIN });
+    const probe = gate.acquire(host);
+    gate.report(host, 429, { retryAfterMs: 2 * MIN });
+    assert.ok((await probe).probe);
+    assert.equal(clock.now(), 2 * MIN);
+}
+
+// Exercise the actual fetcher with a request that hangs until its Axios signal aborts.
+{
+    const originalGet = axios.get;
+    const originalNow = Date.now;
+    const startedAt = originalNow();
+    const originalFeeds = RSS_FEEDS.slice();
+    const originalEnv = { ...process.env };
+    try {
+        Date.now = () => Date.parse('2026-12-04T20:00:00Z') + originalNow() - startedAt;
+        process.env.FEED_RECOVERY_BUDGET_MS = '250';
+        process.env.SKIP_SCRAPERS = 'true';
+        process.env.SKIP_RSS = 'false';
+        RSS_FEEDS.splice(0, RSS_FEEDS.length, {
+            url: 'https://news.google.com/rss/search?q=deadline-test',
+            name: 'Example Deadline Feed',
+            timeout: 10_000,
+            region: 'US',
+        });
+        let requests = 0;
+        axios.get = async (_url, config) => {
+            requests++;
+            assert.ok(config?.signal?.addEventListener, 'Axios must receive the deadline signal');
+            await new Promise<void>((_resolve, reject) => {
+                const guard = setTimeout(() => reject(new Error('request did not abort')), 2_000);
+                config.signal!.addEventListener!('abort', () => {
+                    clearTimeout(guard);
+                    reject(new Error('request aborted'));
+                });
+            });
+            throw new Error('unexpected response');
+        };
+        const results = await fetchAllRSSArticles();
+        assert.equal(requests, 1, 'the expired request is not retried');
+        assert.equal(results.find(result => result.meta.feed === 'Example Deadline Feed')?.error?.type, 'host_backoff');
+    } finally {
+        axios.get = originalGet;
+        Date.now = originalNow;
+        RSS_FEEDS.splice(0, RSS_FEEDS.length, ...originalFeeds);
+        for (const name of ['FEED_RECOVERY_BUDGET_MS', 'SKIP_SCRAPERS', 'SKIP_RSS']) {
+            const previous = originalEnv[name];
+            if (previous === undefined) delete process.env[name];
+            else process.env[name] = previous;
+        }
+    }
 }
 
 // ---- 1. brief outage: pause, probe, resume, and recover every feed -----------------------
