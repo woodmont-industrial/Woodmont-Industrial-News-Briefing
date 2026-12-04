@@ -1,0 +1,299 @@
+/**
+ * Host-level backoff for throttled feed hosts (Google News).
+ *
+ * On 2026-12-04 Google News answered 177 feeds with HTTP 503 and 2 with HTTP 429 in a
+ * seven-minute window. Each feed failed on its own and went into its own 30-minute
+ * cooldown, so the build fetched 18 of 198 sources. Retrying every failed feed on its
+ * own would send even more requests to a host that is already refusing them.
+ *
+ * This gate treats the host as one unit:
+ *   - after a burst of throttle responses (503/429) it pauses ALL requests to the host;
+ *   - a Retry-After header, when present, sets the minimum pause;
+ *   - when the pause ends, a few probe requests go first; the host reopens only after
+ *     they succeed, and a failed probe starts a longer pause;
+ *   - pauses are capped, and no request waits past the fetch deadline, so the
+ *     build keeps its time before the 8:00 a.m. send.
+ *
+ * Time and sleeping are injected so tests can run a simulated outage instantly.
+ */
+
+export const THROTTLE_STATUSES = new Set([429, 503]);
+export const isThrottleStatus = (status?: number): boolean => !!status && THROTTLE_STATUSES.has(status);
+
+/** Hosts gated by this module. Other publishers keep the existing per-feed handling. */
+const GATED_HOSTS = new Set(['news.google.com']);
+
+export function gatedHost(url: string): string | null {
+    try {
+        const host = new URL(url).hostname.toLowerCase();
+        return GATED_HOSTS.has(host) ? host : null;
+    } catch {
+        return null;
+    }
+}
+
+/** Retry-After is either delay-seconds or an HTTP date. Returns milliseconds, or null. */
+export function parseRetryAfter(value: unknown, nowMs: number): number | null {
+    if (value === undefined || value === null) return null;
+    const text = String(Array.isArray(value) ? value[0] : value).trim();
+    if (!text) return null;
+    if (/^\d+$/.test(text)) return Number(text) * 1000;
+    const at = Date.parse(text);
+    return Number.isFinite(at) ? Math.max(0, at - nowMs) : null;
+}
+
+export type StopReason = 'pause-past-deadline' | 'retry-after-past-deadline' | 'host-outage';
+/** ok=false means skip this request; reason says why. probe=true marks a recovery probe. */
+export interface GateDecision { ok: boolean; probe: boolean; reason?: StopReason }
+
+export interface HostBackoffOptions {
+    /** Consecutive throttle responses that pause the host. */
+    burstThreshold?: number;
+    /** First pause; each later pause doubles, up to maxPauseMs. */
+    basePauseMs?: number;
+    maxPauseMs?: number;
+    /** Probe requests that must succeed before the host reopens. */
+    probeCount?: number;
+    /** Pauses allowed before the host is treated as down for this build. */
+    maxPauses?: number;
+    /** Epoch ms. No request waits for a pause that ends after this. */
+    deadlineMs: number;
+    now?: () => number;
+    sleep?: (ms: number) => Promise<void>;
+}
+
+interface HostState {
+    mode: 'open' | 'paused' | 'probing' | 'stopped';
+    consecutive: number;
+    pauses: number;
+    pausedUntil: number;
+    lastRetryAfterMs: number | null;
+    probesInFlight: number;
+    probeSuccesses: number;
+    wake: Promise<void> | null;
+    listeners: (() => void)[];
+    stopReason?: StopReason;
+    throttled: number;
+    succeeded: number;
+    resumed: number;
+    skipped: number;
+    waitedMs: number;
+}
+
+export interface HostBackoffSnapshot {
+    host: string;
+    state: HostState['mode'];
+    throttled: number;
+    succeeded: number;
+    pauses: number;
+    resumed: number;
+    skipped: number;
+    waitedMs: number;
+    stopReason?: string;
+    lastRetryAfterMs: number | null;
+}
+
+export class HostBackoff {
+    private readonly hosts = new Map<string, HostState>();
+    private readonly opts: Required<Omit<HostBackoffOptions, 'now' | 'sleep'>>;
+    private readonly now: () => number;
+    private readonly sleep: (ms: number) => Promise<void>;
+
+    constructor(options: HostBackoffOptions) {
+        this.opts = {
+            burstThreshold: options.burstThreshold ?? 3,
+            basePauseMs: options.basePauseMs ?? 60_000,
+            maxPauseMs: options.maxPauseMs ?? 4 * 60_000,
+            probeCount: options.probeCount ?? 2,
+            maxPauses: options.maxPauses ?? 4,
+            deadlineMs: options.deadlineMs,
+        };
+        this.now = options.now ?? Date.now;
+        this.sleep = options.sleep ?? (ms => new Promise(resolve => setTimeout(resolve, ms)));
+    }
+
+    get deadlineMs(): number { return this.opts.deadlineMs; }
+
+    /** True once the host is treated as down for this build; its feeds are skipped. */
+    isStopped(host: string): boolean { return this.hosts.get(host)?.mode === 'stopped'; }
+
+    private state(host: string): HostState {
+        let s = this.hosts.get(host);
+        if (!s) {
+            s = {
+                mode: 'open', consecutive: 0, pauses: 0, pausedUntil: 0, lastRetryAfterMs: null,
+                probesInFlight: 0, probeSuccesses: 0, wake: null, listeners: [],
+                throttled: 0, succeeded: 0, resumed: 0, skipped: 0, waitedMs: 0,
+            };
+            this.hosts.set(host, s);
+        }
+        return s;
+    }
+
+    private notify(s: HostState): void {
+        const listeners = s.listeners;
+        s.listeners = [];
+        for (const resolve of listeners) resolve();
+    }
+
+    private stop(s: HostState, reason: StopReason): void {
+        s.mode = 'stopped';
+        s.stopReason = reason;
+        this.notify(s);
+    }
+
+    private pause(s: HostState, retryAfterMs: number | null): void {
+        s.pauses++;
+        s.consecutive = 0;
+        s.probesInFlight = 0;
+        s.probeSuccesses = 0;
+        if (s.pauses > this.opts.maxPauses) return this.stop(s, 'host-outage');
+        const backoff = Math.min(this.opts.basePauseMs * 2 ** (s.pauses - 1), this.opts.maxPauseMs);
+        const waitMs = Math.max(backoff, retryAfterMs ?? 0);
+        s.pausedUntil = this.now() + waitMs;
+        s.mode = 'paused';
+        if (s.pausedUntil > this.opts.deadlineMs) {
+            return this.stop(s, retryAfterMs !== null && retryAfterMs >= backoff
+                ? 'retry-after-past-deadline' : 'pause-past-deadline');
+        }
+        this.notify(s);
+    }
+
+    /** Wait until a request to this host may be sent, or learn that it should be skipped. */
+    async acquire(host: string): Promise<GateDecision> {
+        const s = this.state(host);
+        for (;;) {
+            if (s.mode === 'stopped') { s.skipped++; return { ok: false, probe: false, reason: s.stopReason }; }
+            if (s.mode === 'open') return { ok: true, probe: false };
+            if (s.mode === 'paused') {
+                if (!s.wake) {
+                    const waitMs = Math.max(0, s.pausedUntil - this.now());
+                    s.waitedMs += waitMs;
+                    s.wake = this.sleep(waitMs).then(() => {
+                        s.wake = null;
+                        if (s.mode === 'paused') {
+                            s.mode = 'probing';
+                            s.probesInFlight = 0;
+                            s.probeSuccesses = 0;
+                        }
+                        this.notify(s);
+                    });
+                }
+                await s.wake;
+                continue;
+            }
+            // probing
+            if (s.probesInFlight + s.probeSuccesses < this.opts.probeCount) {
+                s.probesInFlight++;
+                return { ok: true, probe: true };
+            }
+            await new Promise<void>(resolve => s.listeners.push(resolve));
+        }
+    }
+
+    /** Record the response to a request sent after acquire(). */
+    report(host: string, status: number | undefined, opts: { probe?: boolean; retryAfterMs?: number | null } = {}): void {
+        const s = this.state(host);
+        if (opts.probe && s.mode === 'probing') s.probesInFlight = Math.max(0, s.probesInFlight - 1);
+        const retryAfterMs = opts.retryAfterMs ?? null;
+        if (isThrottleStatus(status)) {
+            s.throttled++;
+            if (retryAfterMs !== null) s.lastRetryAfterMs = retryAfterMs;
+            if (s.mode === 'paused' || s.mode === 'stopped') return; // already backing off
+            s.consecutive++;
+            if ((opts.probe && s.mode === 'probing') || retryAfterMs !== null || s.consecutive >= this.opts.burstThreshold) {
+                this.pause(s, retryAfterMs);
+            }
+            return;
+        }
+        if (status && status < 400) {
+            s.succeeded++;
+            s.consecutive = 0;
+            if (opts.probe && s.mode === 'probing') {
+                s.probeSuccesses++;
+                if (s.probeSuccesses >= this.opts.probeCount) {
+                    s.mode = 'open';
+                    s.resumed++;
+                }
+            }
+        }
+        // Any other outcome (timeout, 404) says nothing about throttling; free the probe slot.
+        this.notify(s);
+    }
+
+    snapshot(): HostBackoffSnapshot[] {
+        return [...this.hosts.entries()].map(([host, s]) => ({
+            host, state: s.mode, throttled: s.throttled, succeeded: s.succeeded, pauses: s.pauses,
+            resumed: s.resumed, skipped: s.skipped, waitedMs: s.waitedMs, stopReason: s.stopReason,
+            lastRetryAfterMs: s.lastRetryAfterMs,
+        }));
+    }
+}
+
+interface FeedLike { url: string }
+interface ResultLike { status: 'ok' | 'error'; error?: { type: string } }
+
+/** A gated-host feed that failed because the host was throttling or the gate held it back. */
+export function isHostRetryable(feed: FeedLike, result: ResultLike): boolean {
+    return !!gatedHost(feed.url) && result.status === 'error'
+        && (result.error?.type === 'throttled' || result.error?.type === 'host_backoff');
+}
+
+/**
+ * Fetch feeds in small batches, then give each feed that a throttled host refused ONE more
+ * attempt. The retry pass goes through the same gate, so it waits for the host to recover
+ * (or skips at once when the host is down for this build) instead of adding to the burst.
+ */
+export async function fetchInBatchesWithHostRetry<F extends FeedLike, R extends ResultLike>(
+    feeds: F[],
+    fetchOne: (feed: F) => Promise<R>,
+    opts: {
+        batchSize: number; batchDelayMs: number; requestDelayMs: number;
+        sleep?: (ms: number) => Promise<void>;
+        /** e.g. skip feeds whose host is already down for this build. */
+        canRetry?: (feed: F) => boolean;
+    },
+): Promise<{ results: R[]; retried: number; recovered: number }> {
+    const sleep = opts.sleep ?? (ms => new Promise<void>(resolve => setTimeout(resolve, ms)));
+    const runBatches = async (list: F[]): Promise<R[]> => {
+        const out: R[] = [];
+        for (let i = 0; i < list.length; i += opts.batchSize) {
+            const batch = list.slice(i, i + opts.batchSize);
+            out.push(...await Promise.all(batch.map(async (feed, index) => {
+                if (index > 0) await sleep(opts.requestDelayMs * index);
+                return fetchOne(feed);
+            })));
+            if (i + opts.batchSize < list.length) await sleep(opts.batchDelayMs);
+        }
+        return out;
+    };
+    const results = await runBatches(feeds);
+    const retryIndexes = results.map((r, i) => i)
+        .filter(i => isHostRetryable(feeds[i], results[i]) && (opts.canRetry?.(feeds[i]) ?? true));
+    if (!retryIndexes.length) return { results, retried: 0, recovered: 0 };
+    const retryResults = await runBatches(retryIndexes.map(i => feeds[i]));
+    let recovered = 0;
+    retryIndexes.forEach((feedIndex, k) => {
+        if (retryResults[k].status === 'ok') recovered++;
+        results[feedIndex] = retryResults[k];
+    });
+    return { results, retried: retryIndexes.length, recovered };
+}
+
+/**
+ * When the feed fetch must stop waiting on a throttled host. The 6:15 a.m. build normally
+ * finishes by about 6:35; the recovery budget (default 12 minutes from the start of the
+ * fetch) keeps the build well clear of the 8:00 send, and no wait runs past 7:30 a.m.
+ * New York time on the same morning, which leaves 30 minutes for the rest of the build.
+ */
+export function fetchRecoveryDeadline(startMs: number, budgetMs = Number(process.env.FEED_RECOVERY_BUDGET_MS) || 12 * 60_000): number {
+    const budgetEnd = startMs + budgetMs;
+    const ny = new Intl.DateTimeFormat('en-US', {
+        timeZone: 'America/New_York', hour12: false, hour: '2-digit', minute: '2-digit',
+    }).formatToParts(new Date(startMs));
+    const hour = Number(ny.find(p => p.type === 'hour')?.value) % 24;
+    const minute = Number(ny.find(p => p.type === 'minute')?.value);
+    const minutesToCutoff = 7 * 60 + 30 - (hour * 60 + minute);
+    if (minutesToCutoff <= 0) return budgetEnd; // an afternoon or manual build: budget only
+    return Math.min(budgetEnd, startMs + minutesToCutoff * 60_000);
+}

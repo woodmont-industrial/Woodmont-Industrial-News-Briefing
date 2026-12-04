@@ -7,7 +7,8 @@ import * as fs from 'fs';
 import * as path from 'path';
 import axios, { AxiosError } from 'axios';
 import { log } from '../server/logging.js';
-import { fetchAllRSSArticles, isAllowedLink, shouldRejectUrl, isFromMandatorySource } from '../feeds/fetcher.js';
+import { fetchAllRSSArticles, isAllowedLink, shouldRejectUrl, isFromMandatorySource, getLastFeedCoverage } from '../feeds/fetcher.js';
+import { coverageLine, DEGRADED_COVERAGE_LABEL } from '../feeds/feed-coverage.js';
 import { isNonArticlePage } from '../feeds/link-validation.js';
 import { NormalizedItem, FetchResult } from '../types/index.js';
 import { RSS_FEEDS } from '../feeds/config.js';
@@ -1120,6 +1121,25 @@ export async function buildStaticRSS(): Promise<void> {
         const rssItems = regionFiltered;
         log('info', `Final feed: ${rssItems.length} articles`);
 
+        // Feed coverage: when most sources failed, say so next to the grade (2026-12-04:
+        // 18 of 198 sources, graded 65/D with nothing in the log naming the outage).
+        const feedCoverage = getLastFeedCoverage();
+        if (feedCoverage) {
+            const carried = rssItems.filter(i => existingGuids.has(i.id)).length;
+            feedCoverage.usedSavedArticles = carried > 0;
+            feedCoverage.savedArticlesCarried = carried;
+            feedCoverage.freshArticlesAdded = rssItems.length - carried;
+            const line = coverageLine(feedCoverage);
+            log(feedCoverage.status === 'degraded' ? 'warn' : 'info', line, {
+                failuresByHostStatus: feedCoverage.failuresByHostStatus,
+                recoveredOnRetry: feedCoverage.recoveredOnRetry,
+                hostBackoff: feedCoverage.hostBackoff,
+            });
+            if (feedCoverage.status === 'degraded' && process.env.GITHUB_ACTIONS) {
+                console.log(`::warning title=${DEGRADED_COVERAGE_LABEL}::${line.replace(/^⚠️\s*/, '')}`);
+            }
+        }
+
         // Region count summary
         const regionCounts = { NJ: 0, PA: 0, FL: 0, National: 0 };
         for (const item of rssItems) {
@@ -1219,6 +1239,8 @@ export async function buildStaticRSS(): Promise<void> {
         Object.assign(feedHealthReport, {
             editorialReview: editorialReview ?? { status: 'failed-before-completion' },
             aiDegraded: !editorialReview || editorialReview.failed > 0 || editorialReview.remaining > 0,
+            // null on a scraper-only build (SKIP_RSS); the send reads this to flag an outage.
+            coverage: feedCoverage ?? null,
         });
         fs.writeFileSync(path.join(DOCS_DIR, 'feed-health.json'), JSON.stringify(feedHealthReport, null, 2), 'utf8');
         log('info', 'Generated docs/feed-health.json', { feedCount: feedHealthReport.feeds.length });

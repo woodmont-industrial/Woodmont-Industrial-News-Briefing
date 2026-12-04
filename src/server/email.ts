@@ -20,6 +20,7 @@ import {
     loadSentArticles, loadSentSignatures, saveSentArticles,
     loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey, loadArchivedSends
 } from './newsletter-filters.js';
+import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from '../feeds/feed-coverage.js';
 import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, computeNewsletterScore, writeQualityHistory, writeDailyLogicImpact, Section, resetLogicImpact, recordPeopleRescued, recordCrossDayPoolRepeatSuppressed } from './newsletter-diagnostics.js';
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
@@ -1799,7 +1800,15 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     regionOk: (it: any) => isTargetRegion(it) && !hasGeographicFailure(it).fails,
                 }
             );
+            // Name a feed outage next to the grade (2026-12-04: 18/198 sources, 65/D, unexplained).
+            const buildCoverage = readBuildCoverage(docsDir, Date.now());
+            if (buildCoverage?.status === 'degraded') quality.notes.push(degradedCoverageNote(buildCoverage));
+            (quality as any).feedCoverage = buildCoverage
+                ? { status: buildCoverage.status, successfulSources: buildCoverage.successfulSources, enabledSources: buildCoverage.enabledSources }
+                : null;
             diag.recordQuality(quality);
+            const coverageStr = buildCoverage?.status === 'degraded'
+                ? ` | ⚠️ ${DEGRADED_COVERAGE_LABEL} (${buildCoverage.successfulSources}/${buildCoverage.enabledSources} sources)` : '';
             const penaltyStr = quality.penalties.length
                 ? ' — ' + quality.penalties.map(p => `-${p.points} ${p.type}`).join(', ')
                 : ' — no penalties';
@@ -1807,7 +1816,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             // "Supply Rich — clean" for a 2-story send.
             const ed = quality.edition;
             const editionStr = ed ? ` | Edition ${ed.stories} stories, ${ed.sectionsFilled}/4 sections${ed.thin ? ' (THIN)' : ''}` : '';
-            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade})${editionStr} | 30-day supply ${quality.supply}${penaltyStr}`);
+            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade})${editionStr}${coverageStr} | 30-day supply ${quality.supply}${penaltyStr}`);
             writeQualityHistory(docsDir, new Date().toISOString().split('T')[0], diag.toJSON().runId, quality);
         } catch (e) {
             console.warn('⚠️ Quality score failed:', (e as Error).message);
