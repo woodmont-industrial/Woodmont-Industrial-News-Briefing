@@ -889,6 +889,74 @@ export function dealEventsSameDeal(a: DealEvent, b: DealEvent): boolean {
     return shared > 0 || (!!a.assetTag && a.assetTag === b.assetTag);
 }
 
+/**
+ * Cross-day signatures that only say "about this size, somewhere in this region" (the
+ * `<sf>sf_<$>m_<ac>ac_<region>` buckets) or "these two names appear together" (`*_company-only`)
+ * are candidates, not proof. December 7: a 93,000 SF Lyndhurst/Edison lease package was blocked
+ * because a different 94,000 SF Carteret lease, sent November 9, shared `9sf_0m_0ac_nj-central`.
+ * Named-party signatures that already carry a deal figure or town (reit_, devdeal_, expansion_,
+ * priced mna_) and subject signatures keep their current meaning.
+ */
+export function sentSignatureNeedsConfirmation(sig: string): boolean {
+    return /^\d+sf_\d+m_\d+ac_/.test(sig) || /_company-only$/.test(sig);
+}
+
+const KEY_ADDRESS_RE = /\b\d{1,6}\s+(?:[a-z]+\s+){1,5}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|court|ct|way|lane|ln|highway|hwy|pike|parkway|pkwy|place|pl)\b/;
+const LEAD_GENERIC = new Set(['news', 'the', 'industrial', 'warehouse', 'logistics', 'developer', 'investor', 'investors',
+    'private', 'local', 'owner', 'buyer', 'seller', 'tenant', 'firm', 'company', 'family', 'report', 'exclusive', 'update',
+    'longtime', 'veteran', 'major', 'national', 'regional', 'global', 'example', 'moving', 'manufacturer', 'distributor',
+    'retailer', 'grocer', 'brokerage', 'broker', 'brokers', 'partnership', 'joint', 'venture', 'fund', 'reit', 'sale', 'lease',
+    'deal', 'deals', 'trophy', 'former', 'vacant', 'new', 'jersey', 'york', 'pennsylvania', 'florida', 'south', 'north',
+    'central', 'east', 'west', 'county']);
+
+type KeyFacts = { towns: Set<string>; address: string | null; sqft: number | null; dollars: number | null; event: string | null; lead: string | null };
+function keyFacts(key: string): KeyFacts {
+    const sf = key.match(/\b(\d+(?: \d+)*)\s*(k|m)?\s*(?:sf|sq ft|square f(?:eet|oot))\b/);
+    const usd = key.match(/\b(\d+(?: \d)?)\s*(million|billion|m|b)\b(?!\s*(?:sf|sq|square))/);
+    const towns = new Set(ENTITY_MARKET_ENTRIES.filter(e => e.re.test(key)).map(e => e.slug));
+    const first = key.split(' ').find(w => !LEAD_GENERIC.has(w)) ?? null;
+    const lead = first && /^[a-z][a-z&]{3,}$/.test(first) && !ENTITY_MARKET_ENTRIES.some(e => e.re.test(first)) ? first : null;
+    return {
+        towns,
+        address: key.match(KEY_ADDRESS_RE)?.[0] ?? null,
+        sqft: sf ? Math.round(keyNumber(sf[1]) * (sf[2] === 'm' ? 1e6 : sf[2] === 'k' ? 1e3 : 1)) : null,
+        dollars: usd ? keyNumber(usd[1]) * (/^b/.test(usd[2]) ? 1000 : 1) : null,
+        event: dealEventClass(key),
+        lead,
+    };
+}
+
+/**
+ * Whether a new article is the same deal as a sent headline (its normalized title key) that it
+ * shares a weak signature with. One of three kinds of evidence, and no conflicting fact:
+ *   - the same property: the same street address, or the same town with agreeing size or price;
+ *   - the same parties: the same lead company or named CRE firm, plus an agreeing deal detail
+ *     (size, price, town or address);
+ *   - near-identical descriptions (sameStoryHeadlines).
+ * A shared size band, region or town on its own is not evidence.
+ */
+export function crossDayRepeatConfirmed(title: string, sentTitleKey: string): boolean {
+    const key = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '').toLowerCase().replace(/[^a-z0-9 ]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!key || !sentTitleKey) return false;
+    if (key === sentTitleKey || sameStoryHeadlines(key, sentTitleKey)) return true;
+    const a = keyFacts(key), b = keyFacts(sentTitleKey);
+    // Conflicting facts rule a match out whatever else agrees
+    if (a.address && b.address && a.address !== b.address) return false;
+    if (a.event && b.event && a.event !== b.event) return false;
+    if (a.sqft !== null && b.sqft !== null && !closeFigure(a.sqft, b.sqft)) return false;
+    if (a.dollars !== null && b.dollars !== null && !closeFigure(a.dollars, b.dollars)) return false;
+    const sharedTown = [...a.towns].some(t => b.towns.has(t));
+    if (a.towns.size && b.towns.size && !sharedTown) return false;
+    const figureAgrees = (a.sqft !== null && b.sqft !== null) || (a.dollars !== null && b.dollars !== null);
+    // Same property
+    if (a.address && a.address === b.address) return true;
+    if (sharedTown && figureAgrees) return true;
+    // Same parties with a corroborating detail
+    if (a.lead && a.lead === b.lead && (figureAgrees || sharedTown)) return true;
+    const ea = dealEventFromTitleKey(key), eb = dealEventFromTitleKey(sentTitleKey);
+    return !!ea && !!eb && !!ea.entity && ea.entity === eb.entity && dealEventsSameDeal(ea, eb);
+}
+
 export function normalizeUrlForDedupe(url: string): string {
     if (!url) return '';
     try {
