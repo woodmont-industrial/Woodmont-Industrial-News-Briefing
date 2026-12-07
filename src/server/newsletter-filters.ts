@@ -1381,6 +1381,27 @@ export function loadSentSignatures(docsDir: string): Set<string> {
 }
 
 /**
+ * Sent headline keys by signature, for confirming a weak signature match against the headline
+ * that produced it (crossDayRepeatConfirmed). Same window as loadSentSignatures.
+ */
+export function loadSentSignatureTitleKeys(docsDir: string): Map<string, string[]> {
+    const byKey = new Map<string, string[]>();
+    try {
+        const sentPath = path.join(docsDir, 'sent-articles.json');
+        if (!fs.existsSync(sentPath)) return byKey;
+        const data: SentArticlesData = JSON.parse(fs.readFileSync(sentPath, 'utf-8'));
+        const cutoff = sentMemoryCutoff();
+        for (const e of data.sent || []) {
+            if (new Date(e.sentAt) < cutoff || !e.titleKey) continue;
+            for (const s of e.sigs || []) byKey.set(s, [...(byKey.get(s) || []), e.titleKey]);
+        }
+    } catch (e) {
+        console.warn('Could not load sent signature headlines:', e);
+    }
+    return byKey;
+}
+
+/**
  * Save current article IDs (and their deal signatures) to docs/sent-articles.json.
  * Storing signatures alongside IDs enables cross-day fuzzy dedup so the same deal
  * reported by a different source on a later day won't ship twice.

@@ -7,7 +7,7 @@ import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 import { generateDescriptions, createDescriptionBudget } from '../filter/description-generator.js';
 import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial } from '../shared/region-data.js';
-import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal } from '../shared/url-utils.js';
+import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal, sentSignatureNeedsConfirmation, crossDayRepeatConfirmed } from '../shared/url-utils.js';
 import {
     getText, containsAny, isPolitical, isTargetRegion, isNotExcludedRegion, isRoutableRegionalDeal, isIndustrialProperty, hasGeographicFailure,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
@@ -17,7 +17,7 @@ import {
     postDescriptionRegionCheck, loadArticlesFromFeed, filterArticlesByTimeRange,
     sortByDealThenDate, getValidDate, BACKFILL_MAX_AGE_DAYS, withinBackfillAge, mapFeedItemsToArticles, prepareNewsletterReservePool,
     loadIncludedArticles, clearIncludedArticles,
-    loadSentArticles, loadSentSignatures, saveSentArticles,
+    loadSentArticles, loadSentSignatures, loadSentSignatureTitleKeys, saveSentArticles,
     loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey, loadArchivedSends
 } from './newsletter-filters.js';
 import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from '../feeds/feed-coverage.js';
@@ -441,6 +441,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // silently dropped on 2026-05-13.
         const sentArticleIds = loadSentArticles(docsDir);
         const sentSigSet = loadSentSignatures(docsDir);
+        const sentSigTitleKeys = loadSentSignatureTitleKeys(docsDir);
         const sentTitleKeys = loadSentTitleKeys(docsDir);
         const sentDealEvents = loadSentDealEvents(docsDir);
         // What readers actually received in the last SENT_MEMORY_DAYS days, from the archived
@@ -471,11 +472,21 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             if (sentUrls.has(a.link || '') || sentUrls.has((a as any).url || '')) { record('sent_url'); return true; }
             if (sentSigSet.size > 0) {
                 const sigs = sentStateSignatures(a.title || '', (a as any).description || (a as any).summary || '');
-                if (sigs.some(s => sentSigSet.has(s))) {
+                const hits = sigs.filter(s => sentSigSet.has(s));
+                // A size-band/region or name-pair signature only nominates a sent story; the
+                // headlines must then show the same property, the same parties with a matching
+                // detail, or the same story (Saddleback vs. a Carteret lease, 2026-12-07).
+                const confirmed = hits.find(s => {
+                    if (!sentSignatureNeedsConfirmation(s)) return true;
+                    const keys = sentSigTitleKeys.get(s);
+                    return !keys?.length || keys.some(k => crossDayRepeatConfirmed(a.title || '', k));
+                });
+                if (confirmed) {
                     console.log(`🔁 Cross-day dedup: "${(a.title||'').substring(0,60)}" matches sent signature`);
                     record('sent_signature');
                     return true;
                 }
+                if (hits.length) console.log(`↪️ Cross-day signature not confirmed (different deal): "${(a.title||'').substring(0,60)}" [${hits.join(', ')}]`);
             }
             // Cross-day TITLE dedup: catches syndicated same-headline repeats with no deal
             // signature (e.g. "Florida … data center development" across 5 sources / 3 days).
