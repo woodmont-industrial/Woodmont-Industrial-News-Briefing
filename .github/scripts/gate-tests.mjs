@@ -56,7 +56,7 @@ function frozenDateClass(iso) {
     };
 }
 
-async function runScript(script, { nowUtc, eventName, forceSend = 'false', sentFile, receiptFile, inProgress = false }) {
+async function runScript(script, { nowUtc, eventName, forceSend = 'false', requireFresh = 'false', sentFile, receiptFile, inProgress = false }) {
     // The send gate reads TWO files: docs/build-receipt.json (freshness) and
     // docs/sent-articles.json (dedup). Tests predating the freshness gate assert
     // floor/weekend/dedup behaviour, so they get a receipt dated to the frozen
@@ -68,7 +68,8 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', sentF
         buildDate: `${_ny.getFullYear()}-${_pad(_ny.getMonth() + 1)}-${_pad(_ny.getDate())}`,
         completedAt: nowUtc, trigger: 'repository_dispatch', runId: '1', success: true,
     } : receiptFile;
-    const rendered = script.replaceAll('${{ inputs.force_send }}', forceSend);
+    const rendered = script.replaceAll('${{ inputs.force_send }}', forceSend)
+        .replaceAll('${{ inputs.require_fresh_build }}', requireFresh);
     const dispatches = [];
     const core = {
         outputs: {}, notices: [], warnings: [],
@@ -179,6 +180,17 @@ const todayOf = (iso) => iso.split('T')[0];
     check('EST winter: schedule Mon 7:10 AM ET -> floor skips', r.skip === 'true');
     r = await runScript(sendGate, { nowUtc: MON_720AM_EST, eventName: 'schedule', sentFile: EMPTY });
     check('EST winter: schedule Mon 7:20 AM ET -> proceeds (floor is wall-clock, not UTC)', r.skip === 'false');
+
+    // Watchdog dispatches arrive as workflow_dispatch but must keep the freshness hold
+    const STALE = { buildDate: '2026-08-28', completedAt: '2026-08-28T11:20:00Z', trigger: 'repository_dispatch', runId: '9', success: true };
+    r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'workflow_dispatch', requireFresh: 'true', sentFile: EMPTY, receiptFile: STALE });
+    check('watchdog-style dispatch with a stale receipt -> HOLDs', r.skip === 'true');
+    r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'workflow_dispatch', requireFresh: 'true', sentFile: EMPTY, receiptFile: null });
+    check('watchdog-style dispatch with no receipt -> HOLDs', r.skip === 'true');
+    r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'workflow_dispatch', requireFresh: 'true', sentFile: EMPTY });
+    check('watchdog-style dispatch with today\'s receipt -> sends', r.skip === 'false');
+    r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'workflow_dispatch', sentFile: EMPTY, receiptFile: STALE });
+    check('human workflow_dispatch with a stale receipt -> override preserved, sends', r.skip === 'false');
 }
 
 // ================= newsletter-watchdog.yml =================
@@ -187,6 +199,8 @@ const todayOf = (iso) => iso.split('T')[0];
     let r = await runScript(watchdog, { nowUtc: MON_9AM_EDT, eventName: 'schedule', sentFile: EMPTY });
     check('watchdog: unsent Mon 9:00 EDT -> auto-dispatches send-only.yml',
         r.dispatches.length === 1 && r.dispatches[0].workflow_id === 'send-only.yml');
+    check('watchdog: dispatch asks the send to require today\'s build',
+        r.dispatches[0].inputs?.require_fresh_build === 'true');
 
     // Duplicate protection: any evidence of a send -> no dispatch
     r = await runScript(watchdog, {

@@ -35,6 +35,11 @@ on:
         required: false
         type: boolean
         default: false
+      require_fresh_build:
+        description: 'Hold unless today''s build succeeded (set by the watchdog; leave off for a human recovery)'
+        required: false
+        type: boolean
+        default: false
   # AUTO-RECOVERY: GitHub silently drops scheduled crons under load (esp. the Monday
   # after a holiday — 2026-07-06 the send cron never fired). The build pipeline still
   # runs reliably, so we also fire the send when the build COMPLETES. This means a
@@ -167,7 +172,9 @@ jobs:
             // Any successful build today satisfies this (external OR fallback
             // cron) — requiring the external trigger specifically would make the
             // fallback build unable to ever deliver, which is strictly worse.
-            if (context.eventName !== 'workflow_dispatch') {
+            // The watchdog also arrives as workflow_dispatch but is automated, so it
+            // sets require_fresh_build and gets the same hold (2026-12-07 review).
+            if (context.eventName !== 'workflow_dispatch' || '${{ inputs.require_fresh_build }}' === 'true') {
               let receiptOk = false, receiptWhy = 'no receipt found';
               try {
                 const r = await github.rest.repos.getContent({
