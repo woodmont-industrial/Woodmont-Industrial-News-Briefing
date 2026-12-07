@@ -84,7 +84,9 @@ jobs:
             //   - never dispatch before 7:30 AM ET (when EST returns in Nov, the
             //     fixed-UTC crons drift to 6:30/7:00/7:30 AM ET — without this
             //     guard the first two checks would fire an early send all winter)
-            // The dispatched run still passes through send-only.yml's own dedup.
+            // The dispatched run still passes through send-only.yml's own dedup, and
+            // require_fresh_build keeps its freshness hold: without today's successful
+            // build receipt the send holds instead of mailing yesterday's edition.
             const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
             if (ny.getDay() === 0 || ny.getDay() === 6) {
               console.log('Weekend in America/New_York — watchdog stands down.');
@@ -145,6 +147,7 @@ jobs:
               owner: context.repo.owner,
               repo: context.repo.repo,
               workflow_id: 'send-only.yml',
-              ref: 'main'
+              ref: 'main',
+              inputs: { require_fresh_build: 'true' }
             });
             core.notice('Newsletter had not sent by ' + ny.toTimeString().slice(0, 5) + ' ET — watchdog auto-dispatched send-only.yml.');
