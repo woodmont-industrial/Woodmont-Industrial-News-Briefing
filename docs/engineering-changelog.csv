@@ -92,3 +92,4 @@ date,commit_sha,change_name,change_type,component,bug_class,status,production_st
 2026-12-03,1bd6b7b0025860a3a4d8fcf6feecbb3e33eeb876,Grade freshness on the rendered edition; one sale per Friday recap,,,,shipped,,,2026-12-03,6,215,8,friday-recap-freshness.test.ts,19,pass,,,,,,,,,auto-logged: annotation pending
 2026-12-03,f3cfccce0ec9affc42b544aef74c0144572e0319,Drop routine incidents and job ads; collapse reworded reports of one event,,,,shipped,,,2026-12-03,5,214,4,daily-selection-cleanup.test.ts,18,pass,,,,,,,,,auto-logged: annotation pending
 2026-12-04,7085cd3da2543d6e2c3b928ec479fc6fa3cae6dc,Back off Google News as one host and flag degraded feed coverage,,,,shipped,,,2026-12-04,7,822,21,host-backoff.test.ts,64,pass,,,,,,,,,auto-logged: annotation pending
+2026-12-07,c498f9a0e2c6b1637c5021589a68c8e4f6d75e2e,Keep the freshness hold on watchdog-dispatched sends,,,,shipped,,,2026-12-07,3,29,5,,0,pass,,,,,,,,,auto-logged: annotation pending
