@@ -1,40 +1,6 @@
 {
-  "updatedAt": "2026-12-04T13:00:25.774Z",
+  "updatedAt": "2026-12-07T14:32:57.256Z",
   "history": [
-    {
-      "date": "2026-07-31",
-      "runId": "2026-07-31-1131",
-      "score": 55,
-      "outOf10": 5.5,
-      "grade": "F",
-      "itemCount": 5,
-      "breakdown": {
-        "coverage": 8,
-        "freshness": 16.8,
-        "regional": 16,
-        "relevanceIntegrity": 20
-      },
-      "age": {
-        "fresh": 6,
-        "deep": 2,
-        "reserve": 2
-      },
-      "delivery": {
-        "score": 100,
-        "grade": "A"
-      },
-      "supply": "Rich",
-      "penalties": [
-        {
-          "type": "weak_item",
-          "points": 3
-        },
-        {
-          "type": "weak_item",
-          "points": 3
-        }
-      ]
-    },
     {
       "date": "2026-08-03",
       "runId": "2026-08-03-1135",
@@ -2667,6 +2633,37 @@
       },
       "supply": "Rich",
       "penalties": []
+    },
+    {
+      "date": "2026-12-07",
+      "runId": "2026-12-07-1432",
+      "scoringVersion": "2026-12-01-section-depth-v1",
+      "score": 72,
+      "outOf10": 7.2,
+      "grade": "C",
+      "itemCount": 5,
+      "breakdown": {
+        "coverage": 10.5,
+        "freshness": 19.3,
+        "regional": 22,
+        "relevanceIntegrity": 20
+      },
+      "age": {
+        "fresh": 3,
+        "deep": 2,
+        "reserve": 0
+      },
+      "delivery": {
+        "score": 95,
+        "grade": "A"
+      },
+      "supply": "Rich",
+      "penalties": [
+        {
+          "type": "late_delivery",
+          "points": 5
+        }
+      ]
     }
   ]
 }

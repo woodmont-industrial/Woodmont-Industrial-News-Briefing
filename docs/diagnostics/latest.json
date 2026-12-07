@@ -1,65 +1,18 @@
 {
-  "runId": "2026-12-04-1300",
-  "generatedAt": "2026-12-04T13:00:25.062Z",
-  "isFriday": true,
+  "runId": "2026-12-07-1432",
+  "generatedAt": "2026-12-07T14:32:54.719Z",
+  "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 286,
-      "inWindow": 2,
-      "regionPass": 2,
-      "industrialPass": 0,
-      "sectionPass": 0,
-      "dedupRemoved": 0,
-      "stalePruned": 0,
-      "selected": 3,
-      "supplyCandidates": 65,
-      "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
-        "EXCLUDED_NON_TARGET_REGION": 0,
-        "REGION_CONFLICT_WEAK_TARGET": 0,
-        "SOURCE_NOT_APPROVED": 0,
-        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
-        "PRIMARY_LOCATION_NON_TARGET": 0,
-        "NOT_INDUSTRIAL": 0,
-        "WRONG_ASSET_CLASS_OFFICE": 0,
-        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
-        "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 1,
-        "BELOW_DEAL_THRESHOLD": 0,
-        "POLITICAL_CONTENT": 0,
-        "NO_RELEVANT_KEYWORDS": 0,
-        "NO_PEOPLE_ACTION": 0,
-        "DUPLICATE_ID": 0,
-        "DUPLICATE_SIGNATURE": 0,
-        "DUPLICATE_URL": 0,
-        "STALE_RESERVE_ITEM": 0,
-        "STALE_OUTSIDE_WINDOW": 0,
-        "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 2,
-        "RUBRIC_SIZE_ONLY_BYPASS": 6
-      },
-      "nearMisses": [],
-      "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 2,
-        "tier4_reserve": 0,
-        "tier5_manual_include": 0
-      },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
-    },
-    "transactions": {
-      "loaded": 286,
-      "inWindow": 4,
-      "regionPass": 4,
+      "loaded": 266,
+      "inWindow": 3,
+      "regionPass": 3,
       "industrialPass": 0,
       "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 2,
-      "supplyCandidates": 10,
+      "selected": 4,
+      "supplyCandidates": 63,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -72,7 +25,54 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 0,
+        "POLITICAL_CONTENT": 0,
+        "NO_RELEVANT_KEYWORDS": 0,
+        "NO_PEOPLE_ACTION": 0,
+        "DUPLICATE_ID": 0,
+        "DUPLICATE_SIGNATURE": 0,
+        "DUPLICATE_URL": 0,
+        "STALE_RESERVE_ITEM": 0,
+        "STALE_OUTSIDE_WINDOW": 0,
+        "EXCLUDED_BY_LIST": 0,
+        "CATEGORY_MISMATCH": 0,
+        "WOODMONT_RUBRIC_REJECT": 1,
+        "RUBRIC_SIZE_ONLY_BYPASS": 3
+      },
+      "nearMisses": [],
+      "tierFill": {
+        "tier1_24h": 2,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 1,
+        "tier4_reserve": 0,
+        "tier5_manual_include": 0
+      },
+      "underfilled": false,
+      "underfillReason": null
+    },
+    "transactions": {
+      "loaded": 266,
+      "inWindow": 2,
+      "regionPass": 1,
+      "industrialPass": 0,
+      "sectionPass": 0,
+      "dedupRemoved": 0,
+      "stalePruned": 0,
+      "selected": 1,
+      "supplyCandidates": 9,
+      "rejectionReasons": {
+        "NO_TARGET_REGION_EVIDENCE": 1,
+        "EXCLUDED_NON_TARGET_REGION": 0,
+        "REGION_CONFLICT_WEAK_TARGET": 0,
+        "SOURCE_NOT_APPROVED": 0,
+        "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
+        "PRIMARY_LOCATION_NON_TARGET": 0,
+        "NOT_INDUSTRIAL": 0,
+        "WRONG_ASSET_CLASS_OFFICE": 0,
+        "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
+        "WRONG_ASSET_CLASS_RETAIL": 0,
+        "SECTION_RULE_FAILED": 0,
+        "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -87,9 +87,9 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 0,
+        "tier1_24h": 0,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -97,17 +97,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 286,
-      "inWindow": 0,
+      "loaded": 266,
+      "inWindow": 1,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 49,
+      "supplyCandidates": 51,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -142,7 +142,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 286,
+      "loaded": 266,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -188,21 +188,7 @@
     }
   },
   "perFeedBySection": {
-    "news.google.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 4,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 3,
-        "transactions": 1,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "Bisnow Philadelphia": {
+    "commercialsearch.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -210,7 +196,35 @@
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 0,
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Google News Manufacturing NJ/PA/FL": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "news.google.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 3,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 2,
         "transactions": 1,
         "availabilities": 0,
         "people": 0
@@ -218,35 +232,35 @@
     }
   },
   "weekInReview": {
-    "totalCandidates": 5,
-    "afterAgeFilter": 5,
-    "afterDedup": 5,
-    "selected": 5,
+    "totalCandidates": 0,
+    "afterAgeFilter": 0,
+    "afterDedup": 0,
+    "selected": 0,
     "windowDays": 7
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 65,
-    "outOf10": 6.5,
-    "grade": "D",
+    "score": 72,
+    "outOf10": 7.2,
+    "grade": "C",
     "itemCount": 5,
-    "operationalScore": 65,
-    "operationalGrade": "D",
-    "editorialQualityScore": 72,
+    "operationalScore": 72,
+    "operationalGrade": "C",
+    "editorialQualityScore": 74,
     "editorialGrade": "C",
-    "coverageSupplyScore": 37,
+    "coverageSupplyScore": 35,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "NO_FRESH_SUPPLY",
+      "availabilities": "QUALITY_REJECTED",
       "people": "NO_FRESH_SUPPLY"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 11,
-      "freshness": 18.5,
-      "regional": 15,
+      "coverage": 10.5,
+      "freshness": 19.3,
+      "regional": 22,
       "relevanceIntegrity": 20
     },
     "age": {
@@ -255,7 +269,7 @@
       "reserve": 0
     },
     "delivery": {
-      "score": 100,
+      "score": 95,
       "grade": "A"
     },
     "supply": "Rich",
@@ -264,10 +278,22 @@
       "sectionsFilled": 2,
       "thin": false
     },
-    "penalties": [],
+    "penalties": [
+      {
+        "type": "late_delivery",
+        "points": 5,
+        "detail": "Delivered ~93 min past the 8:00 AM ET target"
+      }
+    ],
     "notes": [
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people"
-    ]
+      "Empty — fresh supply rejected by section gates (quality): availabilities",
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
+    ],
+    "feedCoverage": {
+      "status": "ok",
+      "successfulSources": 198,
+      "enabledSources": 198
+    }
   },
   "logicImpact": {
     "nearDuplicatesSuppressed": 0,
@@ -277,11 +303,35 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 117,
+    "crossDayPoolRepeatsSuppressed": 98,
     "audit": [
+      {
+        "id": "45afa52fe4a9a1c8addb5e4cf18783544f5dfc58",
+        "title": "Saddleback completes Lyndhurst, Edison industrial leases totaling 93,000 sq. ft. - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
+        "id": "a1aa4ee011bf9924dc9ca43ab550f04e68c08ba8",
+        "title": "PNK Plans 4.6M SF Pennsylvania Industrial Park After Landing Amazon Lease Nearby",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "806d8577d24a13d948e12f761c03cbcccf75c3ab",
+        "title": "NAIDB: Private user buys 58,000 sq. ft. Branchburg industrial building for $12.5 million - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "1677aefd2d473d63b296e3e8b6cbc3408e2a8265",
         "title": "Cushman & Wakefield arranges sale of shallow-bay industrial properties in Englewood and Carlstadt - ROI-NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "86567933fa4bf145f7482afb2853c49940e85d94",
+        "title": "News | Center Capital Partners acquires land in Jacksonville for industrial outdoor storage - CoStar",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -292,10 +342,22 @@
         "reason": "sent_id"
       },
       {
+        "id": "0ca7c2072cfd80b2a0b04e678a6dbfb6292a6f09",
+        "title": "Woodmont inks two leases to grow tenant roster at Jupiter industrial park - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "54481f75ba7fe6796923769d7192ce8c9f76279f",
         "title": "Blackstone Sells Amazon Warehouse in South Florida",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_signature"
+      },
+      {
+        "id": "d078679d3753fd79ed4d8b83c497b7d193fea022",
+        "title": "Realterm Acquires Pennsylvania Warehouse, IOS Fleet Maintenance Facility - Connect CRE",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
       },
       {
         "id": "ac5a06279b78f2e5f0f1bde6fd174a3725b6c55d",
@@ -374,6 +436,12 @@
         "title": "Florida county delays decision on new data centers as neighboring communities introduce development restrictions - Yahoo",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "90df998c91fbcb716443bc7d346432dcdb789c69",
+        "title": "Realterm acquires final mile warehouse and IOS fleet maintenance facility in Middletown, Pennsylvania - American Journal",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_deal_event"
       },
       {
         "id": "103ffcbb5d49b3d73ea67501e2282b675f3287bf",
@@ -822,60 +890,6 @@
       {
         "id": "b636396dc9f79529a67613b3990f2fdf80594c3b",
         "title": "4240 W Tilghman St, Allentown, PA 18104 - Office/ Warehouse- Flex Property For Sale!!! - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "30adaa82d6b8a3fd87b440a83bfd0221f62fc5e8",
-        "title": "Seagis grabs vacant 171,000 sq. ft. warehouse adjacent to Port Newark Container Terminal - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "c832e45f8c264ea9fd5ca8a86d4dc89624e62a89",
-        "title": "Terreno buys 18,000 sq. ft. Carlstadt facility, inks 82,000 sq. ft. lease in Avenel - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "41996da43cfa4627ba320868f42a6ee43236fc60",
-        "title": "From Investment to Implementation: Navigating Pennsylvania’s AI Data Center Buildout in an Ever-Changing Legal Landscape",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "3b62d628c292b66a2734a01a1a6d1a24cca0dbe4",
-        "title": "Does Florida Tax Commercial Rent? What Fort Myers and Cape Coral Warehouse Tenants Should Know - PRLog",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "097f60db5471f2a1c4099c80857bf482d50625e3",
-        "title": "C&W: Penwood inks 276,000 sq. ft. industrial lease in Bordentown with racking, shelving firm - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "773407d2cc847b2389f03ee52a0a584ab9493294",
-        "title": "Data center planned for existing warehouse in Auburndale | Exclusive - Lakeland Ledger",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "65971f5c74ac86223f6fcebb7ab7d78e19a473a6",
-        "title": "905 E 129th Ave, Tampa, FL 33612 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "f0ae6c6283add7b30e36ae27eef0bf63f21a7e37",
-        "title": "260 Walsh Dr, Parsippany, NJ 07054 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5b223ee8b4d9fbc1cacc79041066bf5f4a89c49c",
-        "title": "Deluccia: Window, door installer acquires 9,900 sq. ft. Branchburg industrial building - Real Estate NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
