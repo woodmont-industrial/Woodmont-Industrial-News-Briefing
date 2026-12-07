@@ -15,11 +15,34 @@ const PEOPLE_FLUFF_RE = /\b(WELCOMES|JOINS|APPOINTED|PROMOTED|HIRED|NEW HIRE|TAP
 
 export type BuildIndustrialDrop = 'non-industrial' | 'people fluff, no industrial' | null;
 
+/**
+ * Items the build must pass on to the newsletter's section rules even without CRE keywords:
+ * the company's own news and regional CRE career moves.
+ * Without this the later "no CRE context" steps dropped what buildIndustrialDrop had exempted
+ * (2026-12-07: "Woodmont adds three, promotes six" and RE-NJ broker moves).
+ */
+export function buildKeepsForSectionRules(item: NormalizedItem): boolean {
+    const title = item.title || '';
+    return isWoodmontSubject(title) || isRegionalCrePersonnelMove(item);
+}
+
 /** `upperText` is the build's uppercased classification text (title + description, publisher removed). */
 export function buildIndustrialDrop(item: NormalizedItem, upperText: string): BuildIndustrialDrop {
     const hasIndustrialContext = INDUSTRIAL_KEYWORDS_UPPER.some(k => upperText.includes(k));
-    const exempt = isWoodmontSubject(item.title || '') || isRegionalCrePersonnelMove(item);
+    const exempt = buildKeepsForSectionRules(item);
     if (!isStrictlyIndustrial(upperText.toLowerCase()) && !exempt) return 'non-industrial';
     if (PEOPLE_FLUFF_RE.test(upperText) && !hasIndustrialContext && !exempt) return 'people fluff, no industrial';
     return null;
+}
+
+/**
+ * The build's rejection log line. It carries the item's publish date so a later replay can tell
+ * a fresh miss from an old article Google News resurfaced (2026-12-07 review: most rejected
+ * industrial headlines were 2022-2025 stories, and the log could not show it).
+ */
+export function exclusionLogLine(reason: string, item: Pick<NormalizedItem, 'title'> & { pubDate?: string; date_published?: string }): string {
+    const raw = item.pubDate || item.date_published || '';
+    const t = raw ? new Date(raw).getTime() : NaN;
+    const pub = Number.isFinite(t) ? new Date(t).toISOString().slice(0, 10) : 'unknown';
+    return `EXCLUDED (${reason}) [pub ${pub}]: ${(item.title || '').substring(0, 60)}`;
 }
