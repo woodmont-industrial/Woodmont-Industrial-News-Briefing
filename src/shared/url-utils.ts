@@ -558,6 +558,7 @@ const ENTITY_MARKET_MAP: Record<string, string> = {
     'woodbridge': 'woodbridge', 'carteret': 'carteret', 'piscataway': 'piscataway', 'metuchen': 'metuchen',
     'sayreville': 'sayreville', 'cranbury': 'cranbury', 'camden': 'camden', 'vineland': 'vineland',
     'swedesboro': 'swedesboro', 'freehold': 'freehold', 'lakewood': 'lakewood',
+    'branchburg': 'branchburg', 'bridgewater': 'bridgewater', 'manville': 'manville',
     // PA municipalities
     'philadelphia': 'philadelphia', 'conshohocken': 'conshohocken', 'allentown': 'allentown',
     'bethlehem': 'bethlehem', 'easton': 'easton', 'harrisburg': 'harrisburg', 'lancaster': 'lancaster',
@@ -813,7 +814,23 @@ export type DealEvent = { entity: string; event: string; state: string; town: st
 // November 2 came back November 17 as an East Rutherford sale
 const SALE_AREAS: Record<string, string[]> = {
     meadowlands: ['east-rutherford', 'carlstadt', 'secaucus', 'moonachie', 'teterboro', 'kearny'],
+    // NJ counties, holding only the mapped towns that sit in them. December 4 sent a $12.5M
+    // Branchburg sale; December 7 sent it again as a "Somerset County" sale.
+    'somerset county': ['branchburg', 'bridgewater', 'manville'],
+    'middlesex county': ['south-brunswick', 'east-brunswick', 'new-brunswick', 'perth-amboy', 'south-plainfield',
+        'monroe-twp', 'edison', 'woodbridge', 'carteret', 'piscataway', 'metuchen', 'sayreville', 'cranbury'],
+    'bergen county': ['carlstadt', 'moonachie', 'teterboro', 'east-rutherford', 'hackensack'],
+    'hudson county': ['jersey-city', 'union-city', 'bayonne', 'secaucus', 'kearny'],
+    'union county': ['elizabeth', 'linden'],
+    'passaic county': ['paterson', 'clifton', 'passaic'],
+    'morris county': ['rockaway', 'parsippany'],
+    'monmouth county': ['freehold'],
+    'ocean county': ['toms-river', 'lakewood'],
+    'gloucester county': ['logan-twp', 'swedesboro'],
 };
+// Several of these county names also exist outside New Jersey (Somerset County, PA), so a
+// county match needs agreeing sizes as well as the exact price, and an explicit other state wins.
+const COUNTY_AREAS = new Set(Object.keys(SALE_AREAS).filter(area => area.endsWith(' county')));
 const SALE_AREA_RES = Object.keys(SALE_AREAS).map(area => ({ area, re: new RegExp(`\\b${area}\\b`) }));
 // Small sales need stronger identity evidence than a shared town and price.
 const PROPERTY_SALE_MIN_MILLIONS = 10;
@@ -845,13 +862,14 @@ export function dealEventFromTitleKey(key: string): DealEvent | null {
     const dollars = usd ? keyNumber(usd[1]) * (/^b/.test(usd[2]) ? 1000 : 1) : null;
     if (sqft === null && dollars === null && !assetTag) return null;
     const town = ENTITY_MARKET_ENTRIES.find(e => e.re.test(key))?.slug ?? null;
+    const area = SALE_AREA_RES.find(e => e.re.test(key))?.area ?? null;
     // Multi-town regions name a state but no single town
     const state = /\bpennsylvania\b|\bpa\b|\blehigh valley\b/.test(key) ? 'pa'
         : /\bflorida\b|\bfla?\b|\bsouth florida\b|\bmiami dade\b|\bbroward\b|\bpalm beach\b/.test(key) ? 'fl'
         : /\bnew jersey\b|\bnj\b|\bn j\b|\bmeadowlands\b|\b(?:north|central|south) jersey\b/.test(key) ? 'nj'
-        : town ? (PA_TOWNS.has(town) ? 'pa' : FL_TOWNS.has(town) ? 'fl' : 'nj') : null;
+        : town ? (PA_TOWNS.has(town) ? 'pa' : FL_TOWNS.has(town) ? 'fl' : 'nj')
+        : area ? 'nj' : null;
     if (!state) return null;
-    const area = SALE_AREA_RES.find(e => e.re.test(key))?.area ?? null;
     if (!entity && (dollars === null || dollars < PROPERTY_SALE_MIN_MILLIONS || (!town && !area))) return null;
     const address = key.match(/\b\d{1,6}\s+(?:[a-z]+\s+){1,5}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|court|ct|way|lane|ln)\b/)?.[0] ?? null;
     return { entity, event, state, town, area, address, sqft, dollars, ...(assetTag ? { assetTag } : {}) };
@@ -870,6 +888,9 @@ function samePropertySale(a: DealEvent, b: DealEvent): boolean {
     if (Math.abs(a.dollars - b.dollars) > 0.000001) return false;
     if (a.sqft !== null && b.sqft !== null && !closeFigure(a.sqft, b.sqft)) return false;
     if (a.town && b.town) return a.town === b.town;
+    if ((a.area && COUNTY_AREAS.has(a.area)) || (b.area && COUNTY_AREAS.has(b.area))) {
+        if (a.sqft === null || b.sqft === null) return false;
+    }
     const inArea = (area: string | null, town: string | null) => !!area && !!town && SALE_AREAS[area].includes(town);
     return (!!a.area && a.area === b.area) || inArea(a.area, b.town) || inArea(b.area, a.town);
 }

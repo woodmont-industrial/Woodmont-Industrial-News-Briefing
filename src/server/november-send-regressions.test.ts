@@ -222,4 +222,15 @@ assert.equal(isCompletedHeadlineDeal(refi.title), false, 'a refinancing headline
 assert.equal(applyTransactionFilter([refi]).length, 1);
 assert.equal(refi.category, 'transactions');
 
+// December 7: Friday's Branchburg sale came back under its county name
+const branchburg = 'Private user buys 58,000 sq ft Branchburg industrial building for $12.5 million - Example Wire';
+assert.equal(sameDeal(branchburg, '58,400-square-foot industrial property sells for $12.5 million in Somerset County - Example Radio'), true,
+    'a town and the county it sits in, with the same price and size, are one sale');
+for (const other of ['120,000-square-foot industrial property sells for $12.5 million in Somerset County',
+    'Industrial property sells for $12.5 million in Somerset County',
+    '58,400-square-foot industrial property sells for $12.5 million in Middlesex County',
+    '58,400-square-foot industrial property sells for $12.5 million in Somerset County, Pa.',
+    '58,400-square-foot industrial property sells for $14 million in Somerset County'])
+    assert.equal(sameDeal(other, branchburg), false, other);
+
 console.log('PASS: November 9-12 send regressions (out-of-region, off-topic, vacant-building purchase, sizeless listings, repeats, size-only rejections, 30-day deal repeats)');
