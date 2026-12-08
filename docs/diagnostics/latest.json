@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-07-1432",
-  "generatedAt": "2026-12-07T14:32:54.719Z",
+  "runId": "2026-12-08-1348",
+  "generatedAt": "2026-12-08T13:48:19.309Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 266,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 265,
+      "inWindow": 4,
+      "regionPass": 4,
       "industrialPass": 0,
       "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 4,
-      "supplyCandidates": 63,
+      "selected": 1,
+      "supplyCandidates": 61,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,32 +36,31 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1,
-        "RUBRIC_SIZE_ONLY_BYPASS": 3
+        "WOODMONT_RUBRIC_REJECT": 2
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 2,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 1,
+        "tier1_24h": 1,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": false,
-      "underfillReason": null
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 266,
-      "inWindow": 2,
-      "regionPass": 1,
+      "loaded": 265,
+      "inWindow": 3,
+      "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 9,
+      "selected": 2,
+      "supplyCandidates": 8,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -72,7 +71,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 0,
+        "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -82,14 +81,13 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier1_24h": 1,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -97,17 +95,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 266,
-      "inWindow": 1,
+      "loaded": 265,
+      "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 51,
+      "supplyCandidates": 52,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -142,7 +140,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 266,
+      "loaded": 265,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -188,21 +186,7 @@
     }
   },
   "perFeedBySection": {
-    "commercialsearch.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "Google News Manufacturing NJ/PA/FL": {
+    "bisnow.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -220,11 +204,25 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 3,
+      "selected": 1,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 2,
+        "relevant": 0,
+        "transactions": 1,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Google News Industrial RE": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 0,
         "transactions": 1,
         "availabilities": 0,
         "people": 0
@@ -240,54 +238,64 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 72,
-    "outOf10": 7.2,
-    "grade": "C",
-    "itemCount": 5,
-    "operationalScore": 72,
-    "operationalGrade": "C",
-    "editorialQualityScore": 74,
-    "editorialGrade": "C",
-    "coverageSupplyScore": 35,
+    "score": 65,
+    "outOf10": 6.5,
+    "grade": "D",
+    "itemCount": 3,
+    "operationalScore": 65,
+    "operationalGrade": "D",
+    "editorialQualityScore": 69,
+    "editorialGrade": "D",
+    "coverageSupplyScore": 23,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "QUALITY_REJECTED",
+      "availabilities": "NO_FRESH_SUPPLY",
       "people": "NO_FRESH_SUPPLY"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 10.5,
-      "freshness": 19.3,
-      "regional": 22,
+      "coverage": 7,
+      "freshness": 23.8,
+      "regional": 20,
       "relevanceIntegrity": 20
     },
     "age": {
       "fresh": 3,
-      "deep": 2,
+      "deep": 0,
       "reserve": 0
     },
     "delivery": {
-      "score": 95,
+      "score": 98,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
-      "stories": 5,
+      "stories": 3,
       "sectionsFilled": 2,
-      "thin": false
+      "thin": true
     },
     "penalties": [
       {
+        "type": "repeat_cross_day",
+        "points": 3,
+        "detail": "Deal already sent in the last 14 days: \"Saddleback completes Lyndhurst, Edison industria\""
+      },
+      {
+        "type": "weak_item",
+        "points": 3,
+        "detail": "Borderline / off-topic: \"The 'Missing Middle' Of The Data Center Industry\""
+      },
+      {
         "type": "late_delivery",
-        "points": 5,
-        "detail": "Delivered ~93 min past the 8:00 AM ET target"
+        "points": 2,
+        "detail": "Delivered ~48 min past the 8:00 AM ET target"
       }
     ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people",
+      "Thin edition: 3 stories across 2 of 4 sections"
     ],
     "feedCoverage": {
       "status": "ok",
@@ -303,17 +311,41 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 98,
+    "crossDayPoolRepeatsSuppressed": 100,
     "audit": [
       {
-        "id": "45afa52fe4a9a1c8addb5e4cf18783544f5dfc58",
-        "title": "Saddleback completes Lyndhurst, Edison industrial leases totaling 93,000 sq. ft. - Real Estate NJ",
+        "id": "6e83724e880ca9394ab7fdddb8edda212329157c",
+        "title": "Industrial Report: Online Retail Reshapes Warehouse Demand",
         "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
+        "reason": "sent_id"
+      },
+      {
+        "id": "eb02d7c0241e0113156ddb562b93527b7aba199a",
+        "title": "Solar Atmospheres expands Eastern Pennsylvania manufacturing facility - Today's Medical Developments",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "7e63b1a68856452045f8e32e1e998d43307e545c",
+        "title": "East Coast Warehouse acquires P. Judge Trucking and Port Elizabeth warehouse assets - Truck News",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
       },
       {
         "id": "a1aa4ee011bf9924dc9ca43ab550f04e68c08ba8",
         "title": "PNK Plans 4.6M SF Pennsylvania Industrial Park After Landing Amazon Lease Nearby",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "52fa455b7e4c4232ed2cc824f1c23347aed7b937",
+        "title": "58,400-square-foot industrial property sells for $12.5 million in Somerset County - WRNJ Radio",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "4c02e902972982ebb6ea000bc61a69eb64a44906",
+        "title": "News | Large-tenant demand helps bring Lakeland, Florida, industrial vacancy down - CoStar",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -334,6 +366,12 @@
         "title": "News | Center Capital Partners acquires land in Jacksonville for industrial outdoor storage - CoStar",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "5d24708d1434d617b2e4b0650ce03049bcbab0ce",
+        "title": "East Coast Warehouse & Distribution Acquires Assets of P. Judge & Sons Trucking and Port Elizabeth Terminal & Warehouse ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
       },
       {
         "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
@@ -768,12 +806,6 @@
         "reason": "sent_id"
       },
       {
-        "id": "5ef30d257b73b3671ebaccdb4904f7050a63eed1",
-        "title": "Blackstone Targets $3B Fundraise For Real Estate Secondaries",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
-      },
-      {
         "id": "72293551e9b2e03c4f30b40d71d3bf483d37e334",
         "title": "Creation Building $65M Spec Tampa Warehouse Facility - Connect CRE",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -878,18 +910,6 @@
       {
         "id": "81b855b0f35fd0ab5a2c1602a84b3599aae0b60e",
         "title": "3045 Lown St N, Saint Petersburg, FL 33713 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "0a7a121d1bf5488e77e291b334d9d47f25835bd1",
-        "title": "Industrial developments rising in Lake County as need for flex space spurs new projects - Orlando Sentinel",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "b636396dc9f79529a67613b3990f2fdf80594c3b",
-        "title": "4240 W Tilghman St, Allentown, PA 18104 - Office/ Warehouse- Flex Property For Sale!!! - LoopNet",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
