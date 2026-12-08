@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-07T14:17:53.980Z",
+  "generatedAt": "2026-12-08T14:57:24.779Z",
   "windowDays": 90,
   "topNPerSection": 25,
   "sections": {
@@ -20,26 +20,6 @@
         "_woodmontClassifier": "groq",
         "_woodmontRubricVersion": "2026-10-28-v4",
         "_woodmontClassifiedAt": "2026-11-27T21:53:13.302Z",
-        "_woodmontModel": "openai/gpt-oss-20b",
-        "_woodmontModelApprove": true,
-        "_woodmontDateValidation": null
-      },
-      {
-        "id": "4c02e902972982ebb6ea000bc61a69eb64a44906",
-        "title": "News | Large-tenant demand helps bring Lakeland, Florida, industrial vacancy down - CoStar",
-        "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNTTdTLW9ERWRHcnZ1RDFsNHBuY2RLYWIydnRfRkN1dlRHYW1jb3g4ZlZ0VFdKS0RGRmZDcUVLdWxIdldHNzlFTFhGUHU5V3JnRi11b0RjLWFJZDU5bWJRMFJWQUY1NUx3bkZMREZEQnRVSGkzeHAxVGxTVHpHU3dad2hoaWFMZkNTOXRtTmxZNnZKeDlqd0NLNnVCaGV4T3RQUTZQQUp2NDA0c2VFMmFZalpQOA?oc=5",
-        "category": "relevant",
-        "source": "news.google.com",
-        "date_published": "2026-12-03T18:21:04.000Z",
-        "score": 27,
-        "sigs": [],
-        "description": "News | Large-tenant demand helps bring Lakeland, Florida, industrial vacancy down CoStar",
-        "_woodmontApprove": true,
-        "_woodmontReason": "Market report on industrial vacancy in Lakeland, Florida, meets industrial real estate criteria and target region (Rule: APPROVE criteria all met)",
-        "_woodmontConfidence": 95,
-        "_woodmontClassifier": "groq",
-        "_woodmontRubricVersion": "2026-10-28-v4",
-        "_woodmontClassifiedAt": "2026-12-05T22:09:25.066Z",
         "_woodmontModel": "openai/gpt-oss-20b",
         "_woodmontModelApprove": true,
         "_woodmontDateValidation": null
@@ -90,31 +70,6 @@
     ],
     "transactions": [
       {
-        "id": "52fa455b7e4c4232ed2cc824f1c23347aed7b937",
-        "title": "58,400-square-foot industrial property sells for $12.5 million in Somerset County - WRNJ Radio",
-        "url": "https://news.google.com/rss/articles/CBMipAFBVV95cUxNRnNuQnkwcXYwVkEweWVnQmdldnFmQVltRVBkb2hNRm9XMF84SUxnS202a3lVNnM2Tlcyck0tU0JnMzJfS0R2bDhFOURkQ3hvbldCRlRUVWtVTURJWDJ6RXJaRGlucmVDTzZILWVORlU3TGJTRlFVRFpUZHk3eC0tTUlBenZ4ZVlrX09MSEtDVkxNYXdpSmtNY3l2ZGVVYlFFNVk3cA?oc=5",
-        "category": "transactions",
-        "source": "news.google.com",
-        "date_published": "2026-12-03T18:52:26.000Z",
-        "score": 42,
-        "sigs": [
-          "6sf_13m_nj-central",
-          "6sf_13m_0ac_state-nj",
-          "6sf_state-nj",
-          "13m_state-nj"
-        ],
-        "description": "58,400-square-foot industrial property sells for $12.5 million in Somerset County WRNJ Radio",
-        "_woodmontApprove": true,
-        "_woodmontReason": "Industrial transaction in NJ with $12.5M and 58,400 SF, meets threshold and target region (Rule: APPROVE criteria all met)",
-        "_woodmontConfidence": 95,
-        "_woodmontClassifier": "groq",
-        "_woodmontRubricVersion": "2026-10-28-v4",
-        "_woodmontClassifiedAt": "2026-12-04T21:33:51.657Z",
-        "_woodmontModel": "openai/gpt-oss-20b",
-        "_woodmontModelApprove": true,
-        "_woodmontDateValidation": null
-      },
-      {
         "id": "a959c8e05301dee8dc12e0389fbc51ac900a46d4",
         "title": "Brennan Investment Group's Opportunity Fund Acquires 100,790 Square-Foot Industrial Facility in Bethlehem, Pennsylvania - PR Newswire",
         "url": "https://news.google.com/rss/articles/CBMigwJBVV95cUxPQWhjWmJndTFFLWN0ZXhHbnBUTUQtYVAyeDhsbG8tZU1xazBKbElZcTV2N1FjemFiWTN1MUV3U3NscldnY0U5dDdUdmpxWnBWQmNVYlN0UjB4dkFtOUJ5Z2xySGxYaDNsTEo1NEwtSVY3bmdfMzM0bC1sQ1U0ckdHOVEzZVhxaGpxZkh1X01BTTBraVZndHJOOHk1dWViaWlxWlVheHVZWFktYnJHMmE5cUZCdGpXUnRwOTl5U0JkZHRGeEdjVVpldGZ2cUhzbDVMV1NRRWlkUWhpVWJrbEFaclhqaDZJWXQ0cWVJdTNpZWNrTHRQcUM1bTVoRVhPVUt6Z1pV?oc=5",
@@ -163,12 +118,12 @@
     "people": []
   },
   "stats": {
-    "totalCandidates": 178,
-    "sentExcluded": 90,
+    "totalCandidates": 170,
+    "sentExcluded": 93,
     "sigExcluded": 2,
     "perSection": {
-      "relevant": 4,
-      "transactions": 3,
+      "relevant": 3,
+      "transactions": 2,
       "availabilities": 0,
       "people": 0
     }
