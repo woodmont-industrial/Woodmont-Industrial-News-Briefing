@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-08-1348",
-  "generatedAt": "2026-12-08T13:48:19.309Z",
+  "runId": "2026-12-09-1256",
+  "generatedAt": "2026-12-09T12:56:01.119Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 265,
-      "inWindow": 4,
-      "regionPass": 4,
+      "loaded": 273,
+      "inWindow": 5,
+      "regionPass": 5,
       "industrialPass": 0,
       "sectionPass": 2,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 61,
+      "selected": 4,
+      "supplyCandidates": 64,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -24,7 +24,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 1,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -40,25 +40,25 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
+        "tier1_24h": 2,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier3_30d_deep": 1,
+        "tier4_reserve": 1,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     },
     "transactions": {
-      "loaded": 265,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 273,
+      "inWindow": 2,
+      "regionPass": 2,
       "industrialPass": 0,
-      "sectionPass": 2,
+      "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 2,
-      "supplyCandidates": 8,
+      "selected": 1,
+      "supplyCandidates": 7,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -71,7 +71,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 2,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -85,27 +85,27 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
-        "tier2_48h_72h": 1,
+        "tier1_24h": 0,
+        "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier4_reserve": 1,
         "tier5_manual_include": 0
       },
       "underfilled": true,
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 265,
-      "inWindow": 0,
-      "regionPass": 0,
+      "loaded": 273,
+      "inWindow": 3,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 52,
+      "supplyCandidates": 55,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -115,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 2,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -140,7 +140,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 265,
+      "loaded": 273,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -186,6 +186,20 @@
     }
   },
   "perFeedBySection": {
+    "news.google.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 3,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 3,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
     "bisnow.com": {
       "fetched": 0,
       "candidates": 0,
@@ -200,21 +214,7 @@
         "people": 0
       }
     },
-    "news.google.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 0,
-        "transactions": 1,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "Google News Industrial RE": {
+    "rebusinessonline.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -238,68 +238,53 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 65,
-    "outOf10": 6.5,
+    "score": 68,
+    "outOf10": 6.8,
     "grade": "D",
-    "itemCount": 3,
-    "operationalScore": 65,
+    "itemCount": 5,
+    "operationalScore": 68,
     "operationalGrade": "D",
-    "editorialQualityScore": 69,
-    "editorialGrade": "D",
-    "coverageSupplyScore": 23,
+    "editorialQualityScore": 71,
+    "editorialGrade": "C",
+    "coverageSupplyScore": 35,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "NO_FRESH_SUPPLY",
+      "availabilities": "QUALITY_REJECTED",
       "people": "NO_FRESH_SUPPLY"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 7,
-      "freshness": 23.8,
-      "regional": 20,
+      "coverage": 10.5,
+      "freshness": 15.5,
+      "regional": 22,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 3,
-      "deep": 0,
-      "reserve": 0
+      "fresh": 2,
+      "deep": 1,
+      "reserve": 2
     },
     "delivery": {
-      "score": 98,
+      "score": 100,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
-      "stories": 3,
+      "stories": 5,
       "sectionsFilled": 2,
-      "thin": true
+      "thin": false
     },
-    "penalties": [
-      {
-        "type": "repeat_cross_day",
-        "points": 3,
-        "detail": "Deal already sent in the last 14 days: \"Saddleback completes Lyndhurst, Edison industria\""
-      },
-      {
-        "type": "weak_item",
-        "points": 3,
-        "detail": "Borderline / off-topic: \"The 'Missing Middle' Of The Data Center Industry\""
-      },
-      {
-        "type": "late_delivery",
-        "points": 2,
-        "detail": "Delivered ~48 min past the 8:00 AM ET target"
-      }
-    ],
+    "penalties": [],
     "notes": [
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people",
-      "Thin edition: 3 stories across 2 of 4 sections"
+      "Empty — fresh supply rejected by section gates (quality): availabilities",
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people",
+      "Degraded feed coverage: the build fetched 18 of 198 sources; 273 saved articles carried forward — a thin edition reflects the outage, not the selection rules"
     ],
     "feedCoverage": {
-      "status": "ok",
-      "successfulSources": 198,
+      "status": "degraded",
+      "successfulSources": 18,
       "enabledSources": 198
     }
   },
@@ -311,11 +296,29 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 100,
+    "crossDayPoolRepeatsSuppressed": 102,
     "audit": [
+      {
+        "id": "cdeff7e978f7bf7cbb4de02f1bbcac182134ebac",
+        "title": "Westcore buys new three-acre industrial outdoor storage site in Jersey City for $20.4 million - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "0ff0762434174491ad1eb82a9f7efcdb4ddbf6f9",
+        "title": "The 'Missing Middle' Of The Data Center Industry Is Poised For A Comeback",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "6e83724e880ca9394ab7fdddb8edda212329157c",
         "title": "Industrial Report: Online Retail Reshapes Warehouse Demand",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "45afa52fe4a9a1c8addb5e4cf18783544f5dfc58",
+        "title": "Saddleback completes Lyndhurst, Edison industrial leases totaling 93,000 sq. ft. - Real Estate NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -894,30 +897,18 @@
         "title": "IINO Lines Invests in TMV Logistics Venture Fund to Back Maritime and Supply Chain Innovation - citybiz",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
-      },
-      {
-        "id": "0688c129454d5700eb8a9f9e0894d65faf1312dc",
-        "title": "Newmark Associates hires industrial, flex property specialist Tomlin - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "ce6c8ffd35584bcdf7324c2c41a9556421d4c79c",
-        "title": "North Jersey industrial outdoor storage space sells for $68.5M - NJ.com",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "81b855b0f35fd0ab5a2c1602a84b3599aae0b60e",
-        "title": "3045 Lown St N, Saint Petersburg, FL 33713 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
       }
     ]
   },
   "dcPolicy": {
     "rejectedOutOfRegion": [],
     "nationalScaleAllowed": [],
-    "unknownLocationAllowed": []
+    "unknownLocationAllowed": [
+      {
+        "id": "fdb6480a717494cb90c78f34da2147a7c9202643",
+        "title": "Opportunity Zones 2.0 Sets Stage For More Data Centers With Rural Tax Boost",
+        "unresolvedLocationTokens": []
+      }
+    ]
   }
 }
