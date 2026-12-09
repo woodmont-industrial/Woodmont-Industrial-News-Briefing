@@ -53,6 +53,8 @@ on:
 
 permissions:
   contents: write
+  # The coverage gate opens/updates a GitHub issue as its pre-send alert.
+  issues: write
 
 jobs:
   send:
@@ -92,6 +94,7 @@ jobs:
             const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
             const nyMinutes = ny.getHours() * 60 + ny.getMinutes();
             const FLOOR = 7 * 60 + 15; // 7:15 AM ET
+            const todayNYStr = () => ny.getFullYear() + '-' + String(ny.getMonth() + 1).padStart(2, '0') + '-' + String(ny.getDate()).padStart(2, '0');
             // WEEKDAY GUARD (all automated triggers, repository_dispatch included).
             // 2026-09-28 review: repository_dispatch previously skipped this gate
             // entirely, so an external scheduler misconfigured for 7 days a week
@@ -175,14 +178,14 @@ jobs:
             // The watchdog also arrives as workflow_dispatch but is automated, so it
             // sets require_fresh_build and gets the same hold (2026-12-07 review).
             if (context.eventName !== 'workflow_dispatch' || '${{ inputs.require_fresh_build }}' === 'true') {
-              let receiptOk = false, receiptWhy = 'no receipt found';
+              let receiptOk = false, receiptWhy = 'no receipt found', rc = null;
               try {
                 const r = await github.rest.repos.getContent({
                   owner: context.repo.owner,
                   repo: context.repo.repo,
                   path: 'docs/build-receipt.json'
                 });
-                const rc = JSON.parse(Buffer.from(r.data.content, 'base64').toString());
+                rc = JSON.parse(Buffer.from(r.data.content, 'base64').toString());
                 const todayNY = ny.getFullYear() + '-' + String(ny.getMonth() + 1).padStart(2, '0') + '-' + String(ny.getDate()).padStart(2, '0');
                 if (rc.success !== true) receiptWhy = 'last build did not succeed';
                 else if (rc.buildDate !== todayNY) receiptWhy = `receipt is dated ${rc.buildDate}, not ${todayNY}`;
@@ -196,6 +199,103 @@ jobs:
                 return;
               }
               console.log(`Freshness confirmed — ${receiptWhy}`);
+
+              // COVERAGE GATE (2026-12-09: the build reached 26 of 207 sources and the
+              // thin edition went out before anyone knew). A degraded build gets ONE
+              // automatic rebuild; this send holds and the rebuild's completion re-runs
+              // the send (workflow_run). If the rebuild is degraded too, the send holds
+              // for a human. Each step opens or updates a GitHub issue, which notifies
+              // the repo's watchers. A human workflow_dispatch (without
+              // require_fresh_build) still overrides, as with the freshness gate.
+              const cov = rc && rc.coverage;
+              const alertTitle = `Newsletter held ${todayNYStr()}: degraded feed coverage`;
+              const covText = cov ? `${cov.successfulSources} of ${cov.enabledSources} sources returned articles`
+                + (Object.keys(cov.failuresByHostStatus || {}).length
+                  ? ` (failures: ${Object.entries(cov.failuresByHostStatus).slice(0, 3).map(([k, n]) => `${k} ×${n}`).join(', ')})` : '')
+                : '';
+              async function openAlert() {
+                try {
+                  const { data } = await github.rest.issues.listForRepo({
+                    owner: context.repo.owner, repo: context.repo.repo, state: 'open', per_page: 50 });
+                  return (data || []).find(i => i.title === alertTitle) || null;
+                } catch (e) { console.log('Could not list issues: ' + e.message); return null; }
+              }
+              async function alert(body) {
+                try {
+                  const existing = await openAlert();
+                  if (existing) await github.rest.issues.createComment({
+                    owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, body });
+                  else await github.rest.issues.create({
+                    owner: context.repo.owner, repo: context.repo.repo, title: alertTitle, body });
+                } catch (e) { core.warning('Could not post the coverage alert: ' + e.message); }
+              }
+              async function alreadySentToday() {
+                try {
+                  const f = await github.rest.repos.getContent({ owner: context.repo.owner, repo: context.repo.repo, path: 'docs/sent-articles.json' });
+                  const s = JSON.parse(Buffer.from(f.data.content, 'base64').toString());
+                  const today = new Date().toISOString().split('T')[0];
+                  return s.lastSendDate === today || (s.sent || []).some(x => x.sentAt === today);
+                } catch { return false; }
+              }
+              if (cov && cov.status === 'degraded' && await alreadySentToday()) {
+                core.setOutput('skip', 'true');
+                console.log('Already sent today — skipping (coverage gate not applied).');
+                return;
+              }
+              if (cov && cov.status === 'degraded') {
+                if (!rc.coverageRetry && await openAlert()) {
+                  // The alert issue marks a rebuild already requested today; the watchdog
+                  // or a lagged cron must not dispatch a second one.
+                  core.setOutput('skip', 'true');
+                  console.log(`HOLD — degraded feed coverage (${covText}); the rebuild was already dispatched, waiting for it.`);
+                  return;
+                }
+                if (!rc.coverageRetry) {
+                  let dispatched = false;
+                  try {
+                    await github.rest.repos.createDispatchEvent({
+                      owner: context.repo.owner, repo: context.repo.repo,
+                      event_type: 'build-feed', client_payload: { coverage_retry: true } });
+                    dispatched = true;
+                  } catch (e) { core.warning('Could not dispatch the coverage rebuild: ' + e.message); }
+                  core.setOutput('skip', 'true');
+                  console.log(`HOLD — degraded feed coverage: ${covText}. ` + (dispatched
+                    ? 'Dispatched one rebuild; its completion re-runs this send.' : 'Rebuild dispatch FAILED.'));
+                  await alert(`⚠️ The ${todayNYStr()} build was degraded: ${covText}.\n\n`
+                    + (dispatched
+                      ? 'The newsletter is **held**. One rebuild was dispatched; if it recovers, the send runs automatically when it finishes.'
+                      : 'The newsletter is **held** and the automatic rebuild could not be dispatched. Run "Newsletter Pipeline (Build Only)" or send manually.')
+                    + `\n\nBuild run: ${rc.runId}`);
+                  return;
+                }
+                core.setOutput('skip', 'true');
+                console.log(`HOLD — the coverage rebuild is degraded too: ${covText}. Waiting for a human.`);
+                const existing = await openAlert();
+                let alreadySaid = false;
+                if (existing) {
+                  try {
+                    const { data } = await github.rest.issues.listComments({
+                      owner: context.repo.owner, repo: context.repo.repo, issue_number: existing.number, per_page: 50 });
+                    alreadySaid = (data || []).some(c => String(c.body || '').includes(String(rc.runId)) && /still degraded/.test(c.body || ''));
+                  } catch { /* post anyway */ }
+                }
+                if (!alreadySaid) await alert(`🚨 The rebuild is still degraded: ${covText}. The newsletter is **held** and will not send automatically today.\n\n`
+                  + 'To send anyway, run "Send: Newsletter Only" manually (workflow_dispatch). '
+                  + `\n\nRebuild run: ${rc.runId}`);
+                return;
+              }
+              if (cov && cov.status === 'ok' && rc.coverageRetry) {
+                const existing = await openAlert();
+                if (existing) {
+                  try {
+                    await github.rest.issues.createComment({ owner: context.repo.owner, repo: context.repo.repo,
+                      issue_number: existing.number, body: `✅ The rebuild recovered: ${covText}. Sending now.` });
+                    await github.rest.issues.update({ owner: context.repo.owner, repo: context.repo.repo,
+                      issue_number: existing.number, state: 'closed' });
+                  } catch (e) { console.log('Could not close the coverage alert: ' + e.message); }
+                }
+              }
+              console.log(cov ? `Feed coverage ${cov.status}: ${covText}` : 'Feed coverage not recorded in the receipt — not gating on it.');
             }
             try {
               const file = await github.rest.repos.getContent({
