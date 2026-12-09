@@ -95,3 +95,4 @@ date,commit_sha,change_name,change_type,component,bug_class,status,production_st
 2026-12-07,c498f9a0e2c6b1637c5021589a68c8e4f6d75e2e,Keep the freshness hold on watchdog-dispatched sends,,,,shipped,,,2026-12-07,3,29,5,,0,pass,,,,,,,,,auto-logged: annotation pending
 2026-12-07,9ebc11f7fefdecf0a99657542573455f93e43f5e,Treat a sale re-reported under its NJ county name as a repeat,,,,shipped,,,2026-12-07,2,34,2,november-send-regressions.test.ts,2,pass,,,,,,,,,auto-logged: annotation pending
 2026-12-07,e8e3ce4846e55d34cb98f44cc9585d0c74e93db5,Confirm weak cross-day signature matches against the sent headline,,,,shipped,,,2026-12-07,5,161,3,cross-day-confirm.test.ts,13,pass,,,,,,,,,auto-logged: annotation pending
+2026-12-09,49df7a6d1fbb150b6f8b3fe4d04afc01faa07a41,Give late morning builds a fetch window instead of skipping Google News,,,,shipped,,,2026-12-09,2,25,7,host-backoff.test.ts,7,pass,,,,,,,,,auto-logged: annotation pending
