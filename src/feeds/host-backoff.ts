@@ -301,7 +301,13 @@ export async function fetchInBatchesWithHostRetry<F extends FeedLike, R extends 
  * finishes by about 6:35; the recovery budget (default 12 minutes from the start of the
  * fetch) keeps the build well clear of the 8:00 send, and no wait runs past 7:30 a.m.
  * New York time on the same morning, which leaves 30 minutes for the rest of the build.
+ *
+ * The cutoff limits waiting, not fetching: every build gets at least LATE_FETCH_FLOOR_MS.
+ * On 2026-12-09 the fetch started at 7:49 a.m., the deadline (7:30) had already passed, and
+ * all 180 Google News feeds were skipped without a request: 26 of 207 sources, 537
+ * articles instead of about 14,000. A healthy fetch takes about six minutes.
  */
+export const LATE_FETCH_FLOOR_MS = 8 * 60_000;
 export function fetchRecoveryDeadline(startMs: number, budgetMs = Number(process.env.FEED_RECOVERY_BUDGET_MS) || 12 * 60_000): number {
     const budgetEnd = startMs + budgetMs;
     const ny = new Intl.DateTimeFormat('en-US', {
@@ -311,5 +317,6 @@ export function fetchRecoveryDeadline(startMs: number, budgetMs = Number(process
     const minute = Number(ny.find(p => p.type === 'minute')?.value);
     const minutesToCutoff = 7 * 60 + 30 - (hour * 60 + minute);
     if (hour >= 8) return budgetEnd; // outside the morning build window: budget only
-    return Math.min(budgetEnd, Math.floor(startMs / 60_000) * 60_000 + minutesToCutoff * 60_000);
+    const cutoff = Math.floor(startMs / 60_000) * 60_000 + minutesToCutoff * 60_000;
+    return Math.min(budgetEnd, Math.max(cutoff, startMs + Math.min(LATE_FETCH_FLOOR_MS, budgetMs)));
 }
