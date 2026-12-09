@@ -12,7 +12,7 @@ import axios from 'axios';
 import { RSS_FEEDS } from './config.js';
 import { fetchAllRSSArticles } from './fetcher.js';
 import {
-    HostBackoff, parseRetryAfter, gatedHost, fetchRecoveryDeadline, fetchInBatchesWithHostRetry, isHostRetryable,
+    HostBackoff, parseRetryAfter, gatedHost, fetchRecoveryDeadline, fetchInBatchesWithHostRetry, isHostRetryable, LATE_FETCH_FLOOR_MS,
 } from './host-backoff.js';
 import { summarizeFeedCoverage, coverageLine, readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from './feed-coverage.js';
 import type { FetchResult } from '../types/index.js';
@@ -79,11 +79,22 @@ assert.equal(gatedHost('https://www.re-nj.com/feed'), null, 'other publishers ke
     const at = (iso: string) => Date.parse(iso);
     // 6:23 a.m. EST (the 12/4 fetch): the 12-minute budget binds.
     assert.equal(fetchRecoveryDeadline(at('2026-12-04T11:23:00Z'), 12 * MIN), at('2026-12-04T11:35:00Z'));
-    // 7:25 a.m. EST (a late build): waits stop at 7:30, 30 minutes before the send.
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:25:42.500Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
-    // 7:25 a.m. EDT in summer: same cutoff, one hour earlier in UTC.
-    assert.equal(fetchRecoveryDeadline(at('2026-07-08T11:25:00Z'), 12 * MIN), at('2026-07-08T11:30:00Z'));
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:35:00Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
+    // 7:15 a.m. EST (a late build): waits stop at 7:30, 30 minutes before the send.
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:15:42.500Z'), 12 * MIN), at('2026-12-04T12:27:42.500Z'));
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:20:00Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
+    // 7:20 a.m. EDT in summer: same cutoff, one hour earlier in UTC.
+    assert.equal(fetchRecoveryDeadline(at('2026-07-08T11:20:00Z'), 12 * MIN), at('2026-07-08T11:30:00Z'));
+    // Near or past the cutoff the fetch still gets its floor: the cutoff limits waiting, not fetching.
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:25:42.500Z'), 12 * MIN), at('2026-12-04T12:25:42.500Z') + LATE_FETCH_FLOOR_MS);
+    // The 12/9 build: the fetch started at 7:49 a.m. and skipped every Google News feed.
+    assert.equal(fetchRecoveryDeadline(at('2026-12-09T12:49:41.987Z'), 12 * MIN), at('2026-12-09T12:49:41.987Z') + LATE_FETCH_FLOOR_MS);
+    // A short configured budget still binds.
+    assert.equal(fetchRecoveryDeadline(at('2026-12-09T12:49:00Z'), 3 * MIN), at('2026-12-09T12:52:00Z'));
+    // No morning start time yields a deadline that has already passed.
+    for (let m = 0; m < 24 * 60; m += 7) {
+        const start = at('2026-12-09T05:00:00Z') + m * MIN;
+        assert.ok(fetchRecoveryDeadline(start, 12 * MIN) >= start + LATE_FETCH_FLOOR_MS, `floor at +${m}m`);
+    }
     // An afternoon rebuild has no send behind it: the budget alone applies.
     assert.equal(fetchRecoveryDeadline(at('2026-12-04T20:30:00Z'), 12 * MIN), at('2026-12-04T20:42:00Z'));
 }
