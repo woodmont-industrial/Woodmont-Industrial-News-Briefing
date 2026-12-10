@@ -160,6 +160,12 @@ assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Enters Pennsy
 assert.equal(passesRelevantEditorialVerdict(rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
     'Transaction below threshold ($4M < $10M) violates transaction size rule')), true,
     'a small local warehouse sale still reaches Relevant');
+assert.equal(passesRelevantEditorialVerdict(rejected('Example Investor sells 43,000 SF commercial flex building in Edison, NJ for $6 million',
+    'Transaction below threshold ($6M < $10M) violates transaction size rule')), true,
+    'a small commercial flex sale still reaches Relevant');
+assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT buys 18,000 sq. ft. Carlstadt facility for $5 million',
+    'Transaction below threshold ($5M < $10M) violates transaction size rule')), true,
+    'a small facility purchase in our market still reaches Relevant');
 
 // Repeat detection handles re-reported deals; editorial age opinions must not impose
 // a second cutoff inside the send's existing publication windows.

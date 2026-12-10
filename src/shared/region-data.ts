@@ -430,6 +430,9 @@ export function isWoodmontSubject(title: string): boolean {
     return WOODMONT_LEADS_RE.test(t) || (WOODMONT_INDUSTRIAL_RE.test(t) && WOODMONT_EVENT_RE.test(t));
 }
 
+/** An industrial asset named outright, as opposed to general CRE vocabulary such as "REIT". */
+export const STRONG_INDUSTRIAL_ASSET_RE = /\b(warehouses?|logistics|distribution|fulfillment|manufacturing|cold\s+storage|industrial|flex\s+space|commercial\s+flex|industrial\s+flex|last[ -]?mile|cross[ -]?dock|loading\s+dock|truck\s+terminal|\bios\b|outdoor\s+storage)\b/i;
+
 export function isStrictlyIndustrial(text: string): boolean {
     const lower = text.toLowerCase();
 
@@ -454,7 +457,7 @@ export function isStrictlyIndustrial(text: string): boolean {
     // warehouse/industrial building that merely CONTAINS office area eligible: those carry
     // warehouse/industrial/logistics/etc., so office-led is overridden. Bare "industrial" is
     // included so LoopNet-style "Industrial for Lease … 2,000 SF office" listings still pass.
-    const hasStrongIndustrialAsset = /\b(warehouses?|logistics|distribution|fulfillment|manufacturing|cold\s+storage|industrial|flex\s+space|commercial\s+flex|industrial\s+flex|last[ -]?mile|cross[ -]?dock|loading\s+dock|truck\s+terminal|\bios\b|outdoor\s+storage)\b/i.test(lower);
+    const hasStrongIndustrialAsset = STRONG_INDUSTRIAL_ASSET_RE.test(lower);
     if (OFFICE_LED_RE.test(lower) && !hasStrongIndustrialAsset) return false;
 
     // FIRST: If it has non-industrial keywords → reject immediately
