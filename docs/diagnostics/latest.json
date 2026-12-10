@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-09-1256",
-  "generatedAt": "2026-12-09T12:56:01.119Z",
+  "runId": "2026-12-10-1405",
+  "generatedAt": "2026-12-10T14:05:49.943Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 273,
-      "inWindow": 5,
-      "regionPass": 5,
+      "loaded": 277,
+      "inWindow": 6,
+      "regionPass": 6,
       "industrialPass": 0,
-      "sectionPass": 2,
+      "sectionPass": 4,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 4,
-      "supplyCandidates": 64,
+      "selected": 6,
+      "supplyCandidates": 65,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,13 +36,14 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 2
+        "WOODMONT_RUBRIC_REJECT": 1,
+        "RUBRIC_SIZE_ONLY_BYPASS": 3
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 2,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier1_24h": 3,
+        "tier2_48h_72h": 2,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 1,
         "tier5_manual_include": 0
       },
@@ -50,15 +51,15 @@
       "underfillReason": null
     },
     "transactions": {
-      "loaded": 273,
+      "loaded": 277,
       "inWindow": 2,
       "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 7,
+      "selected": 0,
+      "supplyCandidates": 6,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -71,7 +72,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 2,
+        "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -81,31 +82,33 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
+        "CATEGORY_MISMATCH": 0,
+        "RUBRIC_SIZE_ONLY_BYPASS": 1,
+        "WOODMONT_RUBRIC_REJECT": 1
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
         "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
-        "tier4_reserve": 1,
+        "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
       "underfilled": true,
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 273,
+      "loaded": 277,
       "inWindow": 3,
-      "regionPass": 2,
+      "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 55,
+      "selected": 1,
+      "supplyCandidates": 56,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -131,24 +134,24 @@
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 0,
+        "tier2_48h_72h": 1,
         "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     },
     "people": {
-      "loaded": 273,
+      "loaded": 277,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 2,
+      "selected": 1,
+      "supplyCandidates": 3,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -178,7 +181,7 @@
         "tier1_24h": 0,
         "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier4_reserve": 1,
         "tier5_manual_include": 0
       },
       "underfilled": true,
@@ -186,21 +189,35 @@
     }
   },
   "perFeedBySection": {
+    "re-nj.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 2,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 1
+      }
+    },
     "news.google.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 3,
+      "selected": 5,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 3,
+        "relevant": 4,
         "transactions": 0,
-        "availabilities": 0,
+        "availabilities": 1,
         "people": 0
       }
     },
-    "bisnow.com": {
+    "credaily.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -210,20 +227,6 @@
       "bySection": {
         "relevant": 1,
         "transactions": 0,
-        "availabilities": 0,
-        "people": 0
-      }
-    },
-    "rebusinessonline.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 0,
-        "transactions": 1,
         "availabilities": 0,
         "people": 0
       }
@@ -238,53 +241,57 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 68,
-    "outOf10": 6.8,
-    "grade": "D",
-    "itemCount": 5,
-    "operationalScore": 68,
-    "operationalGrade": "D",
-    "editorialQualityScore": 71,
+    "score": 76,
+    "outOf10": 7.6,
+    "grade": "C",
+    "itemCount": 8,
+    "operationalScore": 76,
+    "operationalGrade": "C",
+    "editorialQualityScore": 76,
     "editorialGrade": "C",
-    "coverageSupplyScore": 35,
+    "coverageSupplyScore": 57,
     "supplyStatus": {
       "relevant": "FILLED",
-      "transactions": "FILLED",
-      "availabilities": "QUALITY_REJECTED",
-      "people": "NO_FRESH_SUPPLY"
+      "transactions": "QUALITY_REJECTED",
+      "availabilities": "FILLED",
+      "people": "FILLED"
     },
-    "sectionsFilled": 2,
+    "sectionsFilled": 3,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 10.5,
-      "freshness": 15.5,
-      "regional": 22,
+      "coverage": 17,
+      "freshness": 19.2,
+      "regional": 20,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 2,
-      "deep": 1,
+      "fresh": 6,
+      "deep": 0,
       "reserve": 2
     },
     "delivery": {
-      "score": 100,
+      "score": 97,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
-      "stories": 5,
-      "sectionsFilled": 2,
+      "stories": 8,
+      "sectionsFilled": 3,
       "thin": false
     },
-    "penalties": [],
+    "penalties": [
+      {
+        "type": "late_delivery",
+        "points": 3,
+        "detail": "Delivered ~66 min past the 8:00 AM ET target"
+      }
+    ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people",
-      "Degraded feed coverage: the build fetched 18 of 198 sources; 273 saved articles carried forward — a thin edition reflects the outage, not the selection rules"
+      "Empty — fresh supply rejected by section gates (quality): transactions"
     ],
     "feedCoverage": {
-      "status": "degraded",
-      "successfulSources": 18,
+      "status": "ok",
+      "successfulSources": 198,
       "enabledSources": 198
     }
   },
@@ -298,6 +305,18 @@
     "peopleRescued": 0,
     "crossDayPoolRepeatsSuppressed": 102,
     "audit": [
+      {
+        "id": "fdb6480a717494cb90c78f34da2147a7c9202643",
+        "title": "Opportunity Zones 2.0 Sets Stage For More Data Centers With Rural Tax Boost",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "c35b87ab53ad379e151d935b93f42ce99748c118",
+        "title": "Tru Arrow-Chase Properties Partners Acquires Light Industrial Building in Tampa Market - StreetInsider",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "cdeff7e978f7bf7cbb4de02f1bbcac182134ebac",
         "title": "Westcore buys new three-acre industrial outdoor storage site in Jersey City for $20.4 million - Real Estate NJ",
@@ -409,6 +428,12 @@
       {
         "id": "53de3341a17d8a4d223426c6e34e950faaa9f546",
         "title": "Terreno Realty Completes $51.3 Million Industrial Development in Hialeah, Florida - citybiz",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "af9c6e148dbe00a847cdf5aa9ce1ff321d5fa489",
+        "title": "Court Order Forces South Brunswick To Create New Warehouse Zone - Patch",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -879,36 +904,12 @@
         "title": "What's Cooking in the Lehigh Valley? A Nearly 2M-Square-Foot Food & Beverage Manufacturing Boom - Lehigh Valley Economic",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
-      },
-      {
-        "id": "0836b0d02d11c926ddcc489a0e458500596ff76f",
-        "title": "Inside Industrial: Why Cold Storage Is Becoming More Specialized",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "28424064fcd491cea14891792e54f26b1d8aff4d",
-        "title": "Truist, Capital One Provide $474M Refi for U.S. Industrial Portfolio",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "18c3fca69c6a590b30d8e35318780481b9f7b74c",
-        "title": "IINO Lines Invests in TMV Logistics Venture Fund to Back Maritime and Supply Chain Innovation - citybiz",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
       }
     ]
   },
   "dcPolicy": {
     "rejectedOutOfRegion": [],
     "nationalScaleAllowed": [],
-    "unknownLocationAllowed": [
-      {
-        "id": "fdb6480a717494cb90c78f34da2147a7c9202643",
-        "title": "Opportunity Zones 2.0 Sets Stage For More Data Centers With Rural Tax Boost",
-        "unresolvedLocationTokens": []
-      }
-    ]
+    "unknownLocationAllowed": []
   }
 }
