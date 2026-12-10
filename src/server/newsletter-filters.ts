@@ -488,6 +488,7 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
 
 // A local fallback needs a closed deal in the headline. A price or size alone
 // can be a construction budget, asking price, or forecast.
+const INDUSTRIAL_ASSET_RE = /\b(?:warehouses?|industrial|logistics|distribution|fulfillment|manufacturing|cold\s+storage|flex\s+(?:space|building)|last[ -]?mile|cross[ -]?dock|loading\s+docks?|truck\s+terminals?|ios|outdoor\s+storage)\b/i;
 function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     const title = article.title || '';
     const text = getText(article);
@@ -496,6 +497,10 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     if (!isTargetRegion(article) || isPolitical(text)) return false;
     if (hasWrongPropertyType(text) && !hasStrongIndustrialOverride(text)) return false;
     if (!isIndustrialProperty(text)) return false;
+    // isIndustrialProperty passes general CRE terms such as "REIT", so a deal routed here must also
+    // name an industrial asset (2026-12-10: "Flagship REIT ... $5 Million Purchase Of Lake Erie-Area
+    // Community", a residential community, shipped in Relevant on the size-only bypass).
+    if (!INDUSTRIAL_ASSET_RE.test(text)) return false;
     // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
     // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;

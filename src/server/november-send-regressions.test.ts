@@ -153,6 +153,13 @@ assert.equal(applyTransactionFilter([rejected('Example Owner sells 30,000 sq. ft
 assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Signs 82,000-Square-Foot Industrial Lease in Avenel, New Jersey',
     'Lease size 82,000 SF is below the 100,000 SF threshold for transactions (Rule: Deal threshold)', 'relevant')), false,
     'the exception is Transactions only; Relevant still honours every rejection');
+// 2026-12-10: a REIT buying a residential community is not an industrial deal, whatever its size
+assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Enters Pennsylvania With $5 Million Purchase Of Lake Erie-Area Community',
+    'Transaction below threshold ($5M < $10M) violates transaction size rule')), false,
+    'the Relevant size-only bypass needs a named industrial asset');
+assert.equal(passesRelevantEditorialVerdict(rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
+    'Transaction below threshold ($4M < $10M) violates transaction size rule')), true,
+    'a small local warehouse sale still reaches Relevant');
 
 // Repeat detection handles re-reported deals; editorial age opinions must not impose
 // a second cutoff inside the send's existing publication windows.
