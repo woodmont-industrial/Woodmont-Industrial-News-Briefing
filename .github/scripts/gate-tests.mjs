@@ -56,7 +56,7 @@ function frozenDateClass(iso) {
     };
 }
 
-async function runScript(script, { nowUtc, eventName, forceSend = 'false', requireFresh = 'false', sentFile, receiptFile, inProgress = false }) {
+async function runScript(script, { nowUtc, eventName, forceSend = 'false', requireFresh = 'false', sentFile, receiptFile, inProgress = false, issues = [], failDispatch = false }) {
     // The send gate reads TWO files: docs/build-receipt.json (freshness) and
     // docs/sent-articles.json (dedup). Tests predating the freshness gate assert
     // floor/weekend/dedup behaviour, so they get a receipt dated to the frozen
@@ -71,6 +71,9 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
     const rendered = script.replaceAll('${{ inputs.force_send }}', forceSend)
         .replaceAll('${{ inputs.require_fresh_build }}', requireFresh);
     const dispatches = [];
+    const repoDispatches = [];
+    const issueLog = { created: [], comments: [], closed: [] };
+    const openIssues = issues.map(i => ({ comments: [], ...i, comments: [...(i.comments || [])] }));
     const core = {
         outputs: {}, notices: [], warnings: [],
         setOutput(k, v) { this.outputs[k] = v; },
@@ -85,6 +88,14 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
                     if (payload === undefined || payload === null) { const e = new Error('Not Found'); e.status = 404; throw e; }
                     return { data: { content: Buffer.from(JSON.stringify(payload)).toString('base64') } };
                 },
+                async createDispatchEvent(args) { if (failDispatch) throw new Error('403'); repoDispatches.push(args); },
+            },
+            issues: {
+                async listForRepo() { return { data: openIssues.filter(i => i.state !== 'closed') }; },
+                async create(args) { const i = { number: openIssues.length + 1, title: args.title, body: args.body, comments: [] }; openIssues.push(i); issueLog.created.push(args); return { data: i }; },
+                async createComment(args) { const i = openIssues.find(x => x.number === args.issue_number); i.comments.push({ body: args.body }); issueLog.comments.push(args); },
+                async listComments(args) { return { data: openIssues.find(x => x.number === args.issue_number).comments }; },
+                async update(args) { const i = openIssues.find(x => x.number === args.issue_number); i.state = args.state; issueLog.closed.push(args.issue_number); },
             },
             actions: {
                 async listWorkflowRuns() {
@@ -99,7 +110,7 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
     const fn = new AsyncFunction('context', 'core', 'github', 'Date', 'console', rendered);
     const quietConsole = { log: () => {} };
     await fn(context, core, github, frozenDateClass(nowUtc), quietConsole);
-    return { skip: core.outputs.skip, dispatches, notices: core.notices, warnings: core.warnings };
+    return { skip: core.outputs.skip, dispatches, repoDispatches, issueLog, openIssues, notices: core.notices, warnings: core.warnings };
 }
 
 const sendGate = extractScript('.github/workflows/send-only.yml', 0);
@@ -191,6 +202,72 @@ const todayOf = (iso) => iso.split('T')[0];
     check('watchdog-style dispatch with today\'s receipt -> sends', r.skip === 'false');
     r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'workflow_dispatch', sentFile: EMPTY, receiptFile: STALE });
     check('human workflow_dispatch with a stale receipt -> override preserved, sends', r.skip === 'false');
+}
+
+// ================= coverage gate: no-send recovery drill (2026-12-09) =================
+{
+    // The 12/9 build reached 26 of 207 sources and the thin edition sent before anyone knew.
+    const WED_755AM_EST = '2026-12-09T12:55:00Z';
+    const WED_820AM_EST = '2026-12-09T13:20:00Z';
+    const DAY = '2026-12-09';
+    const DEGRADED = { status: 'degraded', successfulSources: 26, enabledSources: 207, failuresByHostStatus: { 'news.google.com skipped-host-backoff': 180 } };
+    const OK = { status: 'ok', successfulSources: 206, enabledSources: 207, failuresByHostStatus: {} };
+    const receipt = (coverage, coverageRetry = false, runId = '48304325724') =>
+        ({ buildDate: DAY, completedAt: WED_755AM_EST, trigger: 'repository_dispatch', runId, success: true, coverage, coverageRetry });
+    const TITLE = `Newsletter held ${DAY}: degraded feed coverage`;
+
+    // 1. Degraded build -> hold, one rebuild, alert issue.
+    let r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED) });
+    check('coverage: degraded build -> send HOLDS', r.skip === 'true');
+    check('coverage: degraded build -> dispatches exactly one build-feed rebuild marked coverage_retry',
+        r.repoDispatches.length === 1 && r.repoDispatches[0].event_type === 'build-feed' && r.repoDispatches[0].client_payload.coverage_retry === true);
+    check('coverage: degraded build -> opens an alert issue naming the coverage',
+        r.issueLog.created.length === 1 && r.issueLog.created[0].title === TITLE && /26 of 207/.test(r.issueLog.created[0].body));
+    const afterHold = r.openIssues;
+
+    // 2. Watchdog arrives before the rebuild lands -> no second rebuild, no second issue.
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_dispatch', requireFresh: 'true', sentFile: EMPTY, receiptFile: receipt(DEGRADED), issues: afterHold });
+    check('coverage: watchdog while the rebuild runs -> holds without a second rebuild or issue',
+        r.skip === 'true' && r.repoDispatches.length === 0 && r.issueLog.created.length === 0);
+
+    // 3. Rebuild still degraded -> hold for a human, alert once.
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED, true, '777'), issues: afterHold });
+    check('coverage: failed retry -> send HOLDS, no further rebuild', r.skip === 'true' && r.repoDispatches.length === 0);
+    check('coverage: failed retry -> alert comment says it will not send automatically',
+        r.issueLog.comments.length === 1 && /still degraded/.test(r.issueLog.comments[0].body) && /will not send automatically/.test(r.issueLog.comments[0].body));
+    const afterFail = r.openIssues;
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_dispatch', requireFresh: 'true', sentFile: EMPTY, receiptFile: receipt(DEGRADED, true, '777'), issues: afterFail });
+    check('coverage: watchdog after a failed retry -> still holds, no duplicate alert',
+        r.skip === 'true' && r.issueLog.comments.length === 0 && r.repoDispatches.length === 0);
+
+    // 4. Rebuild recovered -> sends, closes the alert.
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(OK, true, '778'), issues: afterHold });
+    check('coverage: recovered rebuild -> sends', r.skip === 'false');
+    check('coverage: recovered rebuild -> comments and closes the alert',
+        r.issueLog.closed.length === 1 && /recovered/.test(r.issueLog.comments[0].body));
+
+    // 5. No second copy: once sent, a degraded receipt never re-sends, rebuilds or alerts.
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_run', sentFile: { sent: [], lastSendDate: DAY }, receiptFile: receipt(DEGRADED) });
+    check('coverage: already sent today -> skips with no rebuild or alert',
+        r.skip === 'true' && r.repoDispatches.length === 0 && r.issueLog.created.length === 0);
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_run', sentFile: { sent: [], lastSendDate: DAY }, receiptFile: receipt(OK, true) });
+    check('coverage: recovered rebuild after a send already went out -> dedup skips (no second copy)', r.skip === 'true');
+
+    // 6. Healthy and legacy receipts are unaffected; a human can still override.
+    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(OK) });
+    check('coverage: healthy build -> sends, no rebuild, no issue',
+        r.skip === 'false' && r.repoDispatches.length === 0 && r.issueLog.created.length === 0);
+    const legacy = receipt(undefined); delete legacy.coverage; delete legacy.coverageRetry;
+    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: legacy });
+    check('coverage: receipt without coverage (pre-change build) -> sends as before', r.skip === 'false');
+    r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_dispatch', sentFile: EMPTY, receiptFile: receipt(DEGRADED, true) });
+    check('coverage: human workflow_dispatch -> override preserved, sends a degraded edition',
+        r.skip === 'false' && r.repoDispatches.length === 0);
+
+    // 7. Dispatch failure still holds and says so.
+    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED), failDispatch: true });
+    check('coverage: rebuild dispatch fails -> holds and the alert says to rebuild manually',
+        r.skip === 'true' && /could not be dispatched/.test(r.issueLog.created[0]?.body || ''));
 }
 
 // ================= newsletter-watchdog.yml =================
