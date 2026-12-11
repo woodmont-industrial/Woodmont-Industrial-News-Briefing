@@ -13,6 +13,7 @@ import { isOppositionLedDataCenterHeadline, isServiceCompanyAcquisition, isNonSt
 import { hasNewsletterTargetRegion, newsletterTargetCount, newsletterTargetMatches, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty, newsletterFactFields } from '../shared/newsletter-facts.js';
 import { meetsDealThreshold, getDealScore } from '../shared/deal-threshold.js';
+import { isLeasePackage, isMaterialLeasePackage, leasePackageQualifies } from '../shared/lease-package.js';
 import { dealEventFromTitleKey, sameStoryHeadlines, type DealEvent } from '../shared/url-utils.js';
 import type { DiagnosticContext, Section } from './newsletter-diagnostics.js';
 import { normTitle, titlesSimilar, recordNearDuplicateSuppressed } from './newsletter-diagnostics.js';
@@ -443,6 +444,13 @@ export function applyStrictFilter(items: NormalizedItem[], keywords: string[], s
     return filtered;
 }
 
+// Publisher text that can state an individual lease size: the feed description and the verified
+// release facts. The AI summary is not evidence.
+function leasePackageBody(article: NormalizedItem): string {
+    const facts = (newsletterFactFields(article)._newsletterFacts as { evidence?: string[] } | undefined)?.evidence || [];
+    return [article.description || '', ...facts].join(' ');
+}
+
 export function applyTransactionFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
         if (isNonStoryArtifact(article.title || '') || isConstructionAnnouncement(article)) {
@@ -465,6 +473,13 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
         // the SF threshold so neither can re-admit it. Completed deals are excluded inside the helper.
         if (isMarketingListingEvent(article.title || '', { headline: true }) || isMarketingListingEvent(text)) {
             if (diag) diag.recordReject('transactions', 'LISTING_EVENT_NOT_DEAL');
+            return false;
+        }
+        // A lease package's combined size is not a lease size: hold it unless the publisher's
+        // text states one lease that clears the floor on its own (2026-12-07, Saddleback's
+        // 93,000 SF across three leases). A material package can still run in Relevant.
+        if (isLeasePackage(article.title || '') && !leasePackageQualifies(article.title || '', leasePackageBody(article))) {
+            if (diag) diag.recordReject('transactions', 'LEASE_PACKAGE_UNVERIFIED');
             return false;
         }
         // Project approvals/zoning are ALWAYS relevant (no threshold needed)
@@ -499,6 +514,9 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
     // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
+    // A lease package held out of Transactions runs here when its headline labels a combined
+    // size at or above the Transactions floor, so the size reads as a total.
+    if (isMaterialLeasePackage(title)) return true;
     return isCompletedHeadlineDeal(title)
         || PROPERTY_ADDITION_RE.test(title)
         || /\b(?:lands?|secures?|obtains?)\b.{0,65}\b(?:loan|financing)\b/i.test(title)
