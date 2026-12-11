@@ -11,8 +11,11 @@ import { syncBuiltinESMExports } from 'node:module';
 import { pathToFileURL } from 'node:url';
 
 async function main() {
-    const [input, output, asOf = '2026-10-22T12:00:20Z', priorSentState, nextSentState] = process.argv.slice(2);
-    assert.ok(input && output, 'Usage: replay-editorial-email.ts <scratch-input-docs> <result.json> [instant] [prior-sent-state|-] [next-sent-state]');
+    const args = process.argv.slice(2);
+    const allowEmpty = args.includes('--allow-empty');
+    const [input, output, asOf = '2026-10-22T12:00:20Z', priorSentState, nextSentState] =
+        args.filter(arg => arg !== '--allow-empty');
+    assert.ok(input && output, 'Usage: replay-editorial-email.ts <scratch-input-docs> <result.json> [instant] [prior-sent-state|-] [next-sent-state] [--allow-empty]');
     const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'editorial-email-'));
     const log = console.log;
     let requests = 0;
@@ -44,13 +47,30 @@ async function main() {
         const { escapeHtml } = await moduleAt('src/shared/html-escape.ts');
         const { sendDailyNewsletterWork } = await moduleAt('src/server/email.ts');
         const tracer = new SendTracer(); setActiveTracer(tracer);
-        assert.equal(await sendDailyNewsletterWork(), true, 'the real pipeline must produce a dry-run archive');
+        assert.equal(await sendDailyNewsletterWork(), true, 'the real pipeline must complete its dry run');
+        const traces = tracer.all();
+        const droppedAt = Object.fromEntries(traces.flatMap(trace => {
+            const stages = trace.events.filter(event => event.verdict === 'drop').map(event => event.stage);
+            return stages.length && trace.id !== '__HTML__' ? [[trace.id, [...new Set(stages)]]] : [];
+        }));
+        if (allowEmpty && !traces.some(trace => trace.id === '__HTML__')) {
+            assert.equal(requests, 0, 'no network or delivery transport may be called');
+            fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
+            fs.writeFileSync(output, JSON.stringify({
+                frozenNowUtc: asOf, dryRun: true, networkRequests: requests, articleCount: 0,
+                replayStatus: 'held-before-rendering',
+                sections: { relevant: [], transactions: [], availabilities: [], people: [] },
+                renderedIds: [], weekInReviewIds: [], droppedAt, stages: {},
+            }, null, 2) + '\n');
+            if (nextSentState) fs.copyFileSync(sentState, nextSentState);
+            log('PASS: offline pipeline held before rendering; zero network requests');
+            return;
+        }
         const html = fs.readFileSync(path.join(scratch, 'newsletter-archive/latest.html'), 'utf8');
         const metadata = JSON.parse(fs.readFileSync(path.join(scratch, 'newsletter-archive/latest.json'), 'utf8'));
         const diagnostics = JSON.parse(fs.readFileSync(path.join(scratch, 'diagnostics/latest.json'), 'utf8'));
         assert.equal(metadata.scoringVersion, diagnostics.quality?.scoringVersion,
             'the final archive preserves the exact scoring method recorded in diagnostics');
-        const traces = tracer.all();
         const picked = traces.filter((trace: any) => trace.events.some((event: any) => event.stage === 'presentBeforeHTML'));
         const names: Record<string, string> = { relevant: 'Relevant Articles', transactions: 'Transactions',
             availabilities: 'Availabilities', people: 'People News' };
@@ -64,6 +84,7 @@ async function main() {
             editorialScore: diagnostics.quality?.editorialQualityScore, age: diagnostics.quality?.age, sections,
             renderedIds: rendered.map((trace: any) => trace.id).sort(),
             weekInReviewIds: weekly.map((trace: any) => trace.id).sort(),
+            droppedAt,
             stages: Object.fromEntries(traces.filter((trace: any) => trace.id !== '__HTML__').map((trace: any) =>
                 [trace.id, trace.events.filter((event: any) => event.verdict === 'add').map((event: any) => event.stage)])),
         };
