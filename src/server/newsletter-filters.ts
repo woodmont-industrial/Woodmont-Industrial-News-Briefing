@@ -24,7 +24,7 @@ import {
     RELEVANT_KEYWORDS, PEOPLE_ACTION_KEYWORDS, INDUSTRIAL_CONTEXT_KEYWORDS,
     TRANSACTION_ACTION_WORDS, APPROVAL_KEYWORDS, EXCLUDE_FROM_PEOPLE,
     APPROVED_DOMAINS, REGIONAL_SOURCES, BROKERAGE_SOURCES,
-    isStrictlyIndustrial, OUT_OF_MARKET_KEYWORDS,
+    isStrictlyIndustrial, STRONG_INDUSTRIAL_ASSET_RE, OUT_OF_MARKET_KEYWORDS,
     hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent, isWoodmontSubject
 } from '../shared/region-data.js';
 
@@ -496,6 +496,12 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     if (!isTargetRegion(article) || isPolitical(text)) return false;
     if (hasWrongPropertyType(text) && !hasStrongIndustrialOverride(text)) return false;
     if (!isIndustrialProperty(text)) return false;
+    // isIndustrialProperty passes general CRE terms such as "REIT", so a deal routed here must also
+    // name an industrial asset (2026-12-10: "Flagship REIT ... $5 Million Purchase Of Lake Erie-Area
+    // Community", a residential community, shipped in Relevant on the size-only bypass).
+    // A plain building or facility still counts: hasWrongPropertyType above has already ruled out
+    // office, retail and housing ("Terreno buys 18,000 sq. ft. Carlstadt facility" must stay).
+    if (!STRONG_INDUSTRIAL_ASSET_RE.test(text) && !/\b(?:facilit(?:y|ies)|buildings?|data\s+cent(?:er|re)s?)\b/i.test(text)) return false;
     // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
     // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
