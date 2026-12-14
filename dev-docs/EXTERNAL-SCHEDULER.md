@@ -1,8 +1,6 @@
 # External Scheduler Contract — newsletter build and send
 
-**Status:** contract defined, tests in place. The external caller itself is
-configured outside this repository (Power Automate, cron-job.org, or any
-HTTPS client) and is **not yet live** as of 2026-09-28.
+The two primary weekday jobs are enabled on cron-job.org in America/New_York.
 
 ---
 
@@ -36,10 +34,10 @@ off GitHub and keep GitHub's schedules purely as backstops.
 
 | Layer | Trigger | Timing | Role |
 |---|---|---|---|
-| 1 | `repository_dispatch` from the external scheduler | 6:15 AM ET build, 7:30 AM ET send | **PRIMARY** |
-| 2 | `schedule` crons in `newsletter-pipeline.yml` / `send-only.yml` | fire early, arrive late | fallback |
+| 1 | `repository_dispatch` from the external scheduler | 7:30 AM ET build, 8:15 AM ET send | **PRIMARY** |
+| 2 | `schedule` crons in `newsletter-pipeline.yml` / `send-only.yml` | build 08:00 and 08:30, send 08:25 and 08:45 | fallback |
 | 3 | `workflow_run` chain (send fires when the build completes) | after build | fallback |
-| 4 | `newsletter-watchdog.yml` auto-dispatch | 7:30 / 8:00 / 8:30 AM ET | last resort |
+| 4 | `newsletter-watchdog.yml` auto-dispatch | 8:30 / 9:00 / 9:30 AM ET | last resort |
 
 **Layers 2–4 are deliberately retained.** If the external scheduler dies, the
 day still delivers — late, but it delivers. Tests
@@ -60,8 +58,8 @@ Content-Type:  application/json
 
 | Time (America/New_York) | Body | Workflow triggered |
 |---|---|---|
-| **06:15**, Mon–Fri | `{"event_type":"build-feed"}` | `newsletter-pipeline.yml` (Newsletter Pipeline (Build Only)) |
-| **07:30**, Mon–Fri | `{"event_type":"send-newsletter"}` | `send-only.yml` (Send: Newsletter Only) |
+| **07:30**, Mon–Fri | `{"event_type":"build-feed"}` | `newsletter-pipeline.yml` (Newsletter Pipeline (Build Only)) |
+| **08:15**, Mon–Fri | `{"event_type":"send-newsletter"}` | `send-only.yml` (Send: Newsletter Only) |
 
 Both `event_type` values already exist in the workflows — no workflow changes
 were needed to enable this:
@@ -91,17 +89,11 @@ to real recipients.
 
 ---
 
-## Why 6:15 and 7:30
+## Timing
 
-- **06:15 build** — leaves ~75 minutes for scrapers, gap assessment, RSS build
-  and the commit to land before the send reads `feed.json`. The build typically
-  takes 5–15 minutes, so this is generous headroom, not a tight coupling.
-- **07:30 send** — the target delivery time.
+The build has 45 minutes to publish a fresh feed. Early completions wait for
+the external send. Late completions can recover delivery through `workflow_run`.
 
-The build completing at ~6:20 also fires the layer-3 `workflow_run` chain, which
-**cannot** deliver early: `workflow_run` is an automated trigger and is held by
-the 7:15 AM ET delivery floor. Test:
-`6:15 ET build completion -> workflow_run held by the 7:15 floor`.
 
 ### The build staleness gate and the external dispatch
 
@@ -109,15 +101,8 @@ the 7:15 AM ET delivery floor. Test:
 hours ago**, to avoid redundant builds. That gate is kept for `schedule` runs,
 but a `repository_dispatch` now bypasses it.
 
-Without the bypass the design would be primary in name only: GitHub's lagged
-pipeline crons (which fire at 2:55–3:55 ET but *arrive* late) can land a build
-anywhere in the 5:00–6:14 ET range, and that would silently suppress the 6:15
-external build — so the 7:30 send would go out on whatever content the lagged
-cron happened to produce, at whatever time it happened to run. The whole point
-of the external clock is that the pre-send refresh happens at a known time.
-
-Cost of the bypass: on days when a lagged cron build lands shortly before 6:15,
-two builds run ~30 minutes apart. `concurrency: { group: newsletter-build }`
+The 7:30 refresh still runs if a recent manual build succeeded. If needed,
+two builds can run close together. `concurrency: { group: newsletter-build }`
 serialises them, so they queue rather than conflicting on the git push. Tests:
 `build: scheduled run with a build 35 min ago -> staleness gate SKIPS (unchanged)`
 and `build: external repository_dispatch with a build 35 min ago -> RUNS anyway`.
@@ -129,10 +114,8 @@ and `build: external repository_dispatch with a build 35 min ago -> RUNS anyway`
 These are enforced by the gate in `send-only.yml`, extracted and executed
 verbatim by `.github/scripts/gate-tests.mjs`.
 
-1. **The external send bypasses the 7:15 delivery floor.** The floor applies
-   only to `schedule` and `workflow_run`. A deliberate trigger
-   (`repository_dispatch`, `workflow_dispatch`) is exempt, so a 7:30 dispatch
-   delivers at 7:30 rather than waiting for a lagged cron.
+1. **Automated sends wait for 8:15 ET.** This includes watchdog recovery.
+   Human recovery retains the explicit override.
 
 2. **The external send does NOT bypass the sent-today dedup.** Only the
    `force_send: true` input on a manual `workflow_dispatch` does that. So a
@@ -179,9 +162,9 @@ verbatim by `.github/scripts/gate-tests.mjs`.
 
 After the external scheduler goes live, confirm on the first weekday:
 
-1. `gh run list --workflow=newsletter-pipeline.yml --limit 3` — the 6:15 run
-   should show `event: repository_dispatch`, started within a minute of 6:15 ET.
-2. `gh run list --workflow=send-only.yml --limit 3` — the 7:30 run should show
+1. `gh run list --workflow=newsletter-pipeline.yml --limit 3` — the 7:30 run
+   should show `event: repository_dispatch`, started within a minute of 7:30 ET.
+2. `gh run list --workflow=send-only.yml --limit 3` — the 8:15 run should show
    `event: repository_dispatch`.
 3. `docs/sent-articles.json` → `lastSendDate` equals today.
 4. `docs/newsletter-archive/<today>.html` exists.
@@ -212,7 +195,7 @@ fallback-intact and legacy-state cases.
 
 The sent-today comparison uses the **UTC** date
 (`new Date().toISOString().split('T')[0]`), while the floor and weekend gates
-use **America/New_York** wall-clock. For a 6:15–8:30 AM ET operating window the
+use **America/New_York** wall-clock. For a 7:30–8:30 AM ET operating window the
 two always agree (ET morning is the same calendar day in UTC). A send attempted
 after 8:00 PM ET would compute tomorrow's UTC date and could bypass the dedup.
 This is out of scope for this change and is recorded here rather than silently

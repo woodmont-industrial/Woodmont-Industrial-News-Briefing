@@ -7,15 +7,15 @@
 // Run:  node .github/scripts/gate-tests.mjs
 //
 // Covers (2026-08-31 production-safety patch):
-//   - delivery floor (7:15 AM America/New_York) on schedule + workflow_run
+//   - delivery floor (8:15 AM America/New_York) on schedule + workflow_run
 //   - weekend gate on automated triggers
 //   - workflow_dispatch (human) bypasses every automated gate
-//   - repository_dispatch is confined to Mon-Fri inside a 7:15-10:00 AM ET window
+//   - repository_dispatch is confined to Mon-Fri inside a 8:15-10:00 AM ET window
 //   - freshness: an automated send HOLDs without today's successful build receipt
 //   - force_send bypasses everything
 //   - dedup via lastSendDate (all-backfill sends) and legacy per-entry sentAt
 //   - DST correctness: same gates hold in EDT (UTC-4) and EST (UTC-5)
-//   - watchdog: auto-dispatch fires only when unsent AND >=7:30 ET AND weekday
+//   - watchdog: auto-dispatch fires only when unsent AND >=8:30 ET AND weekday
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 import assert from 'node:assert/strict';
@@ -122,7 +122,7 @@ const MON_6AM_EDT   = '2026-08-31T10:00:00Z'; // 6:00 AM ET — before floor
 const MON_650AM_EDT = '2026-08-31T10:50:00Z'; // 6:50 AM ET — the OLD 10:30 UTC gate PASSED here (early send); floor must block
 const SAT_9AM_EDT   = '2026-09-05T13:00:00Z'; // Saturday
 const MON_710AM_EST = '2026-12-07T12:10:00Z'; // 7:10 AM EST (winter) — before floor
-const MON_720AM_EST = '2026-12-07T12:20:00Z'; // 7:20 AM EST — past 7:15 floor
+const MON_815AM_EST = '2026-12-07T13:15:00Z'; // 8:15 AM EST — past 8:15 floor
 const MON_635AM_EST = '2026-12-07T11:35:00Z'; // 6:35 AM EST — winter drift of the 11:30 UTC watchdog cron
 const MON_9AM_EST   = '2026-12-07T14:00:00Z'; // 9:00 AM EST
 
@@ -152,7 +152,7 @@ const todayOf = (iso) => iso.split('T')[0];
     // Deliberate triggers bypass the floor but not dedup
     r = await runScript(sendGate, { nowUtc: MON_6AM_EDT, eventName: 'repository_dispatch', sentFile: EMPTY });
     // 2026-09-28 review: repository_dispatch used to bypass the floor entirely.
-    // It now respects a 7:15-10:00 AM ET window, so a scheduler misconfigured to
+    // It now respects a 8:15-10:00 AM ET window, so a scheduler misconfigured to
     // fire at 6:00 holds instead of mailing early.
     check('repository_dispatch Mon 6:00 EDT -> outside delivery window, holds', r.skip === 'true');
     r = await runScript(sendGate, { nowUtc: MON_6AM_EDT, eventName: 'workflow_dispatch', sentFile: EMPTY });
@@ -189,8 +189,8 @@ const todayOf = (iso) => iso.split('T')[0];
     // DST: identical ET semantics in winter
     r = await runScript(sendGate, { nowUtc: MON_710AM_EST, eventName: 'schedule', sentFile: EMPTY });
     check('EST winter: schedule Mon 7:10 AM ET -> floor skips', r.skip === 'true');
-    r = await runScript(sendGate, { nowUtc: MON_720AM_EST, eventName: 'schedule', sentFile: EMPTY });
-    check('EST winter: schedule Mon 7:20 AM ET -> proceeds (floor is wall-clock, not UTC)', r.skip === 'false');
+    r = await runScript(sendGate, { nowUtc: MON_815AM_EST, eventName: 'schedule', sentFile: EMPTY });
+    check('EST winter: schedule Mon 8:15 AM ET -> proceeds (floor is wall-clock, not UTC)', r.skip === 'false');
 
     // Watchdog dispatches arrive as workflow_dispatch but must keep the freshness hold
     const STALE = { buildDate: '2026-08-28', completedAt: '2026-08-28T11:20:00Z', trigger: 'repository_dispatch', runId: '9', success: true };
@@ -207,17 +207,17 @@ const todayOf = (iso) => iso.split('T')[0];
 // ================= coverage gate: no-send recovery drill (2026-12-09) =================
 {
     // The 12/9 build reached 26 of 207 sources and the thin edition sent before anyone knew.
-    const WED_755AM_EST = '2026-12-09T12:55:00Z';
+    const WED_815AM_EST = '2026-12-09T13:15:00Z';
     const WED_820AM_EST = '2026-12-09T13:20:00Z';
     const DAY = '2026-12-09';
     const DEGRADED = { status: 'degraded', successfulSources: 26, enabledSources: 207, failuresByHostStatus: { 'news.google.com skipped-host-backoff': 180 } };
     const OK = { status: 'ok', successfulSources: 206, enabledSources: 207, failuresByHostStatus: {} };
     const receipt = (coverage, coverageRetry = false, runId = '48304325724') =>
-        ({ buildDate: DAY, completedAt: WED_755AM_EST, trigger: 'repository_dispatch', runId, success: true, coverage, coverageRetry });
+        ({ buildDate: DAY, completedAt: WED_815AM_EST, trigger: 'repository_dispatch', runId, success: true, coverage, coverageRetry });
     const TITLE = `Newsletter held ${DAY}: degraded feed coverage`;
 
     // 1. Degraded build -> hold, one rebuild, alert issue.
-    let r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED) });
+    let r = await runScript(sendGate, { nowUtc: WED_815AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED) });
     check('coverage: degraded build -> send HOLDS', r.skip === 'true');
     check('coverage: degraded build -> dispatches exactly one build-feed rebuild marked coverage_retry',
         r.repoDispatches.length === 1 && r.repoDispatches[0].event_type === 'build-feed' && r.repoDispatches[0].client_payload.coverage_retry === true);
@@ -254,25 +254,40 @@ const todayOf = (iso) => iso.split('T')[0];
     check('coverage: recovered rebuild after a send already went out -> dedup skips (no second copy)', r.skip === 'true');
 
     // 6. Healthy and legacy receipts are unaffected; a human can still override.
-    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(OK) });
+    r = await runScript(sendGate, { nowUtc: WED_815AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(OK) });
     check('coverage: healthy build -> sends, no rebuild, no issue',
         r.skip === 'false' && r.repoDispatches.length === 0 && r.issueLog.created.length === 0);
     const legacy = receipt(undefined); delete legacy.coverage; delete legacy.coverageRetry;
-    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: legacy });
+    r = await runScript(sendGate, { nowUtc: WED_815AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: legacy });
     check('coverage: receipt without coverage (pre-change build) -> sends as before', r.skip === 'false');
     r = await runScript(sendGate, { nowUtc: WED_820AM_EST, eventName: 'workflow_dispatch', sentFile: EMPTY, receiptFile: receipt(DEGRADED, true) });
     check('coverage: human workflow_dispatch -> override preserved, sends a degraded edition',
         r.skip === 'false' && r.repoDispatches.length === 0);
 
     // 7. Dispatch failure still holds and says so.
-    r = await runScript(sendGate, { nowUtc: WED_755AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED), failDispatch: true });
+    r = await runScript(sendGate, { nowUtc: WED_815AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED), failDispatch: true });
     check('coverage: rebuild dispatch fails -> holds and the alert says to rebuild manually',
         r.skip === 'true' && /could not be dispatched/.test(r.issueLog.created[0]?.body || ''));
 }
 
+for (const hour of ['2026-08-31T12', '2026-12-07T13']) {
+    for (const eventName of ['workflow_run', 'schedule', 'repository_dispatch', 'workflow_dispatch']) {
+        for (const minute of ['00', '14', '15']) {
+            const nowUtc = hour + ':' + minute + ':00Z';
+            const result = await runScript(sendGate, { nowUtc, eventName, requireFresh: 'true', sentFile: EMPTY });
+            check(eventName + ' automated delivery at ' + nowUtc, result.skip === (minute === '15' ? 'false' : 'true'));
+        }
+    }
+    for (const minute of ['29', '30']) {
+        const nowUtc = hour + ':' + minute + ':00Z';
+        const result = await runScript(watchdog, { nowUtc, eventName: 'schedule', sentFile: EMPTY });
+        check('watchdog at ' + nowUtc, result.dispatches.length === (minute === '30' ? 1 : 0));
+    }
+}
+
 // ================= newsletter-watchdog.yml =================
 {
-    // No-send recovery: unsent past 7:30 ET -> dispatches send-only.yml
+    // No-send recovery: unsent past 8:30 ET -> dispatches send-only.yml
     let r = await runScript(watchdog, { nowUtc: MON_9AM_EDT, eventName: 'schedule', sentFile: EMPTY });
     check('watchdog: unsent Mon 9:00 EDT -> auto-dispatches send-only.yml',
         r.dispatches.length === 1 && r.dispatches[0].workflow_id === 'send-only.yml');
@@ -330,36 +345,33 @@ const todayOf = (iso) => iso.split('T')[0];
 
 // ================= EXTERNAL SCHEDULER CONTRACT =================
 // The external clock (Power Automate / cron-job.org / any HTTPS caller) is the
-// PRIMARY timing source: repository_dispatch `build-feed` at 6:15 AM ET and
-// `send-newsletter` at 7:30 AM ET. GitHub's own schedule crons, the
+// PRIMARY timing source: repository_dispatch `build-feed` at 7:30 AM ET and
+// `send-newsletter` at 8:15 AM ET. GitHub's own schedule crons, the
 // workflow_run chain and the watchdog remain in place as FALLBACK layers.
 //
 // The contract these tests lock down:
-//   1. a 7:30 external send delivers when nothing has been sent yet
+//   1. an 8:15 external send delivers when nothing has been sent yet
 //   2. a second external send the same day is a no-op
 //   3. every FALLBACK layer stands down once the external send has landed
 //   4. those fallbacks still fire when the external send never arrives
 // Together 2 + 3 are what make "external primary + GitHub fallback" safe:
 // adding the external clock cannot produce a duplicate send.
 {
-    const MON_615AM_EDT = '2026-08-31T10:15:00Z';  // 6:15 AM ET — external BUILD slot
-    const MON_730AM_EDT = '2026-08-31T11:30:00Z';  // 7:30 AM ET — external SEND slot
-    const MON_1015AM_EDT = '2026-08-31T14:15:00Z'; // 10:15 AM ET — a late, lagged GitHub cron
-    const SENT_TODAY = { sent: [], lastSendDate: todayOf(MON_730AM_EDT) };
+    const MON_730AM_EDT = '2026-08-31T11:30:00Z';  // 7:30 AM ET — external BUILD slot
+    const MON_815AM_EDT = '2026-08-31T12:15:00Z';  // 8:15 AM ET — external SEND slot
+    const MON_1015AM_EDT = '2026-08-31T14:15:00Z'; // 11:30 AM ET — a late, lagged GitHub cron
+    const SENT_TODAY = { sent: [], lastSendDate: todayOf(MON_815AM_EDT) };
 
-    // (1) external send at 7:30 sends if unsent
-    let r = await runScript(sendGate, { nowUtc: MON_730AM_EDT, eventName: 'repository_dispatch', sentFile: EMPTY });
-    check('external 7:30 ET repository_dispatch, unsent -> SENDS', r.skip === 'false');
+    // (1) external send at 8:15 sends if unsent
+    let r = await runScript(sendGate, { nowUtc: MON_815AM_EDT, eventName: 'repository_dispatch', sentFile: EMPTY });
+    check('external 8:15 ET repository_dispatch, unsent -> SENDS', r.skip === 'false');
 
-    // The 6:15 build slot must not be able to deliver early. A deliberate
-    // trigger bypasses the floor, but the build fires `build-feed` on a
-    // DIFFERENT workflow, and the workflow_run it produces is an automated
-    // trigger — so the 7:15 floor still holds it.
-    r = await runScript(sendGate, { nowUtc: MON_615AM_EDT, eventName: 'workflow_run', sentFile: EMPTY });
-    check('6:15 ET build completion -> workflow_run held by the 7:15 floor (no early send)', r.skip === 'true');
+    // A workflow_run from the morning build cannot deliver early.
+    r = await runScript(sendGate, { nowUtc: MON_730AM_EDT, eventName: 'workflow_run', sentFile: EMPTY });
+    check('7:30 ET build completion -> workflow_run held by the 8:15 floor (no early send)', r.skip === 'true');
 
     // (2) external send after an existing successful send skips
-    r = await runScript(sendGate, { nowUtc: MON_730AM_EDT, eventName: 'repository_dispatch', sentFile: SENT_TODAY });
+    r = await runScript(sendGate, { nowUtc: MON_815AM_EDT, eventName: 'repository_dispatch', sentFile: SENT_TODAY });
     check('external send after a successful send -> SKIPS (external retry is safe)', r.skip === 'true');
 
     // (3) late workflow_run after an external send skips
@@ -382,7 +394,7 @@ const todayOf = (iso) => iso.split('T')[0];
     check('fallback intact: watchdog with no external send -> dispatches', r.dispatches.length === 1);
 
     // Legacy per-entry state must suppress the fallbacks too, not just lastSendDate.
-    const LEGACY = { sent: [{ id: 'x', sentAt: todayOf(MON_730AM_EDT) }] };
+    const LEGACY = { sent: [{ id: 'x', sentAt: todayOf(MON_815AM_EDT) }] };
     r = await runScript(sendGate, { nowUtc: MON_1015AM_EDT, eventName: 'schedule', sentFile: LEGACY });
     check('legacy sentAt state also suppresses a late cron', r.skip === 'true');
 
@@ -395,13 +407,13 @@ const todayOf = (iso) => iso.split('T')[0];
 }
 // ================= BUILD GATE: external dispatch is authoritative =================
 // newsletter-pipeline.yml skips when a build succeeded < 2h ago. That gate must
-// NOT suppress the 6:15 AM ET external build, or a lagged cron build landing at
-// ~5:00-6:14 ET would silently cancel it and the 7:30 send would use older
+// NOT suppress the 7:30 AM ET external build, or a lagged cron build landing at
+// ~5:30-7:29 ET would silently cancel it and the 8:15 send would use older
 // content - making the external clock primary in name only.
 {
     const buildGate = extractScript('.github/workflows/newsletter-pipeline.yml', 0);
     const recentSuccess = { data: { workflow_runs: [
-        { id: 999, created_at: '2026-08-31T09:40:00Z', status: 'success' } ] } };
+        { id: 999, created_at: '2026-08-31T10:55:00Z', status: 'success' } ] } };
     async function runBuildGate(eventName) {
         const core = { outputs: {}, setOutput(k, v) { this.outputs[k] = v; },
                        notice() {}, warning() {} };
@@ -413,8 +425,8 @@ const todayOf = (iso) => iso.split('T')[0];
         const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
         const rendered = buildGate.replaceAll('${{ inputs.force_build }}', 'false');
         const fn = new AsyncFunction('context', 'core', 'github', 'Date', 'console', rendered);
-        // 10:15Z = 6:15 AM ET, 35 minutes after the 09:40Z 'recent' build
-        await fn(context, core, github, frozenDateClass('2026-08-31T10:15:00Z'), { log: () => {} });
+        // 11:30Z = 7:30 AM ET, 35 minutes after the 10:55Z 'recent' build
+        await fn(context, core, github, frozenDateClass('2026-08-31T11:30:00Z'), { log: () => {} });
         return core.outputs.skip;
     }
     check('build: scheduled run with a build 35 min ago -> staleness gate SKIPS (unchanged)',
@@ -461,8 +473,8 @@ const todayOf = (iso) => iso.split('T')[0];
     r = await runScript(sendGate, { nowUtc: '2026-08-31T15:30:00Z', eventName: 'repository_dispatch', sentFile: EMPTY });
     check('repository_dispatch 11:30 AM ET -> past the window, holds', r.skip === 'true');
 
-    r = await runScript(sendGate, { nowUtc: '2026-08-31T11:30:00Z', eventName: 'repository_dispatch', sentFile: EMPTY });
-    check('repository_dispatch 7:30 AM ET -> inside the window, proceeds', r.skip === 'false');
+    r = await runScript(sendGate, { nowUtc: '2026-08-31T12:15:00Z', eventName: 'repository_dispatch', sentFile: EMPTY });
+    check('repository_dispatch 8:15 AM ET -> inside the window, proceeds', r.skip === 'false');
 
     // -- weekday guard on every automated trigger --
     r = await runScript(sendGate, { nowUtc: '2026-08-29T13:00:00Z', eventName: 'repository_dispatch', sentFile: EMPTY });
@@ -473,17 +485,17 @@ const todayOf = (iso) => iso.split('T')[0];
 
     // Dedup must still win even when everything else is green, or today's test
     // dispatch would mail the department a second time.
-    r = await runScript(sendGate, { nowUtc: '2026-08-31T11:30:00Z', eventName: 'repository_dispatch',
+    r = await runScript(sendGate, { nowUtc: '2026-08-31T12:15:00Z', eventName: 'repository_dispatch',
         sentFile: { lastSendDate: '2026-08-31', sent: [] } });
     check('fresh receipt + open window + ALREADY SENT -> dedup still blocks', r.skip === 'true');
 }
 
 // ---- Holiday calendar (2026-12-01 review: replace the one-day Thanksgiving list) ----
 // Rule-based US holidays with weekend observance, same block in the send gate and the
-// watchdog. 8:00 AM ET is 13:00Z in EST and 12:00Z in EDT; the watchdog check is 9:30 AM ET.
+// watchdog. 8:15 AM ET is 13:15Z in EST and 12:15Z in EDT; the watchdog check is 9:30 AM ET.
 {
     let r;
-    const est8 = (d) => d + 'T13:00:00Z', edt8 = (d) => d + 'T12:00:00Z';
+    const est8 = (d) => d + 'T13:15:00Z', edt8 = (d) => d + 'T12:15:00Z';
     const blocked = [
         ['Thanksgiving 2026 (Thu 11/26)', est8('2026-11-26')],
         ['Christmas 2026 (Fri 12/25)', est8('2026-12-25')],

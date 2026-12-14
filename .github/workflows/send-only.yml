@@ -6,25 +6,10 @@ name: "Send: Newsletter Only"
 
 on:
   schedule:
-    # ET WALL-CLOCK schedule (timezone-aware; Actions handles EDT/EST itself).
-    # 2026-09-14: converted from fixed UTC (09:25-10:10Z) to the identical ET
-    # local times. No seasonal cron edit is needed any more — the old fixed-UTC
-    # schedule would have drifted an hour earlier once ET returned to EST.
-    #
-    # TARGET: ~7:30 AM ET delivery (2026-08-31: moved up from 8:30).
-    # These crons fire EARLY on purpose (~05:25-06:10 ET): GitHub delivers
-    # `schedule` events hours late for this repo, so the early fire plus drift
-    # is what lands near the target. Arrival is NOT sharp — GitHub decides it.
-    # For a punctual send use an external scheduler -> repository_dispatch
-    # (no lag; this workflow already accepts types: [send-newsletter]).
-    # The build pipeline fires earlier still (~02:55-03:55 ET) so it lands first.
-    - cron: '25 5 * * 1-5'
+    # Weekday backups for the external 7:30 build and 8:15 delivery (Eastern).
+    - cron: '25 8 * * 1-5'
       timezone: "America/New_York"
-    - cron: '40 5 * * 1-5'
-      timezone: "America/New_York"
-    - cron: '55 5 * * 1-5'
-      timezone: "America/New_York"
-    - cron: '10 6 * * 1-5'
+    - cron: '45 8 * * 1-5'
       timezone: "America/New_York"
   repository_dispatch:
     types: [send-newsletter]
@@ -79,28 +64,18 @@ jobs:
               return;
             }
             // ---- Delivery floor + weekday gate (AUTOMATED triggers only) ----
-            // Applies to `schedule` and `workflow_run`: never send on a weekend, never
-            // send before 7:15 AM America/New_York (target delivery ~7:30 AM ET).
-            // NY wall-clock, not fixed UTC => DST-proof (replaces the old 10:30 UTC
-            // workflow_run-only gate, which was 1h early, silently consumed the
-            // recovery event when the build finished early — the "dead zone" — and
-            // needed a manual November bump nobody would remember).
-            // Deliberate triggers (workflow_dispatch, repository_dispatch — e.g. an
-            // external scheduler firing at the intended minute, or a human recovery)
-            // BYPASS the floor but still respect the sent-today dedup below.
-            // Interplay: if GitHub cron lag ever normalizes, the 09:25-10:10 UTC
-            // crons arrive before the floor and skip; the watchdog then dispatches
-            // at >=7:30 ET (newsletter-watchdog.yml auto-dispatch, 2026-08-31).
+            // Watchdog dispatches are automated. Only human recovery can bypass timing.
+            const automaticRecovery = context.eventName === 'workflow_dispatch' && '${{ inputs.require_fresh_build }}' === 'true';
             const ny = new Date(new Date().toLocaleString('en-US', { timeZone: 'America/New_York' }));
             const nyMinutes = ny.getHours() * 60 + ny.getMinutes();
-            const FLOOR = 7 * 60 + 15; // 7:15 AM ET
+            const FLOOR = 8 * 60 + 15; // 8:15 AM ET
             const todayNYStr = () => ny.getFullYear() + '-' + String(ny.getMonth() + 1).padStart(2, '0') + '-' + String(ny.getDate()).padStart(2, '0');
             // WEEKDAY GUARD (all automated triggers, repository_dispatch included).
             // 2026-09-28 review: repository_dispatch previously skipped this gate
             // entirely, so an external scheduler misconfigured for 7 days a week
             // would email the whole department on Saturday and Sunday. Only a
             // human workflow_dispatch may deliberately override the calendar.
-            if (context.eventName !== 'workflow_dispatch') {
+            if (context.eventName !== 'workflow_dispatch' || automaticRecovery) {
               if (ny.getDay() === 0 || ny.getDay() === 6) {
                 core.setOutput('skip', 'true');
                 console.log('Weekend in America/New_York — no automated send.');
@@ -147,14 +122,14 @@ jobs:
             if (context.eventName === 'repository_dispatch') {
               if (nyMinutes < FLOOR || nyMinutes > WINDOW_END) {
                 core.setOutput('skip', 'true');
-                console.log(`repository_dispatch outside the 7:15-10:00 AM ET delivery window (NY now ${ny.getHours()}:${String(ny.getMinutes()).padStart(2, '0')}) — holding.`);
+                console.log(`repository_dispatch outside the 8:15-10:00 AM ET delivery window (NY now ${ny.getHours()}:${String(ny.getMinutes()).padStart(2, '0')}) — holding.`);
                 return;
               }
             }
-            if (context.eventName === 'schedule' || context.eventName === 'workflow_run') {
+            if (context.eventName === 'schedule' || context.eventName === 'workflow_run' || automaticRecovery) {
               if (nyMinutes < FLOOR) {
                 core.setOutput('skip', 'true');
-                console.log(`Before the 7:15 AM ET delivery floor (NY now ${ny.getHours()}:${String(ny.getMinutes()).padStart(2, '0')}) — deferring to a later trigger or the watchdog.`);
+                console.log(`Before the 8:15 AM ET delivery floor (NY now ${ny.getHours()}:${String(ny.getMinutes()).padStart(2, '0')}) — deferring to a later trigger or the watchdog.`);
                 return;
               }
               // LATE CAP (2026-11-24 incident): the dedup below compares a UTC
