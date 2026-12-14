@@ -74,18 +74,18 @@ assert.equal(parseRetryAfter('soon', 0), null, 'an unreadable value is ignored')
 assert.equal(gatedHost('https://news.google.com/rss/search?q=x'), 'news.google.com');
 assert.equal(gatedHost('https://www.re-nj.com/feed'), null, 'other publishers keep per-feed handling');
 
-// ---- fetch deadline: reserve time before the 8:00 a.m. send ------------------------------
+// ---- fetch deadline: reserve time before the 8:15 a.m. send ------------------------------
 {
     const at = (iso: string) => Date.parse(iso);
     // 6:23 a.m. EST (the 12/4 fetch): the 12-minute budget binds.
     assert.equal(fetchRecoveryDeadline(at('2026-12-04T11:23:00Z'), 12 * MIN), at('2026-12-04T11:35:00Z'));
-    // 7:15 a.m. EST (a late build): waits stop at 7:30, 30 minutes before the send.
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:15:42.500Z'), 12 * MIN), at('2026-12-04T12:27:42.500Z'));
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:20:00Z'), 12 * MIN), at('2026-12-04T12:30:00Z'));
-    // 7:20 a.m. EDT in summer: same cutoff, one hour earlier in UTC.
-    assert.equal(fetchRecoveryDeadline(at('2026-07-08T11:20:00Z'), 12 * MIN), at('2026-07-08T11:30:00Z'));
+    // 7:30 a.m. EST build. Aim to stop retries at 7:45, 30 minutes before the send.
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:30:42.500Z'), 12 * MIN), at('2026-12-04T12:42:42.500Z'));
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:35:00Z'), 12 * MIN), at('2026-12-04T12:45:00Z'));
+    // 7:35 a.m. EDT in summer: same cutoff, one hour earlier in UTC.
+    assert.equal(fetchRecoveryDeadline(at('2026-07-08T11:35:00Z'), 12 * MIN), at('2026-07-08T11:45:00Z'));
     // Near or past the cutoff the fetch still gets its floor: the cutoff limits waiting, not fetching.
-    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:25:42.500Z'), 12 * MIN), at('2026-12-04T12:25:42.500Z') + LATE_FETCH_FLOOR_MS);
+    assert.equal(fetchRecoveryDeadline(at('2026-12-04T12:40:42.500Z'), 12 * MIN), at('2026-12-04T12:40:42.500Z') + LATE_FETCH_FLOOR_MS);
     // The 12/9 build: the fetch started at 7:49 a.m. and skipped every Google News feed.
     assert.equal(fetchRecoveryDeadline(at('2026-12-09T12:49:41.987Z'), 12 * MIN), at('2026-12-09T12:49:41.987Z') + LATE_FETCH_FLOOR_MS);
     // A short configured budget still binds.

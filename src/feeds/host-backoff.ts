@@ -297,10 +297,8 @@ export async function fetchInBatchesWithHostRetry<F extends FeedLike, R extends 
 }
 
 /**
- * When the feed fetch must stop waiting on a throttled host. The 6:15 a.m. build normally
- * finishes by about 6:35; the recovery budget (default 12 minutes from the start of the
- * fetch) keeps the build well clear of the 8:00 send, and no wait runs past 7:30 a.m.
- * New York time on the same morning, which leaves 30 minutes for the rest of the build.
+ * Aim to stop waiting by 7:45 Eastern, 30 minutes before the 8:15 send.
+ * A fetch starting at 7:30 gets its full default 12-minute budget.
  *
  * The cutoff limits waiting, not fetching: every build gets at least LATE_FETCH_FLOOR_MS.
  * On 2026-12-09 the fetch started at 7:49 a.m., the deadline (7:30) had already passed, and
@@ -315,7 +313,7 @@ export function fetchRecoveryDeadline(startMs: number, budgetMs = Number(process
     }).formatToParts(new Date(startMs));
     const hour = Number(ny.find(p => p.type === 'hour')?.value) % 24;
     const minute = Number(ny.find(p => p.type === 'minute')?.value);
-    const minutesToCutoff = 7 * 60 + 30 - (hour * 60 + minute);
+    const minutesToCutoff = 7 * 60 + 45 - (hour * 60 + minute);
     if (hour >= 8) return budgetEnd; // outside the morning build window: budget only
     const cutoff = Math.floor(startMs / 60_000) * 60_000 + minutesToCutoff * 60_000;
     return Math.min(budgetEnd, Math.max(cutoff, startMs + Math.min(LATE_FETCH_FLOOR_MS, budgetMs)));

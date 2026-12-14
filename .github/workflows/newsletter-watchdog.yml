@@ -2,20 +2,12 @@ name: Newsletter Watchdog
 
 on:
   schedule:
-    # ET WALL-CLOCK schedule (timezone-aware; Actions handles EDT/EST itself).
-    # 2026-09-14: converted from fixed UTC (11:30/12:00/12:30Z). This removes a
-    # real winter hazard: those fixed times would have become 6:30/7:00/7:30 AM
-    # EST once ET left daylight time, i.e. the first two checks would have run
-    # BEFORE the 7:30 AM ET delivery target and declared a miss every morning.
-    # The job's own >= 7:30 AM ET guard is the second layer, not the only one.
-    # Check at 7:30 AM ET — pipeline should be done by now
-    - cron: '30 7 * * 1-5'
-      timezone: "America/New_York"
-    # Check again at 8:00 AM ET
-    - cron: '0 8 * * 1-5'
-      timezone: "America/New_York"
-    # Final check at 8:30 AM ET — last resort before the team is reading
+    # Weekday backups for the external 7:30 build and 8:15 delivery (Eastern).
     - cron: '30 8 * * 1-5'
+      timezone: "America/New_York"
+    - cron: '0 9 * * 1-5'
+      timezone: "America/New_York"
+    - cron: '30 9 * * 1-5'
       timezone: "America/New_York"
   workflow_dispatch: # Allow manual trigger
 
@@ -81,9 +73,7 @@ jobs:
             // workflow_run recovery event never comes back — this is the backstop.
             // Guards, both on the America/New_York wall clock so they survive DST:
             //   - never dispatch on a weekend
-            //   - never dispatch before 7:30 AM ET (when EST returns in Nov, the
-            //     fixed-UTC crons drift to 6:30/7:00/7:30 AM ET — without this
-            //     guard the first two checks would fire an early send all winter)
+            //   - allow 15 minutes after the target before recovery
             // The dispatched run still passes through send-only.yml's own dedup, and
             // require_fresh_build keeps its freshness hold: without today's successful
             // build receipt the send holds instead of mailing yesterday's edition.
@@ -124,8 +114,8 @@ jobs:
               console.log(`Holiday (${holiday}) in America/New_York — watchdog stands down.`);
               return;
             }
-            if (ny.getHours() * 60 + ny.getMinutes() < 7 * 60 + 30) {
-              console.log('Before 7:30 AM ET — too early to declare a miss; standing down until the next check.');
+            if (ny.getHours() * 60 + ny.getMinutes() < 8 * 60 + 30) {
+              console.log('Before 8:30 AM ET — too early to declare a miss; standing down until the next check.');
               return;
             }
             // UPPER BOUND (2026-11-24 incident): GitHub delivered a watchdog cron

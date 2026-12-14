@@ -7,17 +7,10 @@ name: Newsletter Pipeline (Build Only)
 on:
   schedule:
     # FALLBACK ONLY. The external scheduler (repository_dispatch build-feed at
-    # 6:15 AM ET) is the primary clock - see dev-docs/EXTERNAL-SCHEDULER.md.
+    # 7:30 AM ET) is the primary clock - see dev-docs/EXTERNAL-SCHEDULER.md.
     #
-    # 2026-09-28 review: these previously fired 02:55-03:55 ET, AHEAD of the
-    # external build. Both share concurrency group `newsletter-build`, and GitHub
-    # keeps only one running + one pending run per group, so a delayed cron could
-    # EVICT the pending 6:15 external build from the queue before its job ever
-    # started - meaning the repository_dispatch bypass inside the job never got
-    # the chance to execute. Moving the fallbacks AFTER the delivery window
-    # removes the contention: if the external scheduler worked, the send has
-    # already happened and these skip on the staleness gate; if it failed, these
-    # rebuild and the workflow_run chain delivers late rather than not at all.
+    # Start backups after the external build to avoid evicting it from the
+    # shared concurrency group. A recent successful build suppresses these.
       - cron: '0 8 * * 1-5'
         timezone: "America/New_York"
       - cron: '30 8 * * 1-5'
@@ -70,8 +63,8 @@ jobs:
               return;
             }
             // The EXTERNAL SCHEDULER is the primary clock (dev-docs/EXTERNAL-SCHEDULER.md):
-            // repository_dispatch build-feed at 6:15 AM ET is the authoritative refresh the
-            // 7:30 send reads. It must NOT be suppressed by the 2-hour staleness gate below,
+            // repository_dispatch build-feed at 7:30 AM ET is the authoritative refresh the
+            // 8:15 send reads. It must NOT be suppressed by the 2-hour staleness gate below,
             // or a lagged cron build landing at ~5:00-6:14 ET would silently cancel it and
             // the send would go out on older content - making the external clock primary in
             // name only. Scheduled builds keep the staleness gate.
@@ -241,7 +234,7 @@ jobs:
         if: success() && steps.dedup.outputs.skip != 'true'
         run: |
           echo "✅ Feed build complete!"
-          echo "📰 send-only.yml will handle sending at 8:00 AM EST"
+          echo "📰 send-only.yml will handle sending at 8:15 AM ET"
 
       - name: Report Failure
         if: failure() && steps.dedup.outputs.skip != 'true'

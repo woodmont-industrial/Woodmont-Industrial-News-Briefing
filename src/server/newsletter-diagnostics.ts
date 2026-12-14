@@ -299,13 +299,9 @@ const PENALTY = { broken: 8, dupInSend: 6, repeatCrossDay: 3, weak: 3, leak: 12,
 // -1 per 15 min late, capped so timing can't tank a content-perfect send on its
 // own.
 //
-// DELIVERY_TARGET is the single source of truth for the scheduled delivery time
-// and is imported by the send path, so moving the schedule is a one-line change
-// here rather than two hardcoded clocks that drift apart. History: 8:30 AM ET
-// until 2026-08-31, then 7:30, then 8:00 from 2026-09-30 when the external
-// scheduler took over (6:15 build -> 8:00 send).
-export const DELIVERY_TARGET = { hour: 8, minute: 0 };
-export const DELIVERY_TARGET_LABEL = '8:00 AM ET';
+// Keep scoring aligned with the 8:15 ET automated delivery floor.
+export const DELIVERY_TARGET = { hour: 8, minute: 15 };
+export const DELIVERY_TARGET_LABEL = '8:15 AM ET';
 export const QUALITY_SCORING_VERSION = '2026-12-01-section-depth-v1';
 const TIMING = { graceMinutes: 30, minutesPerPoint: 15, lateCap: 10 };
 
