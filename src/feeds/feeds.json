@@ -2399,6 +2399,36 @@
     "timeout": 30000,
     "tier": "A",
     "enabled": true,
-    "_note": "Added 2026-12-03: company news and hires (a 10/16 Woodmont VP hire never reached an edition)."
+    "_note": "Added 2026-12-03: company news and hires (the Oct 16 VP hire reached the Oct 22 edition)."
+  },
+  {
+    "name": "Google News Recent NJ deals",
+    "url": "https://news.google.com/rss/search?q=site%3Are-nj.com%20%28industrial%20OR%20logistics%20OR%20warehouse%20OR%20sale-leaseback%29%20when%3A7d&hl=en-US&gl=US&ceid=US:en",
+    "region": "NJ",
+    "source": "Google News",
+    "type": "transactions",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true
+  },
+  {
+    "name": "Google News Regional space",
+    "url": "https://news.google.com/rss/search?q=%28%22SF%20available%22%20OR%20%22SF%20for%20lease%22%29%20%28industrial%20OR%20warehouse%29%20%28%22New%20Jersey%22%20OR%20Pennsylvania%20OR%20Florida%29%20when%3A7d&hl=en-US&gl=US&ceid=US:en",
+    "region": "US",
+    "source": "Google News",
+    "type": "availabilities",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true
+  },
+  {
+    "name": "Google News Berks zoning",
+    "url": "https://news.google.com/rss/search?q=site%3Aspringtwpberks.org%20%28%22data%20centers%22%20OR%20warehouse%29%20when%3A7d&hl=en-US&gl=US&ceid=US:en",
+    "region": "PA",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true
   }
 ]

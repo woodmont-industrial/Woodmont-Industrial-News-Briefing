@@ -394,7 +394,7 @@ export function titlesSimilar(a: string, b: string): boolean {
 export function computeNewsletterScore(
     payload: DiagnosticPayload,
     selected: Record<Section, any[]>,
-    opts: { sigOf: (it: any) => string[]; recentSigs: Set<string>; timing?: { lateMinutes: number; manual: boolean };
+    opts: { sigOf: (it: any) => string[]; recentSigs: Set<string>; confirmedRepeat?: (it: any, sig: string) => boolean; timing?: { lateMinutes: number; manual: boolean };
         // Routing region verdict (2026-08-03): true when the item is a correctly-routed target-market
         // item (isTargetRegion && !hasGeographicFailure). Reused by the region-leak so a buyer-HQ token
         // in an in-region deal isn't flagged. When absent, routedClean is false (old strictness).
@@ -487,7 +487,7 @@ export function computeNewsletterScore(
     // Cross-day repeats (deal signature seen in the rolling sent window)
     allItems.forEach(it => {
         const sigs = (opts.sigOf(it) || []).filter(Boolean);
-        if (sigs.some(s => opts.recentSigs.has(s))) {
+        if (sigs.some(s => opts.recentSigs.has(s) && (!opts.confirmedRepeat || opts.confirmedRepeat(it, s)))) {
             penalties.push({ type: 'repeat_cross_day', points: PENALTY.repeatCrossDay, detail: `Deal already sent in the last 14 days: ${label(it)}` });
         }
     });

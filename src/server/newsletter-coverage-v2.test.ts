@@ -1,5 +1,5 @@
 /**
- * Regression tests for the 2026-12-03 coverage review. Synthetic names only.
+ * Regression tests for the 2026-12-03 coverage review. Includes public personnel headlines.
  *  - Company news: the company's own hires and deals reach the newsletter.
  *  - People: regional CRE career moves pass; unnamed, non-CRE and out-of-region moves do not.
  *  - "Distribution" in a company name is not an industrial property.
@@ -167,3 +167,51 @@ try {
     console.log = quiet;
 }
 console.log('PASS: company news, regional CRE people, distributor names, 60-day sent memory, 14-day backfill');
+
+// December 14: repeat confirmation, company moves and independently reviewed space.
+import '../build/industrial-gate.test.js';
+import { DealIndex, rewordedReport } from '../shared/edition-evidence.js';
+import { withListingEvidence } from '../shared/listing-evidence.js';
+import { applyAvailabilityFilter, passesRelevantEditorialVerdict } from './newsletter-filters.js';
+import { buildWorkBriefing } from './newsletter-work.js';
+{
+    const make = (title: string) => ({ title, id: 'test', category: 'people', description: '',
+        link: 'https://news.google.com/articles/x', pubDate: '2026-12-11' } as NormalizedItem);
+    for (const title of [
+        'Example named chief operating officer of NAI Hanson - Real Estate NJ',
+        'Example Brokerage taps Elekes as director of strategic partnerships, Deibert as director of property management - Real Estate NJ',
+    ]) {
+        const a = make(title);
+        assert.ok(isRegionalCrePersonnelMove(a));
+        assert.equal(buildIndustrialDrop(a, title.toUpperCase()), null);
+        assert.equal(applyPeopleFilter([a]).length, 1);
+        assert.equal(finalGateBlockReason(a, 'People', new Set()), null);
+    }
+    for (const title of ['Hospital taps Smith to lead acquisitions in New Jersey', 'Bank names Smith head of capital markets in Florida']) {
+        assert.equal(isRegionalCrePersonnelMove(make(title)), false);
+    }
+    const deals = new DealIndex();
+    deals.add('band', 'Alpha leases 93,000 SF warehouse in Edison');
+    assert.ok(!deals.matches('band', 'Beta leases 93,000 SF warehouse in Carteret'));
+    assert.ok(deals.matches('band', 'Alpha leases 93,000 SF warehouse in Edison'));
+    const prior = 'seller sells pembroke pines warehouse for 74m';
+    assert.ok(rewordedReport('Buyer buys South Florida distribution center for $74M', 'In Pembroke Pines', prior));
+    assert.ok(!rewordedReport('Buyer buys South Florida warehouse for $74M', 'In Doral', prior));
+    const project = 'example joins 193 mw florida data center project';
+    assert.ok(rewordedReport('Example proposes a 192.5 MW Florida data center', '', project));
+    assert.ok(!rewordedReport('Another proposes a 192.5 MW Florida data center', '', project));
+    assert.ok(!passesRelevantEditorialVerdict(make('Data center firm nears $2B valuation in capital raise')));
+    const listing = make('10 Example St, Edison, NJ - Industrial for Lease - LoopNet');
+    listing.category = 'availabilities';
+    const now = Date.parse('2026-12-14');
+    const row = { id: 'test', title: listing.title, availableSF: 15360, verifiedAt: '2026-12-13',
+        sourceUrl: 'https://www.cityfeet.com/cont/listing/example' };
+    const verified = withListingEvidence(listing, [row], now);
+    assert.equal(applyAvailabilityFilter([verified]).length, 1);
+    assert.equal(applyAvailabilityFilter([withListingEvidence(listing, [{ ...row, availableSF: 2700 }], now)]).length, 0);
+    assert.equal(withListingEvidence(listing, [row], now + 8 * 86400000), listing);
+    assert.equal(withListingEvidence(listing, [{ ...row, title: 'Other' }], now), listing);
+    const html = buildWorkBriefing([], [], [verified], [], 'Review');
+    assert.ok(html.includes('Available space') && html.includes('15,360 SF'));
+    assert.ok(!html.includes('People News') && !html.includes('No updated information'));
+}

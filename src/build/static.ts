@@ -19,7 +19,9 @@ import { normalizeTitle, normalizeUrlForDedupe, extractDealSignature } from '../
 import { meetsDealThreshold } from '../shared/deal-threshold.js';
 import { TARGET_REGIONS, MAJOR_EXCLUDE_REGIONS, EXCLUDE_POLITICAL, INTERNATIONAL_EXCLUDE, INDUSTRIAL_PROPERTY_KEYWORDS, REGIONAL_SOURCES, EXCLUDE_NON_INDUSTRIAL, isStrictlyIndustrial, hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent } from '../shared/region-data.js';
 import { isTargetRegion, isNotExcludedRegion, postDescriptionRegionCheck } from '../server/newsletter-filters.js';
-import { buildIndustrialDrop } from './industrial-gate.js';
+import { DealIndex } from '../shared/edition-evidence.js';
+import { isRegionalCrePersonnelMove } from '../server/newsletter-filters.js';
+import { buildIndustrialDrop, buildKeepsForSectionRules, exclusionLogLine } from './industrial-gate.js';
 import { reviewEditorialCandidates, stampPredictedPublish, writeEditorialFeed } from './editorial-review.js';
 import { enrichNewsletterFacts } from './newsletter-facts.js';
 import { generateRSSXML, generateRawFeed, generateFeedHealthReport } from './feed-generators.js';
@@ -368,13 +370,13 @@ export async function buildStaticRSS(): Promise<void> {
 
             // 1. EXCLUDE: Political + international content (from ALL sources)
             if (excludeContent.some(c => text.includes(c))) {
-                log('info', `EXCLUDED (political/intl): ${item.title?.substring(0, 60)}`);
+                log('info', exclusionLogLine('political/intl', item));
                 return false;
             }
 
             // 2. EXCLUDE: Video content
             if (/\/(videos?)\//i.test(url) || url.endsWith('.mp4') || url.includes('video.foxbusiness') || url.includes('video.cnbc')) {
-                log('info', `EXCLUDED (video): ${item.title?.substring(0, 60)}`);
+                log('info', exclusionLogLine('video', item));
                 return false;
             }
 
@@ -394,7 +396,7 @@ export async function buildStaticRSS(): Promise<void> {
             // collide with other states (Hudson CO, Bergen Norway) and let false positives through.
             const TARGET_REGION_TOKEN = /\b(N\.?J\.?|NEW\s+JERSEY|P\.?A\.?|PENNSYLVANIA|PHILADELPHIA|F\.?L\.?|FLORIDA|MIAMI|TAMPA|ORLANDO|JACKSONVILLE|NEWARK|JERSEY\s+CITY|EDISON|ELIZABETH|TRENTON|RAHWAY|ALLENTOWN|BETHLEHEM|LEHIGH\s+VALLEY|HOBOKEN|MEADOWLANDS|FORT\s+LAUDERDALE|MIAMI-DADE|BROWARD\s+COUNTY|PALM\s+BEACH|BERGEN\s+COUNTY|HUDSON\s+COUNTY|MIDDLESEX\s+COUNTY|MONMOUTH\s+COUNTY|OCEAN\s+COUNTY|MERCER\s+COUNTY|SOMERSET\s+COUNTY|ESSEX\s+COUNTY)\b/i;
             if ((LISTING_AGG_TITLE.test(item.title || '') || LOW_SIGNAL_URL.test(url)) && !TARGET_REGION_TOKEN.test(text)) {
-                log('info', `EXCLUDED (aggregator/low-signal, no target region): ${item.title?.substring(0, 60)}`);
+                log('info', exclusionLogLine('aggregator/low-signal, no target region', item));
                 return false;
             }
 
@@ -405,9 +407,12 @@ export async function buildStaticRSS(): Promise<void> {
             // company's own news and regional CRE career moves are exempt there.
             const industrialDrop = buildIndustrialDrop(item, text);
             if (industrialDrop) {
-                log('info', `EXCLUDED (${industrialDrop}): ${item.title?.substring(0, 60)}`);
+                log('info', exclusionLogLine(industrialDrop, item));
                 return false;
             }
+            // 4.5 The exemptions above reach the section rules: the CRE-keyword checks below
+            // dropped them as "no CRE context" (2026-12-07: Woodmont's own hires, RE-NJ broker moves).
+            if (buildKeepsForSectionRules(item)) return true;
 
             // 5. NJ regional sources — require industrial/CRE context (not just any article)
             const njRegionalSources = ['re-nj.com', 'njbiz.com', 'roi-nj.com'];
@@ -418,7 +423,7 @@ export async function buildStaticRSS(): Promise<void> {
                 const hasCREOrIndustrial = hasIndustrialContext ||
                     /\b(COMMERCIAL|REAL ESTATE|CRE|LEASE|SOLD|ACQUIRED|DEVELOPMENT|CONSTRUCTION|TENANT|BROKER|REIT|PORTFOLIO|TRANSACTION|SQUARE FEET|SF\b|ACRE)\b/.test(text);
                 if (!hasCREOrIndustrial) {
-                    log('info', `EXCLUDED (NJ regional, no CRE context): ${item.title?.substring(0, 60)}`);
+                    log('info', exclusionLogLine('NJ regional, no CRE context', item));
                     return false;
                 }
                 return true;
@@ -432,7 +437,7 @@ export async function buildStaticRSS(): Promise<void> {
                 if (hasCREOrIndustrial) {
                     return true;
                 }
-                log('info', `EXCLUDED (preferred source, no CRE context): ${item.title?.substring(0, 60)}`);
+                log('info', exclusionLogLine('preferred source, no CRE context', item));
                 return false;
             }
 
@@ -453,7 +458,7 @@ export async function buildStaticRSS(): Promise<void> {
             }
 
             // 8. EXCLUDE: Articles with zero CRE/industrial context
-            log('info', `EXCLUDED (no CRE context): ${item.title?.substring(0, 60)}`);
+            log('info', exclusionLogLine('no CRE context', item));
             return false;
         };
 
@@ -599,7 +604,7 @@ export async function buildStaticRSS(): Promise<void> {
             // 1d. PEOPLE in TITLE — strong personnel signal or profile/interview format
             const titleUpper = (item.title || '').toUpperCase();
             const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|JOINS|JOINED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper);
-            if (titleHasPeopleSignal && hasCREFirmContext) {
+            if ((titleHasPeopleSignal && hasCREFirmContext) || isRegionalCrePersonnelMove(item)) {
                 item.category = 'people';
                 (item as any)._classificationReason = 'PEOPLE_TITLE_SIGNAL';
                 return item;
@@ -895,12 +900,12 @@ export async function buildStaticRSS(): Promise<void> {
         const existingTitles = new Set(existingArticles.map(a => normalizeTitle(a.title || '')));
 
         // Build deal signatures for existing articles (for same-story dedup)
-        const existingDealSigs = new Set<string>();
+        const seenDealSigs = new DealIndex();
         for (const a of existingArticles) {
             const sig = extractDealSignature(a.title || '', a.description || '');
-            if (sig) existingDealSigs.add(sig);
+            if (sig) seenDealSigs.add(sig, a.title || '');
         }
-        const seenDealSigs = new Set(existingDealSigs);
+
 
         const newItems = aiFilteredItems.filter(item => {
             const normalizedUrl = normalizeUrlForDedupe(item.link || item.canonicalUrl || '');
@@ -923,14 +928,14 @@ export async function buildStaticRSS(): Promise<void> {
 
             // Skip if same deal signature already exists (same SF + location from different source)
             const dealSig = extractDealSignature(item.title || '', item.description || '');
-            if (dealSig && seenDealSigs.has(dealSig)) {
+            if (dealSig && seenDealSigs.matches(dealSig, item.title || '')) {
                 log('info', `DEDUP (same deal): ${(item.title || '').substring(0, 60)} [sig: ${dealSig}]`);
                 return false;
             }
 
             seenUrls.add(normalizedUrl);
             seenTitles.add(normalizedTitle);
-            if (dealSig) seenDealSigs.add(dealSig);
+            if (dealSig) seenDealSigs.add(dealSig, item.title || '');
             return true;
         });
         
@@ -1037,7 +1042,7 @@ export async function buildStaticRSS(): Promise<void> {
             }
 
             // Non-industrial content gate — retroactively clean existing articles too
-            if (!isStrictlyIndustrial(text)) {
+            if (!isStrictlyIndustrial(text) && !buildKeepsForSectionRules(item)) {
                 log('info', `CLEANED (non-industrial): ${title.substring(0, 50)}`);
                 return false;
             }

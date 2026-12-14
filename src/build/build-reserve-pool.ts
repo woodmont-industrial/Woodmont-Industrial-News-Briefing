@@ -21,11 +21,12 @@ import { NormalizedItem } from '../types/index.js';
 import {
     isTargetRegion, isNotExcludedRegion,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
-    loadSentArticles, loadSentSignatures,
+    loadSentArticles, loadSentSignatures, loadSentSignatureTitleKeys, withinBackfillAge,
     finalGateBlockReason, passesRelevantEditorialVerdict, type FinalGateSection,
 } from '../server/newsletter-filters.js';
 import { RELEVANT_KEYWORDS } from '../shared/region-data.js';
-import { extractDealSignature, extractDealSignatures } from '../shared/url-utils.js';
+import { DealIndex } from '../shared/edition-evidence.js';
+import { sentSignatureNeedsConfirmation, crossDayRepeatConfirmed, extractDealSignature, extractDealSignatures } from '../shared/url-utils.js';
 import { editorialVerdictFields } from '../filter/editorial-verdict.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -211,13 +212,15 @@ async function main() {
     // Exclude already-sent
     const sentIds = loadSentArticles(DOCS_DIR);
     const sentSigs = loadSentSignatures(DOCS_DIR);
+    const sentKeys = loadSentSignatureTitleKeys(DOCS_DIR);
     let sigExcluded = 0;
     const candidates = inWindow.filter(a => {
         const id = a.id || a.link || '';
-        if (sentIds.has(id)) return false;
+        if (!withinBackfillAge(a) || sentIds.has(id)) return false;
         if (sentSigs.size > 0) {
             const sigs = extractDealSignatures(a.title || '', (a as any).description || '');
-            if (sigs.some(s => sentSigs.has(s))) { sigExcluded++; return false; }
+            if (sigs.some(s => sentSigs.has(s) && (!sentSignatureNeedsConfirmation(s)
+                || !sentKeys.get(s)?.length || sentKeys.get(s)?.some(k => crossDayRepeatConfirmed(a.title || '', k))))) { sigExcluded++; return false; }
         }
         if ((a as any).category === 'exclude') return false;
         return true;
@@ -250,12 +253,12 @@ async function main() {
             return ok;
         });
         // Dedup within the section by primary signature (don't include duplicate deals)
-        const seen = new Set<string>();
+        const seen = new DealIndex();
         const unique: NormalizedItem[] = [];
         for (const a of sectionFiltered) {
             const sig = extractDealSignature(a.title || '', (a as any).description || '');
-            if (sig && seen.has(sig)) continue;
-            if (sig) seen.add(sig);
+            if (sig && seen.matches(sig, a.title || '')) continue;
+            if (sig) seen.add(sig, a.title || '');
             unique.push(a);
         }
         const scored = unique
