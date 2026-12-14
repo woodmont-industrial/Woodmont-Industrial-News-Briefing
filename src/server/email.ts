@@ -6,10 +6,10 @@ import { buildBriefing } from './newsletter.js';
 import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 import { generateDescriptions, createDescriptionBudget } from '../filter/description-generator.js';
-import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial } from '../shared/region-data.js';
+import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial, isWoodmontSubject } from '../shared/region-data.js';
 import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal, sentSignatureNeedsConfirmation, crossDayRepeatConfirmed } from '../shared/url-utils.js';
 import {
-    getText, containsAny, isPolitical, isTargetRegion, isNotExcludedRegion, isRoutableRegionalDeal, isIndustrialProperty, hasGeographicFailure,
+    getText, containsAny, isRegionalCrePersonnelMove, isPolitical, isTargetRegion, isNotExcludedRegion, isRoutableRegionalDeal, isIndustrialProperty, hasGeographicFailure,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
     applyDataCenterPolicy, dcVerdictOf, isDcExceptionItem, type DcPolicyRecord,
     dedupeByNearTitle, isNearTitleDuplicate,
@@ -1601,7 +1601,9 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 // Wrong asset class / non-industrial (retail, office, multifamily, pharma, etc.)
                 // — reuses the same gate the pipeline applies, so it only drops what should
                 // never have reached here (e.g. a post-description refill that bypassed it).
-                else if (!isStrictlyIndustrial(text)) bad = 'non-industrial / wrong-asset-class';
+                else if (!isStrictlyIndustrial(text)
+                    && !isWoodmontSubject(t)
+                    && !(section === 'people' && isRegionalCrePersonnelMove(it))) bad = 'non-industrial / wrong-asset-class';
                 // Wrong US region: names a non-target market (CA/TX/etc.) and NO NJ/PA/FL.
                 else if (OUT_OF_MARKET_KEYWORDS.some(k => text.toLowerCase().includes(k)) && !isTargetRegion(it)) bad = 'wrong US region (no NJ/PA/FL)';
                 if (bad) {

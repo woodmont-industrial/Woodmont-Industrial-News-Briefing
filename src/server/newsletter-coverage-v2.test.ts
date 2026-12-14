@@ -116,6 +116,15 @@ try {
             // A regional hire with no "industrial" keyword anywhere.
             const hire = story('regional-hire', 'Taylor Example joins NAI Example as senior vice president - Real Estate NJ', 'people',
                 'Taylor Example will lead leasing and sales assignments across northern New Jersey.', 'https://re-nj.com/example-hire');
+            // Simulate headline-only syndication. The last scrub used to reject both after selection.
+            const promotion = story('promotion', 'Example named chief operating officer of NAI Hanson - Real Estate NJ',
+                'people', '', 'https://news.google.com/rss/articles/promotion');
+            promotion.pubDate = '2026-11-27T13:01:00Z';
+            const directors = story('directors', 'Petrucci taps Elekes as director of strategic partnerships, Deibert as director of property management - Real Estate NJ',
+                'people', '', 'https://news.google.com/rss/articles/directors');
+            const tooOld = story('too-old', 'Meyer joins Newmark Associates as vice president - Real Estate NJ',
+                'people', '', 'https://news.google.com/rss/articles/older');
+            tooOld.pubDate = '2026-11-25T13:01:00Z';
             const delivered = story('delivered', 'Example Logistics leases 150,000 SF warehouse in Carteret, New Jersey', 'relevant',
                 'Example Logistics signed a lease for a 150,000 SF warehouse in Carteret, New Jersey.', 'https://re-nj.com/example-delivered');
             const undelivered = story('undelivered', 'Example Developer completes 200,000 SF warehouse in Bethlehem, Pennsylvania', 'relevant',
@@ -131,7 +140,7 @@ try {
 
             fs.mkdirSync(path.join(scratch, 'preferences'));
             fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
-            fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([hire, delivered, undelivered, control])));
+            fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([hire, delivered, undelivered, control, promotion, directors, tooOld])));
             fs.writeFileSync(path.join(scratch, 'included-articles.json'), JSON.stringify({ articles: [] }));
             fs.writeFileSync(path.join(scratch, 'preferences/reserve-pool.json'), JSON.stringify({ sections: {} }));
             fs.writeFileSync(path.join(scratch, 'weekly-top-articles.json'), JSON.stringify({ week: {} }));
@@ -149,6 +158,10 @@ try {
                 { cwd: process.cwd(), env: { PATH: process.env.PATH, TZ: 'America/New_York' }, stdio: 'pipe' });
             const result = JSON.parse(fs.readFileSync(output, 'utf8'));
             assert.equal(result.networkRequests, 0);
+            for (const id of ['promotion', 'directors']) {
+                assert.ok(result.sections.people.includes(id) && result.renderedIds.includes(id), id + ' renders');
+            }
+            assert.ok(!result.renderedIds.includes('too-old'));
             assert.ok(result.sections.people.includes('regional-hire'), 'the regional hire is selected for People News');
             assert.ok(result.renderedIds.includes('regional-hire'), 'the regional hire renders in the People News section of the email');
             assert.ok(!result.renderedIds.includes('delivered'), 'a story readers received stays suppressed');
