@@ -55,3 +55,19 @@ assert.deepEqual(byKey.get('9sf_0m_0ac_nj-central'), [carteretSent], 'only headl
 fs.rmSync(tmp, { recursive: true, force: true });
 
 console.log('PASS: cross-day signature matches need the same property, parties or story');
+
+import { confirmedSignature } from '../shared/url-utils.js';
+const statePolicy = 'Pennsylvania lawmakers introduce data center zoning legislation';
+const rewrite = 'New PA bill would limit development of data centers';
+const hearing = 'Spring Township sets hearing on data center ordinance in Pennsylvania';
+const policyKey = (t: string) => sigs(t).find(s => s.startsWith('dcpolicy_'))!;
+assert.equal(policyKey(statePolicy), 'dcpolicy_pa');
+assert.equal(policyKey(rewrite), policyKey(statePolicy));
+assert.ok(confirmedSignature('dcpolicy_pa', rewrite, ['pennsylvania proposal ties data center zoning to grid access']));
+assert.ok(confirmedSignature(policyKey(rewrite), rewrite, [normalizeTitleKey(statePolicy)]));
+assert.ok(!confirmedSignature('dcpolicy_pa', 'PA HB 100 data center zoning bill', ['pa house bill 101 on data center zoning']));
+assert.ok(confirmedSignature('dcpolicy_pa', 'PA HB 100 data center zoning bill', ['pa house bill 100 on data center zoning']));
+assert.equal(policyKey(hearing), 'dcpolicy_pa_spring-township');
+assert.notEqual(policyKey(hearing), policyKey(statePolicy));
+assert.notEqual(policyKey(hearing), policyKey(hearing.replace('Spring', 'Upper Allen')));
+assert.ok(!confirmedSignature('dcpolicy_pa', statePolicy, ['a data center district approved in pennsylvania town']));

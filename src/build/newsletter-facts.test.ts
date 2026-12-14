@@ -1,3 +1,6 @@
+import { refreshListings } from "./listing-research.js";
+import { withListingEvidence } from "../shared/listing-evidence.js";
+import type { NormalizedItem } from "../types/index.js";
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -56,6 +59,41 @@ assert.equal(isTargetRegion(article('outside',{title:'A Texas warehouse sells fo
 async function main(){
     const root=fs.mkdtempSync(path.join(os.tmpdir(),'newsletter-facts-'));
     try{
+        {
+        const now=Date.parse('2026-12-14T13:00:00Z');
+        const lease = { id:'offer', title:'208 Passaic Ave, Fairfield, NJ 07004 - Industrial for Lease - LoopNet',
+            category:'availabilities', pubDate:'2026-12-12', description:'', link:'https://news.google.com/rss/articles/fixture' } as NormalizedItem;
+        const rows = () => JSON.parse(fs.readFileSync(path.join(root,'listing-evidence.json'),'utf8'));
+        const source = {...lease, title:lease.title.replace('Ave,','Avenue,'), description:'Warehouse: 25,000 SF available for lease.',
+            link:'https://www.colliers.com/listing/test', pubDate:'2026-12-13'};
+        assert.equal((await refreshListings(root,[lease],[source,{...source,description:'Industrial 32,500 SF for lease'}],async()=>'',now)).conflicts,1);
+        assert.ok(!fs.existsSync(path.join(root,'listing-evidence.json')));
+        assert.equal((await refreshListings(root,[lease],[source],async()=>'',now)).recovered,1);
+        assert.equal(rows()[0].availableSF,25000);
+        assert.equal((await refreshListings(root,[{...lease,title:lease.title.replace('208','210')}],[source],async()=>'',now)).recovered,0);
+        const site = {status:'E',id:'204',address:'208 Passaic Avenue',city:'Fairfield',state:'NJ',zip:'07004',spaceavail:'27000'};
+        const detail = '<h2 class="mainHeadline">Available: 27,000 SF</h2><div class="listStatus">EXCLUSIVE LISTING<br>Lease<br>Industrial</div>'
+            + '<div class="listNum"><span>#</span>204</div><div class="listAddr">208 Passaic Avenue</div>'
+            + '<div class="listAddr2">Fairfield, NJ&nbsp; 07004</div>Building 95,000 SF';
+        const broker = (record=site,html=detail) => async (url:string) => url.includes('getpropertyT')
+            ? JSON.stringify({site:[record]}) : url.endsWith('listing.asp?id=204') ? html : '';
+        for (const load of [broker({...site,status:'O'}),broker({...site,spaceavail:'95000'}),
+            broker(site,detail.replace('Lease','Sale')),broker(site,detail.replace('208','210')),
+            broker(site,detail.replace('204','201')),broker(site,detail.replace('Industrial','Office'))]) {
+            assert.equal((await refreshListings(root,[lease],[],load,now)).recovered,0);
+        }
+        for (const description of ['Warehouse 25,000 SF available, 45,000 SF building','No 25,000 SF available for lease']) {
+            assert.equal((await refreshListings(root,[lease],[{...source,description}],async()=>'',now)).recovered,0);
+        }
+        assert.equal((await refreshListings(root,[lease],[],broker(),now)).recovered,1);
+        assert.equal(rows()[0].availableSF,27000);
+        assert.equal(withListingEvidence(lease,rows(),now).pubDate,lease.pubDate);
+        assert.equal((await refreshListings(root,[lease],[],async()=>{throw Error('403')},now+1000)).retained,1);
+        assert.equal(rows()[0].verifiedAt,new Date(now).toISOString());
+        assert.equal(rows()[0].sourceUrl,'https://teamresourcesinc.com/listing.asp?id=204');
+        assert.equal(withListingEvidence({...lease,description:'No longer available'},rows(),now).description,'No longer available');
+        assert.equal((await refreshListings(root,[lease],[],async()=>'',now+8*86400000)).retained,0);
+        }
         const cachePath=path.join(root,'cache.json');let calls=0;
         const loader=async()=>{calls++;return{url:source,html};};
         const a=article();

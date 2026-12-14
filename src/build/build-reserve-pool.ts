@@ -26,7 +26,7 @@ import {
 } from '../server/newsletter-filters.js';
 import { RELEVANT_KEYWORDS } from '../shared/region-data.js';
 import { DealIndex } from '../shared/edition-evidence.js';
-import { sentSignatureNeedsConfirmation, crossDayRepeatConfirmed, extractDealSignature, extractDealSignatures } from '../shared/url-utils.js';
+import { confirmedSignature, extractDealSignature, extractDealSignatures } from '../shared/url-utils.js';
 import { editorialVerdictFields } from '../filter/editorial-verdict.js';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -219,8 +219,7 @@ async function main() {
         if (!withinBackfillAge(a) || sentIds.has(id)) return false;
         if (sentSigs.size > 0) {
             const sigs = extractDealSignatures(a.title || '', (a as any).description || '');
-            if (sigs.some(s => sentSigs.has(s) && (!sentSignatureNeedsConfirmation(s)
-                || !sentKeys.get(s)?.length || sentKeys.get(s)?.some(k => crossDayRepeatConfirmed(a.title || '', k))))) { sigExcluded++; return false; }
+            if (sigs.some(s => sentSigs.has(s) && confirmedSignature(s, a.title || '', sentKeys.get(s)))) { sigExcluded++; return false; }
         }
         if ((a as any).category === 'exclude') return false;
         return true;
