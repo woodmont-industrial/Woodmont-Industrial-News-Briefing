@@ -1,3 +1,7 @@
+import { publisherLocation, municipalHearing } from '../shared/publisher-location.js';
+import { finalGateBlockReason } from '../server/newsletter-filters.js';
+import { classifyArticleWithRules } from '../filter/rule-engine.js';
+import { applyTransactionFilter, isRegionalCrePersonnelMove } from '../server/newsletter-filters.js';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -18,6 +22,45 @@ const article = (id: string, extra: Record<string, unknown> = {}): NormalizedIte
 } as NormalizedItem);
 
 async function main() {
+    const google = 'https://news.google.com/rss/articles/CBMiX_ukZZ';
+    const classify = (title: string, link=google) => classifyArticleWithRules(title, title, link, 'Google News RE-NJ Deals', 'industrial-news');
+    const acquisition = 'Example adds Ramsey industrial building in 53,000 sq. ft. sale-leaseback deal - Real Estate NJ';
+    assert.equal((await classify(acquisition)).category, 'transactions');
+    assert.equal(isRegionalCrePersonnelMove(article('purchase',{title:acquisition,description:acquisition})),false);
+    assert.equal(isRegionalCrePersonnelMove(article('hire',{title:'Example Realty adds Avery as director of industrial acquisitions in New Jersey'})),true);
+    assert.equal((await classify('UK industrial warehouses sold for $50M')).category, 'excluded');
+    assert.equal((await classify('Pennsylvania township sets public hearing on warehouse zoning')).category,'relevant');
+    const packageTitle = 'Example secures new lease, renewal to fill 105,000 sq. ft. at Pennsauken Logistics Center - Real Estate NJ';
+    const notice = 'East Fallowfield Sets Dec. 22 Hearing on Data Center Rules - MyChesCo';
+    assert.equal(municipalHearing(notice),'East Fallowfield, Chester County, Pennsylvania.');
+    assert.equal(municipalHearing(notice.replace('MyChesCo','Other News')),undefined);
+    assert.equal(municipalHearing(notice.replace('MyChesCo','Montco.Today')),undefined);
+    assert.equal(municipalHearing(notice.replace('Data Center','School')),undefined);
+    assert.equal((await classifyArticleWithRules(notice,notice,google,'Google News Pennsylvania municipal hearings')).category,'relevant');
+    const fromPublisher = (title:string, description=title) =>
+        publisherLocation(article('regional',{title, description, link:google, category:'transactions'}));
+    assert.equal(fromPublisher(acquisition),'Ramsey, Bergen County, New Jersey.');
+    assert.equal(fromPublisher(packageTitle),'Pennsauken, Camden County, New Jersey.');
+    assert.equal(fromPublisher(acquisition,'Tenant signed a 53,000 SF lease.'),undefined);
+    assert.equal(fromPublisher('Example acquires warehouse in Edison - Real Estate NJ'),'Edison, Middlesex County, New Jersey.');
+    assert.equal(fromPublisher('Ramsey-based buyer adds Texas industrial building - Real Estate NJ'),undefined);
+    assert.equal(fromPublisher('Buyer adds industrial building in Ramsey, MN - Real Estate NJ'),undefined);
+    assert.equal(fromPublisher('Example buys warehouse in Springfield - Real Estate NJ'),undefined);
+    assert.equal(fromPublisher('Example buys warehouse in Edison - Other News'),undefined);
+    assert.equal(finalGateBlockReason(article('event',{title:'Agency stages 200 SUVs in Doral warehouse for summit VIPs'}),'Relevant',new Set()),'non-story');
+    assert.notEqual(finalGateBlockReason(article('event-deal',{title:'Agency leases Doral warehouse to park cars during summit'}),'Relevant',new Set()),'non-story');
+    assert.equal((await classify(packageTitle, 'https://news.google.com/rss/articles/abc')).category,'transactions');
+    // Property context is only used when supported by publisher and geography.
+    const mixed = article('package',{category:'transactions',title:packageTitle,description:packageTitle,
+        _woodmontApprove:null,summary:'Tenant signs 63,000 SF lease.'});
+    assert.equal(applyTransactionFilter([mixed]).length,0);
+    assert.equal(isRoutableRegionalDeal(mixed),true);
+    assert.equal(applyTransactionFilter([{...mixed,description:'One 42,000 SF lease at the 105,000 SF facility.'}]).length,0);
+    assert.equal(applyTransactionFilter([{...mixed,description:'Tenant signed a 63,000 SF lease.'}]).length,1);
+    const local = article('local',{_woodmontApprove:null,pubDate:'2026-12-14T09:00:00Z'});
+    const own = article('own',{_woodmontApprove:null,pubDate:'2026-12-12T12:00:00Z',
+        title:'Woodmont Industrial Partners buys industrial warehouse in New Jersey for $22 million',category:'transactions'});
+    assert.deepEqual(getEditorialReviewCandidates([local,own],Date.parse('2026-12-14T13:00Z')).map(a=>a.id),['own','local']);
     assert.equal(isServiceCompanyAcquisition({title:'Example Broker acquires data center equipment provider'}),true);
     assert.equal(isServiceCompanyAcquisition({title:'Example Broker expands data center footprint with $1B acquisition',
         description:'It purchased a firm that installs and services data center equipment.'}),true);

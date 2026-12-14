@@ -166,6 +166,30 @@ try {
             assert.ok(result.renderedIds.includes('regional-hire'), 'the regional hire renders in the People News section of the email');
             assert.ok(!result.renderedIds.includes('delivered'), 'a story readers received stays suppressed');
             assert.ok(result.renderedIds.includes('undelivered'), 'a story from a failed send is still eligible');
+
+            // Relevant is filled before smaller deals are routed. A late fresh deal
+            // displaces an old extra only if at least six stories will still render.
+            const extra = (id:string, title:string, category='relevant') =>
+                story(id,title,category,title,'https://news.google.com/rss/articles/'+id);
+            const older = extra('older','Warehouse developers consider new zoning rules in Harrisburg, Pennsylvania');
+            older.pubDate = '2026-11-27T11:00:00Z';
+            const mix = [
+                extra('market','Industrial vacancy rates fall in Central New Jersey'),
+                extra('port','Florida warehouse demand grows near Port Miami'),
+                extra('hearing','Lehigh Valley industrial park gets zoning approval in Pennsylvania'),
+                extra('routed','Example signs new lease, renewal to fill 105,000 sq. ft. at Pennsauken Logistics Center - Real Estate NJ','transactions'),
+                extra('sale','Example buys Edison, New Jersey industrial warehouse for $25 million','transactions'),
+                older,
+            ];
+            for (const keepOlder of [true,false]) {
+                fs.writeFileSync(path.join(scratch,'feed.json'),JSON.stringify(generateJSONFeed(keepOlder ? mix : [...mix,hire])));
+                execFileSync(process.execPath,['--import','tsx','scripts/replay-editorial-email.ts',scratch,output,now],{stdio:'pipe'});
+                const rerun = JSON.parse(fs.readFileSync(output,'utf8'));
+                assert.equal(rerun.networkRequests,0);
+                assert.ok(rerun.sections.relevant.includes('routed'),JSON.stringify(rerun.sections));
+                assert.equal(rerun.renderedIds.includes('older'),keepOlder,JSON.stringify(rerun.sections));
+                assert.equal(rerun.articleCount,6);
+            }
         } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
         }

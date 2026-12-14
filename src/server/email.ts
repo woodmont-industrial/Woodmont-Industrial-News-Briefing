@@ -520,6 +520,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // we don't drop strong industrial articles to CAP_OVERFLOW when there's
         // good supply. User wants "as many recent industrial articles as we can"
         // shipped each day. Mins unchanged so quiet days don't bloat with backfill.
+        const minimumEditionWithBacklog = 6;
         const MIN_RELEVANT = 4;       // 4-10 relevant articles
         const MIN_TRANSACTIONS = 4;   // 4-10 transactions
         const MIN_AVAILABILITIES = 1; // 1-5 availabilities (fewer listing-type articles exist)
@@ -746,7 +747,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 (items) => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities')), 'availabilities', deepRegional);
             // A thin edition can carry a second independently verified offer from this
             // week. Keep the usual one-item minimum and all normal eligibility checks.
-            if (relevant.length + transactions.length + people.length + availabilities.length < 6) {
+            if (relevant.length + transactions.length + people.length + availabilities.length < minimumEditionWithBacklog) {
                 deepFill(availabilities, Math.min(2, MAX_AVAILABILITIES),
                     items => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities' && (a as any)._listingEvidence)),
                     'availabilities', filterArticlesByTimeRange(deepRegional, 7 * 24));
@@ -773,7 +774,6 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const freshDealCutoff = Date.now() - 72 * 60 * 60 * 1000;
             // Use older local deals to rescue a quiet edition. Fresh local deals can fill
             // the rest of Relevant; older stories stay available for the next quiet day.
-            const minimumEditionWithBacklog = 6;
             const routedDealEvents: NonNullable<ReturnType<typeof dealEventFromTitleKey>>[] = [];
             let routedCount = 0;
             for (const a of dealPool) {
@@ -1720,6 +1720,19 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         transactions = transactions.slice(0, WORK_NEWSLETTER_LIMITS.transactions);
         availabilities = availabilities.slice(0, WORK_NEWSLETTER_LIMITS.availabilities);
         people = people.slice(0, WORK_NEWSLETTER_LIMITS.people);
+        // Deep Relevant picks fill a shortfall before the regional deal router runs.
+        // Once fresh deals have filled it, save redundant older picks for a thin day.
+        // Wait until the last dedup pass so a later removal cannot leave a hole.
+        const currentRelevant = relevant.filter(a => backfillTier(a) !== 'tier3_30d_deep');
+        if (currentRelevant.length >= MIN_RELEVANT && currentRelevant.some(a => (a as any)._routedFromTransactions)) {
+            const otherCount = transactions.length + availabilities.length + people.length;
+            const spare = Math.max(0, relevant.length + otherCount - minimumEditionWithBacklog);
+            const redundant = relevant.filter(a => fillTier.get(a) === 'tier3_30d_deep'
+                && !(a as any)._routedFromTransactions && !manualIds.has(a.id || a.link) && !isWoodmontSubject(a.title))
+                .sort((a,b) => (getValidDate(a)?.getTime() ?? 0) - (getValidDate(b)?.getTime() ?? 0))
+                .slice(0, spare);
+            relevant = relevant.filter(a => !redundant.includes(a));
+        }
 
         // Re-wire per-feed attribution (perFeedBySection was empty). Record which feed each
         // SELECTED item came from, by section — so we can see which feeds actually produce

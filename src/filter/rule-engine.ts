@@ -1,3 +1,4 @@
+import { municipalHearing } from '../shared/publisher-location.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -78,7 +79,7 @@ function hasPriceSignals(text: string): boolean {
  * Check for size signals (square feet, acres)
  */
 function hasSizeSignals(text: string): boolean {
-    return /\d+(?:,\d+)*\s*(?:sf|sq\.?ft|square\s*feet|sqft)/i.test(text) ||
+    return /\d+(?:,\d+)*\s*(?:sf|sq\.?\s*ft|square\s*feet|sqft)/i.test(text) ||
           /\d+(?:\.\d+)?\s*(?:acre|acres)/i.test(text);
 }
 
@@ -94,7 +95,9 @@ export async function classifyArticleWithRules(
   ): Promise<{ isRelevant: boolean; category: string; score: number; tier?: 'A' | 'B' | 'C' }> {
     try {
           const rules = await loadRules();
-          const text = (title + ' ' + description + ' ' + link).toLowerCase();
+          // A Google News ID is opaque. It can randomly contain "uk" or any short keyword.
+          // Preserve the publisher checks below, but never use an ID as story content.
+          const text = (title + ' ' + description + ' ' + classificationLink(link)).toLowerCase();
 
       // 1. Check source overrides first (highest priority)
       const override = checkSourceOverride(source || '', link, rules);
@@ -117,7 +120,7 @@ export async function classifyArticleWithRules(
       }
 
       // 3. Check exclusions
-      const exclusionScore = scoreKeywords(text, rules.keywords.exclusions || [], 1);
+      const exclusionScore = hasExclusion(text, rules.keywords.exclusions || []) ? 1 : 0;
           if (exclusionScore > 0) {
                   return {
                             isRelevant: false,
@@ -139,6 +142,14 @@ export async function classifyArticleWithRules(
 
       // 4. Calculate industrial focus
       const industrialScore = scoreKeywords(text, rules.keywords.industrial, 1.2);
+      // Local hearings and zoning decisions often carry neither a price nor a lease verb.
+      // Admit them for the usual downstream geography, editorial and repeat checks.
+      if (/\b(?:warehouses?|data centers?|industrial (?:park|development|facility))\b/i.test(title)
+          && /\b(?:public hearing|zoning|rezoning|ordinance|planning board|planning commission|conditional use|land use hearing|hearing on)\b/i.test(title)
+          && (/\b(?:township|twp|borough|county|city council|planning board|planning commission)\b/i.test(title)
+              || (source === "Google News Pennsylvania municipal hearings" && municipalHearing(title)))) {
+          return { isRelevant: true, category: "relevant", score: 6, tier: "B" };
+      }
           const creScore = scoreKeywords(text, rules.keywords.creIntent, 1.1);
 
       // 5. Score each category - ORDER MATTERS: more specific categories first
@@ -225,3 +236,13 @@ export async function classifyArticleWithRules(
 }
 
 export default { classifyArticleWithRules, loadRules };
+
+export function classificationLink(link: string): string {
+    return /^https?:\/\/news\.google\.com\//i.test(link) ? 'https://news.google.com/' : link;
+}
+
+// Short country codes can occur inside a local place name (Pennsauken).
+export function hasExclusion(text: string, keywords: readonly string[]): boolean {
+    return keywords.some(k => k.toLowerCase() === 'uk'
+        ? /\bu\.?k\b/i.test(text) : text.includes(k.toLowerCase()));
+}
