@@ -23,16 +23,15 @@
         "name": "Google News Data Centers NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News Data Centers NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMipwFBVV95cUxNbXBTZ1R1OVJKZjVxZXU5R2dja3hIUzJtX2FqQ3Q1Q0gtbGZmbkxCb25jTkduS25ITkU0a2VaN25mb0VjNjk3Q1pTUXF4SERXbFZjV0owY1pEQWdhdHZZdW9EajlscklMeTEyMWNINUlrMDNvZ3IzdU1mX3VsTkg1UlFKMWV1WU45QkpxS0RZTzJvdlZkN3JVc3VBRHktaTlqSFBobTZ2WQ?oc=5",
-        "feedName": "Google News Data Centers NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "relevant",
       "tags": [
         "Relevant — Market Trends & Real Estate News",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
@@ -452,18 +451,18 @@
         "Relevant — Market Trends & Real Estate News",
         "news.google.com"
       ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_predictedPublish": true,
+      "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": false,
-      "_woodmontReason": "Data center is not an allowed industrial asset class per Rule 5 (Wrong Asset Class)",
+      "_woodmontApprove": true,
+      "_woodmontReason": "Pro-development data center proposal in Florida meets industrial real estate criteria and has no anti-DC framing (Rule 3), and is within target region (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-14T05:27:26.182Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:39:16.321Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": false,
+      "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
     },
     {
@@ -480,16 +479,15 @@
         "name": "Google News Manufacturing NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News Manufacturing NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxPeEd5aU1NTzRETHhiaFkyaWQ0XzlsaGtLVEtiV3V2dENuM1JHWlN5X1phMDFWeUFpZElzZnZySENjZUtlSE9zZS1UcS1GT3R1YVZtZm5uQjB1dHdXaDkyZWtNSEh4UVN3eC1GTjZrYzFGZ0lmUEZGeWlVSENNN1NoNlk0U01oMDlZRTNWeHFvRVZjX0otSVdidHJZS2lYMm0xSERfaldOankyQU1ScnYw?oc=5",
-        "feedName": "Google News Manufacturing NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "relevant",
       "tags": [
         "Relevant — Market Trends & Real Estate News",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
@@ -838,11 +836,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Wrong region – the lease is in Manhattan, outside NJ, PA, or FL (Rule 9)",
+      "_woodmontReason": "Wrong region – the lease is in Manhattan, New York, outside NJ, PA, or FL (Rule 9)",
       "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-13T05:51:25.359Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:39:42.234Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -886,6 +884,45 @@
       "_woodmontDateValidation": null
     },
     {
+      "id": "13783ea781948c13b682cc21eeb45efd76d0c961",
+      "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9IRmlYWnoyRDdpY1otdTk5dnQwU05ZUjFjNEV6MlFXSzVtTERNZk52LTBsWmc2MlpPMUhBYmhuOEZPcjlZZ3Z6cHpiaFhDYjJsLVlSdFJ6V1lPV1F1Y29TdG5Fb19sUTZEbHF3akF0ZEdRY3VKWHc?oc=5",
+      "title": "611 Commerce Rd, Linden, NJ 07036 - Industrial for Lease - LoopNet",
+      "content_html": "611 Commerce Rd, Linden, NJ 07036 - Industrial for Lease LoopNet",
+      "content_text": "611 Commerce Rd, Linden, NJ 07036 - Industrial for Lease LoopNet",
+      "summary": "611 Commerce Rd, Linden, NJ 07036 - Industrial for Lease LoopNet",
+      "date_published": "2026-12-09T08:00:00.000Z",
+      "date_modified": "2026-12-14T10:37:34.149Z",
+      "image": "https://picsum.photos/seed/xmcz25/640/360",
+      "author": {
+        "name": "Google News LoopNet NJ/PA/FL"
+      },
+      "_source": {
+        "name": "Google News LoopNet NJ/PA/FL",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMidkFVX3lxTE9IRmlYWnoyRDdpY1otdTk5dnQwU05ZUjFjNEV6MlFXSzVtTERNZk52LTBsWmc2MlpPMUhBYmhuOEZPcjlZZ3Z6cHpiaFhDYjJsLVlSdFJ6V1lPV1F1Y29TdG5Fb19sUTZEbHF3akF0ZEdRY3VKWHc?oc=5",
+        "feedName": "Google News LoopNet NJ/PA/FL"
+      },
+      "category": "availabilities",
+      "tags": [
+        "Availabilities — Properties for Sale or Lease",
+        "news.google.com",
+        "US"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "AVAIL_LOOPNET_LISTING",
+      "_tier": "C",
+      "_woodmontApprove": null,
+      "_woodmontReason": null,
+      "_woodmontConfidence": null,
+      "_woodmontClassifier": null,
+      "_woodmontRubricVersion": null,
+      "_woodmontClassifiedAt": null,
+      "_woodmontModel": null,
+      "_woodmontModelApprove": null,
+      "_woodmontDateValidation": null
+    },
+    {
       "id": "8f267012c2778528be3f32702dfe0c9bc12455cf",
       "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPNnRMZTEyeWJQNFRITWRiOGIwVXJXTU5XSDZSeWMtQ25XNUVTX1FWSlR6Q3pBUmtMZjd3WlRKUDJRY2RmcE9sQjc0Q0hIb29DQ1QtTXZuN1lKM1V6NlhQZ2ltUGJldFNuXy1IcnJfNHZyRzRVbHRNZlBlMmhOc2xrVEZ4SlBKbFk?oc=5",
       "title": "1330 Livingston Ave, North Brunswick, NJ 08902 - Industrial for Lease - LoopNet",
@@ -899,16 +936,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMihwFBVV95cUxPNnRMZTEyeWJQNFRITWRiOGIwVXJXTU5XSDZSeWMtQ25XNUVTX1FWSlR6Q3pBUmtMZjd3WlRKUDJRY2RmcE9sQjc0Q0hIb29DQ1QtTXZuN1lKM1V6NlhQZ2ltUGJldFNuXy1IcnJfNHZyRzRVbHRNZlBlMmhOc2xrVEZ4SlBKbFk?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -986,8 +1022,8 @@
         "Relevant — Market Trends & Real Estate News",
         "bisnow.com"
       ],
-      "_predictedPublish": true,
-      "_predictedReason": "WOULD_PUBLISH",
+      "_predictedPublish": false,
+      "_predictedReason": "CAP_OVERFLOW",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
@@ -1033,7 +1069,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-14T05:28:31.414Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:40:00.269Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1299,7 +1335,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-13T05:50:37.007Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:40:22.162Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1565,7 +1601,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-14T05:28:54.775Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:40:45.281Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1831,7 +1867,7 @@
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-12T06:35:09.289Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:41:07.382Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -1979,11 +2015,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Anti-DC framing — headline calls for community buy-in to data centers, matching Rule 3 anti-data-center editorial framing",
+      "_woodmontReason": "Anti-DC framing — headline calls for community buy-in to data centers, matches Rule 3 anti-data-center editorial framing",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-13T05:52:09.324Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:41:29.333Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2116,16 +2152,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMic0FVX3lxTE1naHd5MEpSVXRQVnZWOXVybkp5VndXb1o3NnhFSFBLRmMyVV9lZ1piNjlFdEFENnExYlAzTzJqOXV1VGRROTdUcm9oTVE5eHlfSjZBT2RmRVp5ZWpGZ0U4dXVkcmJ6bmpFa1R1NjhfNWVQdzQ?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -2550,11 +2585,11 @@
       "_classificationReason": "PEOPLE_TITLE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article is about a company ranking, not an industrial real estate transaction or market report (Rule 5: wrong asset class)",
+      "_woodmontReason": "Article is about a logistics company’s Gartner ranking, not an industrial real estate transaction or market report (Rule 5 wrong asset class / Rule 6 software/SAAS), so it does not meet the approval criteria.",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-13T05:52:29.595Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:41:50.476Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2854,11 +2889,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Anti-DC framing — article about ordinance regulating potential data center development matches Rule 3",
+      "_woodmontReason": "Anti-DC framing — article about ordinance regulating potential data center development, matches Rule 3",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-11T14:50:28.747Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:42:12.356Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -2968,11 +3003,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Insufficient location information; cannot confirm primary location is within NJ, PA, or FL, violating Rule 9",
+      "_woodmontReason": "No explicit NJ/PA/FL location provided; cannot confirm target region per Rule 9",
       "_woodmontConfidence": 80,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-14T05:29:45.223Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:42:36.860Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -3120,11 +3155,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article reports a growth investment in a logistics company, not a real estate transaction or industrial property deal (Rule 6: non‑real‑estate capital investment)",
+      "_woodmontReason": "Software/SAAS/venture funding – the article is about a growth investment in a logistics platform, not an industrial real estate transaction (Rule 6)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-13T05:53:18.698Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:42:40.038Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -3675,16 +3710,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMid0FVX3lxTE1WTEdSSFV1ZmJGUXF6TzA1Z051RjlSY3ZaVmZGSFhBcF9pazhzdGJ6a0pTV1QxRkJHSEoydFlIQXJSUzFWOEhFa0ZwYm9JUDN2ODBTRGxKRHA4V3RLSUMwYmE2eEN5VVhyRGNsdmphbDFISkJqY1M4?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -3714,16 +3748,15 @@
         "name": "Google News LoopNet NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News LoopNet NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMie0FVX3lxTE9wOGpKUFFfSXRVOXVUNHVlSEdKM1FGU0tlcG1yS1ZBcWxCTDZNcmVpb3dEX2dWRnBtSVVfMkVIZk9kZklsNDhKSTNyemdQSEdhb0QtN0kzMzNnUVhkOUZ6U2hhWGU5OGhfSDRpb3ExeEhtNW1VZUFORTYwTQ?oc=5",
-        "feedName": "Google News LoopNet NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "availabilities",
       "tags": [
         "Availabilities — Properties for Sale or Lease",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -3840,17 +3873,17 @@
         "news.google.com"
       ],
       "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_predictedReason": "CAP_OVERFLOW",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": false,
-      "_woodmontReason": "Retail company personnel hiring at Wakefern (a grocery chain) matches Rule 7, which blocks retail personnel announcements",
+      "_woodmontApprove": true,
+      "_woodmontReason": "Article reports a hiring at a Pennsylvania warehouse facility, which is a relevant industrial real estate activity and does not fall under the blocked retail personnel list (Rule 7).",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-12-11T06:32:08.572Z",
+      "_woodmontClassifiedAt": "2026-12-14T10:42:44.834Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": false,
+      "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
     },
     {
@@ -3900,7 +3933,7 @@
       "summary": "Prologis Sells Lehigh Valley Warehouse to Fluidstack for $163M Yahoo Finance",
       "date_published": "2026-11-27T18:34:55.000Z",
       "date_modified": "2026-11-27T21:57:37.729Z",
-      "image": "https://picsum.photos/seed/5as1ne/640/360",
+      "image": "https://s.yimg.com/lo/mysterio/api/6660c928e40b5b053f0b2421c83d8d3f1947ecada8e08779e4496ce9e5abe5a1/lightyear_networkapi/resizefill_w1200%3Bquality_80%3Bformat_webp/https%3A%2F%2Fmedia.zenfs.com%2Fen%2Fcre_daily_340%2Fff9ed3740f2d3afb0a0c08ee8731804a_up.jpg",
       "author": {
         "name": "Google News Lehigh Valley"
       },
@@ -4931,16 +4964,15 @@
         "name": "Google News Industrial Deliveries NJ/PA/FL"
       },
       "_source": {
-        "name": "Google News Industrial Deliveries NJ/PA/FL",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMihgFBVV95cUxOZ1J6MHFPbGgzSUEzR0Y2S25DNVllSVlFOXgzOWhmR3ZnVXhYQzdPSjQtMHhESHlhdVRWdG1CX3VIX2liMGlzZVp4N3ZaNG5fZTE1VHFoQVhNWF9kT2lQNjJjMEtJSXhraDJxbGNzUDdQQzh5aHprLWp2cmptblQzeWpfbmtndw?oc=5",
-        "feedName": "Google News Industrial Deliveries NJ/PA/FL"
+        "feedName": "news.google.com"
       },
       "category": "transactions",
       "tags": [
         "Transactions — Property Sales & Leases",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
@@ -9210,120 +9242,6 @@
       "_woodmontClassifiedAt": "2026-11-15T20:09:58.365Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "5218baf3965990973fa20f1c1804d6abdf816afe",
-      "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQTkwxR2l4MEJ0aE44Y0VkdG1ja01pZnpINkg3N2pFNVl4VERtMW1wT05UQkRaTEZpZWVjaDVyenBFczI2WkZ5WEhDUXBxamdzaS10QU1GYjlRNU5aRnJmWnpuZk44SXpIUWVfQW5keXFWN05iYV9fT3JVNkl2cG44Q3RSbDdiSDhoY0J0bFo0SExOQVNkX09CX2FMRVBESVV2SGNEQ0F4cGNzby1tSnJR?oc=5",
-      "title": "Eli Lilly Breaks Ground on $3.5B Pennsylvania Drug Manufacturing Facility - Construction Review",
-      "content_html": "Eli Lilly Breaks Ground on $3.5B Pennsylvania Drug Manufacturing Facility Construction Review",
-      "content_text": "Eli Lilly Breaks Ground on $3.5B Pennsylvania Drug Manufacturing Facility Construction Review",
-      "summary": "Eli Lilly Breaks Ground on $3.5B Pennsylvania Drug Manufacturing Facility Construction Review",
-      "date_published": "2026-11-13T08:51:41.000Z",
-      "date_modified": "2026-11-13T11:24:02.036Z",
-      "image": "https://picsum.photos/seed/3o11u5/640/360",
-      "author": {
-        "name": "Google News Manufacturing NJ/PA/FL"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMirwFBVV95cUxQTkwxR2l4MEJ0aE44Y0VkdG1ja01pZnpINkg3N2pFNVl4VERtMW1wT05UQkRaTEZpZWVjaDVyenBFczI2WkZ5WEhDUXBxamdzaS10QU1GYjlRNU5aRnJmWnpuZk44SXpIUWVfQW5keXFWN05iYV9fT3JVNkl2cG44Q3RSbDdiSDhoY0J0bFo0SExOQVNkX09CX2FMRVBESVV2SGNEQ0F4cGNzby1tSnJR?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "relevant",
-      "tags": [
-        "Relevant — Market Trends & Real Estate News",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "CAP_OVERFLOW",
-      "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
-      "_tier": "C",
-      "_woodmontApprove": true,
-      "_woodmontReason": "Real PA industrial transaction at $3.5B, target region + above threshold (Rule: APPROVE criteria all met)",
-      "_woodmontConfidence": 95,
-      "_woodmontClassifier": "groq",
-      "_woodmontRubricVersion": "2026-10-28-v4",
-      "_woodmontClassifiedAt": "2026-11-16T17:09:50.537Z",
-      "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": true,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "4696daa6d6ce09abddb9d72c3e04b36ae56adc87",
-      "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9Zd3NYNnBZSm1hS2VlTW1NV3piOGp4anZjV3lXWVlKbERkM3J5ZFdBWHN1SUp0UlVaeEJDOXZUV2tvT3NVMzRueDEyd01RelhWajlFZVhNd0pQV29YMmVweHJjOEZqSDFRbk9ndkNYQmgzNGw1U1BzSHFaOWk?oc=5",
-      "title": "600 Ryerson Rd, Lincoln Park, NJ 07035 - Industrial for Lease - LoopNet",
-      "content_html": "600 Ryerson Rd, Lincoln Park, NJ 07035 - Industrial for Lease LoopNet",
-      "content_text": "600 Ryerson Rd, Lincoln Park, NJ 07035 - Industrial for Lease LoopNet",
-      "summary": "600 Ryerson Rd, Lincoln Park, NJ 07035 - Industrial for Lease LoopNet",
-      "date_published": "2026-11-13T08:00:00.000Z",
-      "date_modified": "2026-11-24T01:20:42.303Z",
-      "image": "https://picsum.photos/seed/k0djvj/640/360",
-      "author": {
-        "name": "Google News LoopNet NJ/PA/FL"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMifEFVX3lxTE9Zd3NYNnBZSm1hS2VlTW1NV3piOGp4anZjV3lXWVlKbERkM3J5ZFdBWHN1SUp0UlVaeEJDOXZUV2tvT3NVMzRueDEyd01RelhWajlFZVhNd0pQV29YMmVweHJjOEZqSDFRbk9ndkNYQmgzNGw1U1BzSHFaOWk?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "availabilities",
-      "tags": [
-        "Availabilities — Properties for Sale or Lease",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "AVAIL_LOOPNET_LISTING",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
-      "_woodmontDateValidation": null
-    },
-    {
-      "id": "b4a7b13fe51cfeb4465c031dffdf6c5f4d2b4bf4",
-      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1oSHdwVWNpeUhaTkk4alFWRjRmR2FOOVJhN2ZuVGY3LVZJY3loTWpvZGZPbkowYUc3Q1dTcU1jc2FjSmpoTHhGTUJjRE1PZ2tDTVVZbmlIN0w0TGtZQ0lpelI5aDk1UTl0MW1YYVVfa2liU3JELWhPVQ?oc=5",
-      "title": "201-209 Delsea Dr, Sewell, NJ 08080 - Industrial for Lease - LoopNet",
-      "content_html": "201-209 Delsea Dr, Sewell, NJ 08080 - Industrial for Lease LoopNet",
-      "content_text": "201-209 Delsea Dr, Sewell, NJ 08080 - Industrial for Lease LoopNet",
-      "summary": "201-209 Delsea Dr, Sewell, NJ 08080 - Industrial for Lease LoopNet",
-      "date_published": "2026-11-13T08:00:00.000Z",
-      "date_modified": "2026-11-16T02:40:40.014Z",
-      "image": "https://picsum.photos/seed/f75a78/640/360",
-      "author": {
-        "name": "Google News LoopNet Industrial"
-      },
-      "_source": {
-        "name": "news.google.com",
-        "website": "news.google.com",
-        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1oSHdwVWNpeUhaTkk4alFWRjRmR2FOOVJhN2ZuVGY3LVZJY3loTWpvZGZPbkowYUc3Q1dTcU1jc2FjSmpoTHhGTUJjRE1PZ2tDTVVZbmlIN0w0TGtZQ0lpelI5aDk1UTl0MW1YYVVfa2liU3JELWhPVQ?oc=5",
-        "feedName": "news.google.com"
-      },
-      "category": "availabilities",
-      "tags": [
-        "Availabilities — Properties for Sale or Lease",
-        "news.google.com"
-      ],
-      "_predictedPublish": false,
-      "_predictedReason": "FAILED_PUBLISH_FILTER",
-      "_classificationReason": "AVAIL_LOOPNET_LISTING",
-      "_tier": "C",
-      "_woodmontApprove": null,
-      "_woodmontReason": null,
-      "_woodmontConfidence": null,
-      "_woodmontClassifier": null,
-      "_woodmontRubricVersion": null,
-      "_woodmontClassifiedAt": null,
-      "_woodmontModel": null,
-      "_woodmontModelApprove": null,
       "_woodmontDateValidation": null
     }
   ]
