@@ -23,6 +23,7 @@ import { DealIndex } from '../shared/edition-evidence.js';
 import { isRegionalCrePersonnelMove } from '../server/newsletter-filters.js';
 import { buildIndustrialDrop, buildKeepsForSectionRules, exclusionLogLine } from './industrial-gate.js';
 import { reviewEditorialCandidates, stampPredictedPublish, writeEditorialFeed } from './editorial-review.js';
+import { refreshListings } from './listing-research.js';
 import { enrichNewsletterFacts } from './newsletter-facts.js';
 import { generateRSSXML, generateRawFeed, generateFeedHealthReport } from './feed-generators.js';
 import { isCompletedHeadlineDeal } from '../shared/development-signal.js';
@@ -1145,6 +1146,15 @@ export async function buildStaticRSS(): Promise<void> {
             }
         }
 
+        // Keep evidence separate from feed descriptions so it cannot reset a publication
+        // date, become permanent in the stored feed or survive its verification window.
+        const listingResearch = process.env.SKIP_RSS === 'true' ? null
+            : await refreshListings(DOCS_DIR, rssItems, allItems).catch(() => {
+                log('warn', 'Availability evidence refresh failed. Keeping the previous file.');
+                return { status: 'failed' };
+            });
+        if (listingResearch) log('info', 'Availability evidence', listingResearch);
+
         // Region count summary
         const regionCounts = { NJ: 0, PA: 0, FL: 0, National: 0 };
         for (const item of rssItems) {
@@ -1246,6 +1256,7 @@ export async function buildStaticRSS(): Promise<void> {
             aiDegraded: !editorialReview || editorialReview.failed > 0 || editorialReview.remaining > 0,
             // null on a scraper-only build (SKIP_RSS); the send reads this to flag an outage.
             coverage: feedCoverage ?? null,
+            listingResearch,
         });
         fs.writeFileSync(path.join(DOCS_DIR, 'feed-health.json'), JSON.stringify(feedHealthReport, null, 2), 'utf8');
         log('info', 'Generated docs/feed-health.json', { feedCount: feedHealthReport.feeds.length });

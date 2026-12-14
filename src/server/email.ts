@@ -7,7 +7,7 @@ import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 import { generateDescriptions, createDescriptionBudget } from '../filter/description-generator.js';
 import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial, isWoodmontSubject } from '../shared/region-data.js';
-import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal, sentSignatureNeedsConfirmation, crossDayRepeatConfirmed } from '../shared/url-utils.js';
+import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal, confirmedSignature } from '../shared/url-utils.js';
 import {
     getText, containsAny, isRegionalCrePersonnelMove, isPolitical, isTargetRegion, isNotExcludedRegion, isRoutableRegionalDeal, isIndustrialProperty, hasGeographicFailure,
     applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter,
@@ -477,11 +477,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 // A size-band/region or name-pair signature only nominates a sent story; the
                 // headlines must then show the same property, the same parties with a matching
                 // detail, or the same story (Saddleback vs. a Carteret lease, 2026-12-07).
-                const confirmed = hits.find(s => {
-                    if (!sentSignatureNeedsConfirmation(s)) return true;
-                    const keys = sentSigTitleKeys.get(s);
-                    return !keys?.length || keys.some(k => crossDayRepeatConfirmed(a.title || '', k));
-                });
+                const confirmed = hits.find(s => confirmedSignature(s, a.title || '', sentSigTitleKeys.get(s)));
                 if (confirmed) {
                     console.log(`🔁 Cross-day dedup: "${(a.title||'').substring(0,60)}" matches sent signature`);
                     record('sent_signature');
@@ -748,6 +744,13 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 (items) => applyTransactionFilter(items.filter(a => a.category === 'transactions')), 'transactions', deepRegional);
             deepFill(availabilities, MIN_AVAILABILITIES,
                 (items) => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities')), 'availabilities', deepRegional);
+            // A thin edition can carry a second independently verified offer from this
+            // week. Keep the usual one-item minimum and all normal eligibility checks.
+            if (relevant.length + transactions.length + people.length + availabilities.length < 6) {
+                deepFill(availabilities, Math.min(2, MAX_AVAILABILITIES),
+                    items => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities' && (a as any)._listingEvidence)),
+                    'availabilities', filterArticlesByTimeRange(deepRegional, 7 * 24));
+            }
             deepFill(people, MIN_PEOPLE,
                 (items) => applyPeopleFilter(items.filter(a => a.category === 'people')), 'people', deepRegional);
         }
@@ -1813,9 +1816,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 {
                     sigOf: (it: any) => extractCrossDayDedupSignatures(it.title || '', it.description || (it as any).summary || ''),
                     recentSigs,
-                    confirmedRepeat: (it, sig) => !sentSignatureNeedsConfirmation(sig)
-                        || !sentSigTitleKeys.get(sig)?.length
-                        || !!sentSigTitleKeys.get(sig)?.some(k => crossDayRepeatConfirmed(it.title || '', k)),
+                    confirmedRepeat: (it, sig) => confirmedSignature(sig, it.title || '', sentSigTitleKeys.get(sig)),
                     timing: { lateMinutes, manual: triggerEvent === 'workflow_dispatch' },
                     // Reuse the routing region verdict so the scorer's region-leak agrees with the gate
                     // that admitted the item — a buyer-HQ token in a correctly-routed in-region deal is

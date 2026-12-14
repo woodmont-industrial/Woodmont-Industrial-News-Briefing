@@ -1,3 +1,4 @@
+import { evidenceSource } from '../shared/listing-evidence.js';
 /**
  * Work Newsletter Template - Boss's Preferred Clean Style
  * Simple, professional format with minimal styling
@@ -218,7 +219,7 @@ export function buildWorkBriefing(
             : '';
 
         const evidence = (item as any)._listingEvidence;
-        const evidenceLink = evidence && /^https:\/\/(?:www\.)?(?:cityfeet\.com|colliers\.com|loopnet\.com)\//i.test(evidence)
+        const evidenceLink = evidence && evidenceSource(evidence)
             ? ` <a href="${escapeAttr(safeUrl(evidence))}">Available space</a>` : '';
         return `<li style="margin-bottom: 14px; line-height: 1.5; color: #333;">
             ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${evidenceLink}${actions}

@@ -458,9 +458,9 @@ export function extractCrossDayDedupSignatures(title: string, description?: stri
     // Policy terms are matched as word-START stems (no trailing \b) so "regulations",
     // "lawmakers", "legislation", "approval" etc. all hit. Leading \b avoids substrings.
     if (xstate && /\bdata\s?cent(er|re)s?\b/i.test(text) &&
-        /\b(bill|ban|moratori|regulat|ordinance|zoning|lawmaker|legislat|pause|approv|den(?:y|ies|ied)|reject|board|committee|vote)/i.test(text)) {
+        /\b(bill|(?:hb|sb)\s*\d|ban|moratori|regulat|ordinance|zoning|lawmaker|legislat|pause|approv|den(?:y|ies|ied)|reject|board|committee|vote)/i.test(text)) {
         // A municipal hearing is not the statewide bill, even when both concern zoning.
-        const local = title.match(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) (Township|Borough|County)\b/);
+        const local = !stateBill(title) && title.match(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) (Township|Borough|County)\b/);
         const jurisdiction = local ? '_' + local[0].toLowerCase().replace(/ /g, '-') : '';
         sigs.push(`dcpolicy_${xstate}${jurisdiction}`);
     }
@@ -921,8 +921,27 @@ export function dealEventsSameDeal(a: DealEvent, b: DealEvent): boolean {
  * Named-party signatures that already carry a deal figure or town (reit_, devdeal_, expansion_,
  * priced mna_) and subject signatures keep their current meaning.
  */
+// Legacy state signatures also covered local zoning votes. Match legislation by
+// state unless both headlines identify different numbered bills.
+function stateBill(t: string) {
+    return /\b(?:bills?|legislation|lawmakers?|statehouse|senate|statewide|moratorium|(?:state|pennsylvania|new jersey|florida|pa|nj|fl) (?:law|proposal|rules)|(?:hb|sb|house bill|senate bill)\s*\d+)\b/i.test(t)
+        && (!/\b(?:township|borough|county|municipal|city council)\b/i.test(t)
+            || /\b(?:statewide|legislature|senate|house bill|state lawmakers)\b/i.test(t));
+}
+
+export function confirmedSignature(sig: string, title: string, keys?: string[]): boolean {
+    if (!sentSignatureNeedsConfirmation(sig) || !keys?.length) return true;
+    if (/^dcpolicy_(nj|pa|fl)$/.test(sig) && stateBill(title)) {
+        const bill = (t: string) => t.toLowerCase().replace(/house bill/g, 'hb').replace(/senate bill/g, 'sb')
+            .match(/\b(?:hb|sb)[ -]*\d+\b/)?.[0].replace(/[ -]/g, '');
+        const current = bill(title);
+        return keys.some(k => stateBill(k) && (!current || !bill(k) || current === bill(k)));
+    }
+    return keys.some(k => crossDayRepeatConfirmed(title, k));
+}
+
 export function sentSignatureNeedsConfirmation(sig: string): boolean {
-    return sig.startsWith("dcpolicy_") || /^\d+sf_\d+m_\d+ac_/.test(sig) || /_company-only$/.test(sig);
+    return /^dcpolicy_(nj|pa|fl)$/.test(sig) || /^\d+sf_\d+m_\d+ac_/.test(sig) || /_company-only$/.test(sig);
 }
 
 const KEY_ADDRESS_RE = /\b\d{1,6}\s+(?:[a-z]+\s+){1,5}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|court|ct|way|lane|ln|highway|hwy|pike|parkway|pkwy|place|pl)\b/;
