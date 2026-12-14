@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-11-1500",
-  "generatedAt": "2026-12-11T15:00:30.297Z",
-  "isFriday": true,
+  "runId": "2026-12-14-1300",
+  "generatedAt": "2026-12-14T13:00:37.962Z",
+  "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 270,
-      "inWindow": 6,
-      "regionPass": 6,
+      "loaded": 244,
+      "inWindow": 1,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 3,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 3,
-      "supplyCandidates": 62,
+      "selected": 4,
+      "supplyCandidates": 58,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,31 +36,31 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 4
+        "RUBRIC_SIZE_ONLY_BYPASS": 3
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 3,
+        "tier1_24h": 1,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
+        "tier3_30d_deep": 3,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     },
     "transactions": {
-      "loaded": 270,
+      "loaded": 244,
       "inWindow": 3,
-      "regionPass": 3,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
-      "supplyCandidates": 7,
+      "supplyCandidates": 8,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -81,13 +81,12 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
-        "tier2_48h_72h": 0,
+        "tier1_24h": 0,
+        "tier2_48h_72h": 1,
         "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
@@ -96,15 +95,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 270,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 244,
+      "inWindow": 2,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 52,
+      "supplyCandidates": 51,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -116,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 3,
+        "SECTION_RULE_FAILED": 2,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -141,7 +140,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 270,
+      "loaded": 244,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -187,7 +186,7 @@
     }
   },
   "perFeedBySection": {
-    "Google News Data Centers NJ/PA/FL": {
+    "bisnow.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -201,7 +200,7 @@
         "people": 0
       }
     },
-    "Google News Tampa Industrial": {
+    "globest.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -219,17 +218,17 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 1,
+      "selected": 2,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 1,
+        "relevant": 2,
         "transactions": 0,
         "availabilities": 0,
         "people": 0
       }
     },
-    "Google News Real Deal Industrial": {
+    "commercialobserver.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -245,23 +244,23 @@
     }
   },
   "weekInReview": {
-    "totalCandidates": 5,
-    "afterAgeFilter": 5,
-    "afterDedup": 5,
-    "selected": 5,
+    "totalCandidates": 0,
+    "afterAgeFilter": 0,
+    "afterDedup": 0,
+    "selected": 0,
     "windowDays": 7
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 69,
-    "outOf10": 6.9,
+    "score": 61,
+    "outOf10": 6.1,
     "grade": "D",
-    "itemCount": 4,
-    "operationalScore": 69,
+    "itemCount": 5,
+    "operationalScore": 61,
     "operationalGrade": "D",
-    "editorialQualityScore": 77,
-    "editorialGrade": "C",
-    "coverageSupplyScore": 28,
+    "editorialQualityScore": 64,
+    "editorialGrade": "D",
+    "coverageSupplyScore": 35,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
@@ -271,46 +270,40 @@
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 8.5,
-      "freshness": 25,
-      "regional": 21.3,
+      "coverage": 10.5,
+      "freshness": 16.8,
+      "regional": 17,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 4,
-      "deep": 0,
+      "fresh": 2,
+      "deep": 3,
       "reserve": 0
     },
     "delivery": {
-      "score": 93,
+      "score": 100,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
-      "stories": 4,
+      "stories": 5,
       "sectionsFilled": 2,
-      "thin": true
+      "thin": false
     },
     "penalties": [
       {
-        "type": "late_delivery",
-        "points": 7,
-        "detail": "Delivered ~121 min past the 8:00 AM ET target"
-      },
-      {
-        "type": "thin_edition",
-        "points": 6,
-        "detail": "Only 4 stories shipped (under 5); capped at 69"
+        "type": "weak_item",
+        "points": 3,
+        "detail": "Borderline / off-topic: \"Modular Data Center Firm Nears $2B Valuation In \""
       }
     ],
     "notes": [
       "Empty — fresh supply rejected by section gates (quality): availabilities",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people",
-      "Thin edition: 4 stories across 2 of 4 sections"
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
     ],
     "feedCoverage": {
       "status": "ok",
-      "successfulSources": 198,
+      "successfulSources": 197,
       "enabledSources": 198
     }
   },
@@ -322,8 +315,44 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 102,
+    "crossDayPoolRepeatsSuppressed": 93,
     "audit": [
+      {
+        "id": "c0ea33f4cf5b0cc4a0a77d29078e3695cf962def",
+        "title": "Pennsylvania Proposal Ties Data Center Zoning to Grid Access - MyChesCo",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
+        "id": "088b0be4b9302748fdff3b4f137fc78f1e45cbd1",
+        "title": "CoreWeave Joins 193 MW Florida Data Center Project - CommercialSearch",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "9131a9ede818124dbbad6cba6ec490f383295ab2",
+        "title": "Top deals: Sagard sells Pembroke Pines warehouse for $74M - The Real Deal",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "caad4faf02d7afbd3b2002a48bbaa67f35e10f84",
+        "title": "Best Real Estate Deals: Top Tampa Bay industrial deals of 2026 - The Business Journals",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "fa426c621c71adbe2f0bf8a1fe07480255eda495",
+        "title": "Novartis Selects Winter Park for New Radioligand Therapy Manufacturing Facility - Orlando Economic Partnership",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "56e8535bb5bcf87e3207b0de72753a3555b61a8e",
+        "title": "Industrial Real Estate Outlook 2027: What Assets Win? - Bisnow",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "bc99cebcf7c9025ced57a82ac2eead163b43f5bf",
         "title": "Former Newark Anheuser Busch Facility To Become Logistics Hub - News12 | New Jersey",
@@ -843,84 +872,6 @@
       {
         "id": "443c4595f7f117d2c6530849ff5bd2108d35f926",
         "title": "J.G. Petrucci Nears Completion of 216,000 SF Cold Storage Project in Bethlehem, Pennsylvania - REBusinessOnline",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "d40f76635309f56ed27aaed90ca448bdd0cf36e4",
-        "title": "Real estate investor plans 100K-square-foot warehouse project in Lakewood Ranch - The Business Journals",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5218baf3965990973fa20f1c1804d6abdf816afe",
-        "title": "Eli Lilly Breaks Ground on $3.5B Pennsylvania Drug Manufacturing Facility - Construction Review",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "e833cf0aeca3c2f2e66dc2958bbddd2bcfac890e",
-        "title": "Industrial Vacancy Falls for the First Time Since 2022 as Newer Warehouses Lead the Way",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "e890300bad5af39afa9ac2a814331d6cf3d60eb1",
-        "title": "Nvidia Lost Its Dealmaker. 6 Ways Jensen Huang's Exit Could Hit Data Centers, CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "760883f26beb4f9b4d8d490e716938d022d8bc15",
-        "title": "The Importance of a Unified Language for AI Development in CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "b78cf26080a5da429956cd6be44e07e0e563d2fe",
-        "title": "Crow Holdings, PGIM break ground on first of four buildings at 3.7 million sq. ft. logistics campus in Logan Township - ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "851fc61619aea737830922c56850231ea3404d32",
-        "title": "Inside a Dauphin County data center as Pennsylvania communities battle AI development - FOX43",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "fa426c621c71adbe2f0bf8a1fe07480255eda495",
-        "title": "Novartis Selects Winter Park for New Radioligand Therapy Manufacturing Facility - Orlando Economic Partnership",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "72293551e9b2e03c4f30b40d71d3bf483d37e334",
-        "title": "Creation Building $65M Spec Tampa Warehouse Facility - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "4991378aa373686c6c77daf44adb24b77efee2ef",
-        "title": "Macroeconomics Complicate Recalibration of Northeast Industrial Investment Sales Market - REBusinessOnline",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "56f17f3e7a4a757aa2068e1269ff1c0245d06136",
-        "title": "Florida Logistics Center Expands to Nearly 580 Acres at Key I-4/I-95 Logistics Hub - CBRE Deutschland",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "008748a7ce5953497e78d0c677404d004ebf07e0",
-        "title": "New Jersey moves closer to banning secret data center deals - W.Media",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5d29d844e60912f3db26456054c5a46f404074ef",
-        "title": "Prologis Says Industrial Rents Must Rise 27% Before New Construction Makes Sense",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
