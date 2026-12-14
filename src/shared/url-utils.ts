@@ -459,7 +459,10 @@ export function extractCrossDayDedupSignatures(title: string, description?: stri
     // "lawmakers", "legislation", "approval" etc. all hit. Leading \b avoids substrings.
     if (xstate && /\bdata\s?cent(er|re)s?\b/i.test(text) &&
         /\b(bill|ban|moratori|regulat|ordinance|zoning|lawmaker|legislat|pause|approv|den(?:y|ies|ied)|reject|board|committee|vote)/i.test(text)) {
-        sigs.push(`dcpolicy_${xstate}`);
+        // A municipal hearing is not the statewide bill, even when both concern zoning.
+        const local = title.match(/\b([A-Z][a-z]+(?: [A-Z][a-z]+)?) (Township|Borough|County)\b/);
+        const jurisdiction = local ? '_' + local[0].toLowerCase().replace(/ /g, '-') : '';
+        sigs.push(`dcpolicy_${xstate}${jurisdiction}`);
     }
 
     // (C) Corporate expansion/investment + lead entity + $ + state — same company's
@@ -564,7 +567,7 @@ const ENTITY_MARKET_MAP: Record<string, string> = {
     'bethlehem': 'bethlehem', 'easton': 'easton', 'harrisburg': 'harrisburg', 'lancaster': 'lancaster',
     'reading': 'reading', 'pittsburgh': 'pittsburgh', 'scranton': 'scranton', 'wilkes-barre': 'wilkes-barre',
     // FL municipalities
-    'fort lauderdale': 'fort-lauderdale', 'west palm': 'west-palm', 'boca raton': 'boca-raton',
+    'pembroke pines': 'pembroke-pines', 'fort lauderdale': 'fort-lauderdale', 'west palm': 'west-palm', 'boca raton': 'boca-raton',
     'miami': 'miami', 'doral': 'doral', 'hialeah': 'hialeah', 'medley': 'medley', 'pompano': 'pompano',
     'orlando': 'orlando', 'tampa': 'tampa', 'jacksonville': 'jacksonville', 'ocala': 'ocala', 'winter haven': 'winter-haven',
 };
@@ -919,7 +922,7 @@ export function dealEventsSameDeal(a: DealEvent, b: DealEvent): boolean {
  * priced mna_) and subject signatures keep their current meaning.
  */
 export function sentSignatureNeedsConfirmation(sig: string): boolean {
-    return /^\d+sf_\d+m_\d+ac_/.test(sig) || /_company-only$/.test(sig);
+    return sig.startsWith("dcpolicy_") || /^\d+sf_\d+m_\d+ac_/.test(sig) || /_company-only$/.test(sig);
 }
 
 const KEY_ADDRESS_RE = /\b\d{1,6}\s+(?:[a-z]+\s+){1,5}(?:street|st|road|rd|avenue|ave|drive|dr|boulevard|blvd|court|ct|way|lane|ln|highway|hwy|pike|parkway|pkwy|place|pl)\b/;
@@ -945,6 +948,13 @@ function keyFacts(key: string): KeyFacts {
         event: dealEventClass(key),
         lead,
     };
+}
+
+export function sharedSaleLocation(text: string, sent: string): boolean {
+    const previous = keyFacts(sent);
+    const current = keyFacts(text.toLowerCase());
+    if (previous.address && current.address && previous.address !== current.address) return false;
+    return [...previous.towns].some(t => current.towns.has(t));
 }
 
 /**

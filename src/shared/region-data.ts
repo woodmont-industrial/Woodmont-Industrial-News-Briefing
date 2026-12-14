@@ -430,6 +430,13 @@ export function isWoodmontSubject(title: string): boolean {
     return WOODMONT_LEADS_RE.test(t) || (WOODMONT_INDUSTRIAL_RE.test(t) && WOODMONT_EVENT_RE.test(t));
 }
 
+// Deal wording that corroborates a bare "industrial" (verbs, asset nouns, a price or a size)
+const INDUSTRIAL_DEAL_WORDING_RE = /\b(sells?|selling|buys?|buying|bought|pays|paid|acquires?|acquiring|acquisitions?|purchases?|purchased|leased|inks|signs|lands|trades|campus(?:es)?|parks?|complex(?:es)?|yards?|outdoor\s+storage)\b|\$\s?\d|\b\d[\d,.]*\s*(?:k|m)?\s*(?:sf|msf|ksf)\b/;
+// An industrial line of business in a people headline ("Vice President of Industrial Services")
+const INDUSTRIAL_ROLE_RE = /\bindustrial\s+(?:services|brokerage|team|group|leasing|growth|division|practice|capital\s+markets|sales|advisory|agency|properties|real\s+estate|investments?|acquisitions?|development|platform|specialist|broker|director|lead(?:er)?)\b/;
+/** An industrial asset named outright, as opposed to general CRE vocabulary such as "REIT". */
+export const STRONG_INDUSTRIAL_ASSET_RE = /\b(warehouses?|logistics|distribution|fulfillment|manufacturing|cold\s+storage|industrial|flex\s+space|commercial\s+flex|industrial\s+flex|last[ -]?mile|cross[ -]?dock|loading\s+dock|truck\s+terminal|\bios\b|outdoor\s+storage)\b/i;
+
 export function isStrictlyIndustrial(text: string): boolean {
     const lower = text.toLowerCase();
 
@@ -454,7 +461,7 @@ export function isStrictlyIndustrial(text: string): boolean {
     // warehouse/industrial building that merely CONTAINS office area eligible: those carry
     // warehouse/industrial/logistics/etc., so office-led is overridden. Bare "industrial" is
     // included so LoopNet-style "Industrial for Lease … 2,000 SF office" listings still pass.
-    const hasStrongIndustrialAsset = /\b(warehouses?|logistics|distribution|fulfillment|manufacturing|cold\s+storage|industrial|flex\s+space|commercial\s+flex|industrial\s+flex|last[ -]?mile|cross[ -]?dock|loading\s+dock|truck\s+terminal|\bios\b|outdoor\s+storage)\b/i.test(lower);
+    const hasStrongIndustrialAsset = STRONG_INDUSTRIAL_ASSET_RE.test(lower);
     if (OFFICE_LED_RE.test(lower) && !hasStrongIndustrialAsset) return false;
 
     // FIRST: If it has non-industrial keywords → reject immediately
@@ -496,8 +503,18 @@ export function isStrictlyIndustrial(text: string): boolean {
             !CORE_INDUSTRIAL.filter(kw => kw !== 'industrial').some(kw => lower.includes(kw));
         if (industrialOnly) {
             const hasCRESignal = /\b(warehouses?|leases?|sold|acquired|sq\.?\s*ft|square\s*feet|acres|propert(?:y|ies)|buildings?|facilit(?:y|ies)|sites?|developments?|tenants?|portfolios?|zoning|assets?|markets?|reports?|sectors?|demand|outlook|recovery|real\s*estate|investors?|investments?|rents?|cap\s*rate|occupancy|ops|operations|leaders|users|space)\b/i.test(lower);
-            if (!hasCRESignal) return false;
+            // 2026-12-07: deal headlines say "sells", "buys", "pays", "campus", "business park" or
+            // give a price or size, and Google News items carry only the headline. Industrial
+            // brokerage/investment roles ("VP of Industrial Services") are the People section's
+            // industrial evidence. 30-day corpus check: see PR.
+            const hasDealOrRoleSignal = INDUSTRIAL_DEAL_WORDING_RE.test(lower) || INDUSTRIAL_ROLE_RE.test(lower);
+            if (!hasCRESignal && !hasDealOrRoleSignal) return false;
         }
+        return true;
+    }
+    // Industrial outdoor storage written as "IOS" has no core keyword; Apple's iOS shares the
+    // token, so it needs a deal or property word beside it.
+    if (/\bios\b/.test(lower) && /\b(sales?|sells?|sold|buys?|bought|acquires?|acquired|acquisition|portfolio|sites?|yards?|acres?|lease[sd]?|propert(?:y|ies)|facilit(?:y|ies)|truck\s+(?:parking|terminal))\b|\$\s?\d/.test(lower)) {
         return true;
     }
 
@@ -731,6 +748,7 @@ export const APPROVED_DOMAINS = [
     'inboundlogistics.com', 'ttnews.com',
     'logisticsviewpoints.com', 'commercialobserver.com', 'roi-nj.com',
     'njspotlightnews.org', 'connect.media', 'constructiondive.com',
+    'springtwpberks.org',
     'naikeystone.com', 'naiplatform.com', 'prologis.com', 'retaildive.com',
     'prnewswire.com', 'globenewswire.com', 'businesswire.com',
     'joc.com', 'loopnet.com', 'propertyshark.com', 'commercialsearch.com',

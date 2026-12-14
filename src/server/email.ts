@@ -27,6 +27,7 @@ import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVer
 import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
+import { rewordedReport } from '../shared/edition-evidence.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
 
 /** Sent-state signatures: deal metrics plus the occupier subject key, written and checked alike */
@@ -492,7 +493,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             // signature (e.g. "Florida … data center development" across 5 sources / 3 days).
             if (sentTitleKeys.size > 0) {
                 const tk = normalizeTitleKey(a.title || '');
-                if (tk.length >= 25 && sentTitleKeys.has(tk)) {
+                if (tk.length >= 25 && (sentTitleKeys.has(tk) || [...sentTitleKeys].some(k =>
+                    rewordedReport(a.title || '', a.description || '', k)))) {
                     console.log(`🔁 Cross-day title dedup: "${(a.title||'').substring(0,60)}" matches a headline sent in last 30d`);
                     record('sent_title');
                     return true;
@@ -552,6 +554,10 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         }
         console.log(`🎯 Regional filter (NJ, PA, FL): ${recentArticles.length} → ${regionalArticles.length}`);
 
+        // Personnel moves are scarce. Use the same seven-day pool for diagnostics and selection.
+        recentArticles = recentArticles.filter(a => a.category !== 'people').concat(
+            filterArticlesByTimeRange(articles, 7 * 24).filter(a => a.category === 'people'));
+        regionalArticles = recentArticles.filter(isTargetRegion);
         // Diagnostics: capture funnel counters for each section
         for (const sec of ['relevant', 'transactions', 'availabilities', 'people'] as Section[]) {
             diag.recordStage(sec, 'inWindow', recentArticles.filter(a => a.category === sec).length);
@@ -1667,7 +1673,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const stale = [...relevant, ...transactions, ...availabilities, ...people].filter(a => !fresh(a));
             for (const a of stale) console.log(`🗓️  Age contract removed (older than ${BACKFILL_MAX_AGE_DAYS} days): "${(a.title || '').substring(0, 60)}"`);
             relevant = relevant.filter(fresh); transactions = transactions.filter(fresh);
-            availabilities = availabilities.filter(fresh); people = people.filter(fresh);
+            availabilities = availabilities.filter(fresh); people = people.filter(a =>
+                manualIds.has(a.id || a.link) || filterArticlesByTimeRange([a], 7 * 24).length > 0);
         }
         const listings = transactions.filter(a => newsletterCategory(a) === 'availabilities');
         transactions = transactions.filter(a => newsletterCategory(a) !== 'availabilities');
@@ -1804,6 +1811,9 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 {
                     sigOf: (it: any) => extractCrossDayDedupSignatures(it.title || '', it.description || (it as any).summary || ''),
                     recentSigs,
+                    confirmedRepeat: (it, sig) => !sentSignatureNeedsConfirmation(sig)
+                        || !sentSigTitleKeys.get(sig)?.length
+                        || !!sentSigTitleKeys.get(sig)?.some(k => crossDayRepeatConfirmed(it.title || '', k)),
                     timing: { lateMinutes, manual: triggerEvent === 'workflow_dispatch' },
                     // Reuse the routing region verdict so the scorer's region-leak agrees with the gate
                     // that admitted the item — a buyer-HQ token in a correctly-routed in-region deal is

@@ -217,8 +217,11 @@ export function buildWorkBriefing(
             ? ` <a href="${escapeAttr(trackUrl)}" style="color: #10b981; text-decoration: none;">[Track]</a> <a href="${escapeAttr(ignoreUrl)}" style="color: #dc2626; text-decoration: none;">[Ignore]</a>`
             : '';
 
+        const evidence = (item as any)._listingEvidence;
+        const evidenceLink = evidence && /^https:\/\/(?:www\.)?(?:cityfeet\.com|colliers\.com|loopnet\.com)\//i.test(evidence)
+            ? ` <a href="${escapeAttr(safeUrl(evidence))}">Available space</a>` : '';
         return `<li style="margin-bottom: 14px; line-height: 1.5; color: #333;">
-            ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${actions}
+            ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${evidenceLink}${actions}
         </li>`;
     };
 
@@ -276,29 +279,29 @@ export function buildWorkBriefing(
 
 
 
-        <!-- Relevant Articles -->
+        ${relevant.length ? `<!-- Relevant Articles -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Relevant Articles
         </h2>
-        ${renderSection(relevant, WORK_NEWSLETTER_LIMITS.relevant)}
+        ${renderSection(relevant, WORK_NEWSLETTER_LIMITS.relevant)}` : ''}
 
-        <!-- Transactions -->
+        ${transactions.length ? `<!-- Transactions -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Transactions
         </h2>
-        ${renderSection(transactions, WORK_NEWSLETTER_LIMITS.transactions)}
+        ${renderSection(transactions, WORK_NEWSLETTER_LIMITS.transactions)}` : ''}
 
-        <!-- Availabilities -->
+        ${availabilities.length ? `<!-- Availabilities -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Availabilities
         </h2>
-        ${renderSection(availabilities, WORK_NEWSLETTER_LIMITS.availabilities)}
+        ${renderSection(availabilities, WORK_NEWSLETTER_LIMITS.availabilities)}` : ''}
 
-        <!-- People News -->
+        ${people.length ? `<!-- People News -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             People News
         </h2>
-        ${renderSection(people, WORK_NEWSLETTER_LIMITS.people)}
+        ${renderSection(people, WORK_NEWSLETTER_LIMITS.people)}` : ''}
 
         ${weekInReviewHtml}
 

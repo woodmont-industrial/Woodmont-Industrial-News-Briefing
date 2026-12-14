@@ -1,3 +1,4 @@
+import { withListingEvidence } from '../shared/listing-evidence.js';
 /**
  * Shared newsletter filtering logic — used by all newsletter variants.
  * Consolidates duplicated filter functions from email.ts into one place.
@@ -24,13 +25,13 @@ import {
     RELEVANT_KEYWORDS, PEOPLE_ACTION_KEYWORDS, INDUSTRIAL_CONTEXT_KEYWORDS,
     TRANSACTION_ACTION_WORDS, APPROVAL_KEYWORDS, EXCLUDE_FROM_PEOPLE,
     APPROVED_DOMAINS, REGIONAL_SOURCES, BROKERAGE_SOURCES,
-    isStrictlyIndustrial, OUT_OF_MARKET_KEYWORDS,
+    isStrictlyIndustrial, STRONG_INDUSTRIAL_ASSET_RE, OUT_OF_MARKET_KEYWORDS,
     hasWrongPropertyType, hasStrongIndustrialOverride, isMarketingListingEvent, isWoodmontSubject
 } from '../shared/region-data.js';
 
 /** Count the same bounded geographic phrases used by the final email gate. */
 function countRegionMatches(text: string): [number, number] {
-    const excludes = MAJOR_EXCLUDE_REGIONS.reduce((n,r) => n + (text.split(r).length - 1),0);
+    const excludes = MAJOR_EXCLUDE_REGIONS.reduce((n,r) => n + ((/^, [A-Z]{2}$/.test(r) ? (text.match(new RegExp(r + '\\b', 'g')) || []).length : text.split(r).length - 1)),0);
     return [newsletterTargetCount(text), excludes];
 }
 
@@ -206,6 +207,11 @@ export function hasGeographicFailure(article: NormalizedItem): { fails: boolean;
             return { fails: true, reason: 'PRIMARY_LOCATION_NON_TARGET' };
         }
     }
+    // Passive sale headlines can name only the buyer's home region.
+    const soldTo = /\bsold\b[^,;]{0,60}?\bto\s+(?:an?\s+)?(?:new jersey|pennsylvania|florida|nj|pa|fl)(?:-based)?\s+(?:real estate|investment|investor|buyer|firm|group|company|developer)\b/i.exec(title);
+    if (soldTo && !segmentHasTarget(title.slice(0, soldTo.index)) && !hasVerifiedTargetProperty(article)) {
+        return { fails: true, reason: 'PRIMARY_LOCATION_NON_TARGET' };
+    }
     // Same shape for a site search: "Florida company seeks property in South Bend" names the
     // searcher's home, not the property. Limited to a sought property/site/space, so
     // "Miami landlord seeks tenants" is untouched.
@@ -317,7 +323,7 @@ export function isNotExcludedRegion(article: NormalizedItem): boolean {
     if (hasGeographicFailure(article).fails) return false;
 
     const [geoTargetCount, excludeCount] = countRegionMatches(text);
-    const extraExcludeCount = EXCLUDE_CITIES_EXTRA.reduce((count, r) => count + (text.split(r).length - 1), 0);
+    const extraExcludeCount = EXCLUDE_CITIES_EXTRA.reduce((count, r) => count + ((/^, [A-Z]{2}$/.test(r) ? (text.match(new RegExp(r + '\\b', 'g')) || []).length : text.split(r).length - 1)), 0);
     const totalExclude = excludeCount + extraExcludeCount;
 
     // If mentions excluded region(s) but no target region → block
@@ -403,8 +409,13 @@ function passesWoodmontRubric(article: NormalizedItem, diag: DiagnosticContext |
 }
 
 /** Relevant's editorial policy is independent of optional diagnostic labels. */
+function isCorporateFunding(title: string): boolean {
+    return /\b(?:funding round|series [a-z] (?:funding|round|financing)|venture capital|valuation.*capital raise|capital raise.*valuation)\b/i.test(title)
+        && !/\b(?:construction loan|project financing|refinanc(?:e|ing)|mortgage)\b/i.test(title);
+}
+
 export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: DiagnosticContext): boolean {
-    if (isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
+    if (isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
         || dcVerdictOf(article) === 'reject-oor') {
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
         return false;
@@ -496,6 +507,12 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     if (!isTargetRegion(article) || isPolitical(text)) return false;
     if (hasWrongPropertyType(text) && !hasStrongIndustrialOverride(text)) return false;
     if (!isIndustrialProperty(text)) return false;
+    // isIndustrialProperty passes general CRE terms such as "REIT", so a deal routed here must also
+    // name an industrial asset (2026-12-10: "Flagship REIT ... $5 Million Purchase Of Lake Erie-Area
+    // Community", a residential community, shipped in Relevant on the size-only bypass).
+    // A plain building or facility still counts: hasWrongPropertyType above has already ruled out
+    // office, retail and housing ("Terreno buys 18,000 sq. ft. Carlstadt facility" must stay).
+    if (!STRONG_INDUSTRIAL_ASSET_RE.test(text) && !/\b(?:facilit(?:y|ies)|buildings?|data\s+cent(?:er|re)s?)\b/i.test(text)) return false;
     // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
     // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
@@ -655,7 +672,7 @@ function hasIndustrialContextForPeople(text: string): boolean {
  * Hanson, Cushman & Wakefield and JLL). All four must hold: a named person, a confirmed move, a CRE
  * firm or role, and an NJ/PA/FL tie (target-region text or a regional publisher).
  */
-const CRE_FIRMS = 'CBRE|JLL|Jones\\s+Lang|Cushman|Colliers|Newmark|NAI|Avison\\s+Young|Marcus\\s*&\\s*Millichap|Lee\\s*&\\s*Associates|Savills|Transwestern|Kidder\\s+Mathews|Bergman|Kislak|Binswanger|SIOR|Woodmont';
+const CRE_FIRMS = 'Velocity\\s+Venture\\s+Partners|Petrucci|Saddleback\\s+Real\\s+Estate|CBRE|JLL|Jones\\s+Lang|Cushman|Colliers|Newmark|NAI|Avison\\s+Young|Marcus\\s*&\\s*Millichap|Lee\\s*&\\s*Associates|Savills|Transwestern|Kidder\\s+Mathews|Bergman|Kislak|Binswanger|SIOR|Woodmont';
 // "Real estate" alone is not enough: it matched "hot real estate market" and a state commission seat.
 const CRE_FIRM_OR_ROLE_RE = new RegExp(`\\b(?:${CRE_FIRMS}|brokerage|broker|commercial\\s+real\\s+estate|CRE|industrial|leasing|capital\\s+markets|acquisitions|asset\\s+management)\\b`, 'i');
 const CRE_FIRM_NAME_RE = new RegExp(`^(?:${CRE_FIRMS})$`, 'i');
@@ -666,6 +683,7 @@ const NOT_A_PERSON_RE = /^(?:Broker|Firm|Company|Team|Group|Office|Partners|Asso
 const REGIONAL_PUBLISHER_RE = /\s[-–—|]\s*(?:Real Estate NJ|ROI-NJ|NJBIZ|Philadelphia Business Journal|South Florida Business Journal|Tampa Bay Business Journal|Jacksonville Business Journal|Orlando Business Journal|Lehigh Valley Business|Commercial Observer)\s*$/i;
 export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
     const title = article.title || '';
+    if (/\b(?:hospital|bank|healthcare|medical center|university|software)\b/i.test(title)) return false;
     const mover = NAMED_MOVER_RE.exec(title)?.[0].split(/\s+/)[0].replace(/['’]s$/, '');
     const hired = HIRES_NAMED_RE.exec(title)?.[0].split(/\s+/).pop();
     // A firm being hired ("Newmark hired to lease …") or a place ("Dallas") is not a person.
@@ -1128,6 +1146,13 @@ export function loadArticlesFromFeed(): { articles: NormalizedItem[]; feedPath: 
 
     const feedData = JSON.parse(fs.readFileSync(feedPath, 'utf-8'));
     let articles = mapFeedItemsToArticles(feedData.items || []);
+    const evidence = path.join(docsDir, 'listing-evidence.json');
+    if (fs.existsSync(evidence)) {
+        try {
+            const rows = JSON.parse(fs.readFileSync(evidence, 'utf8'));
+            if (Array.isArray(rows)) articles = articles.map(a => withListingEvidence(a, rows));
+        } catch { console.warn('Listing evidence unavailable. Original listings retained.'); }
+    }
 
     // Filter out user-excluded articles
     const excluded = loadExcludedArticles(docsDir);
@@ -1495,7 +1520,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
-    if (isNonStoryArtifact(a.title || '')) return 'non-story';
+    if (isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
     const url = (a.link || (a as any).url || '').toLowerCase();
     const source = (a.source || (a as any)._source?.website || '').toLowerCase();

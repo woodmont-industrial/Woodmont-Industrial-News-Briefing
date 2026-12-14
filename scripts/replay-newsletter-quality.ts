@@ -101,7 +101,11 @@ async function main(){
             // two older Florida stories that used to fill those slots (Lake County warehouse-park
             // zoning, 20 days old; Orlando Q3 market report, 21 days old) are excluded and six fresh
             // stories (2-6 days old) render instead.
-            assert.equal(after.sections.relevant.length,6,'the corrected November 2 stored-input replay renders six eligible Relevant articles');
+            assert.equal(after.sections.relevant.length,7,'the November 2 replay also recovers the district approval');
+            assert.ok(after.sections.relevant.includes('78ccd5c481456be44fe02bb9ee24dce2ddd0198b'),
+                'a PA district approval is distinct from prior zoning challenges and moratorium news');
+            assert.ok(!after.renderedIds.includes('a20e4935d98407eb22ff0d0174ca86a4adf84c11'),
+                'the second version of the same district approval stays out');
             for (const id of ['c022d1cdf98fce4e8ab53f6eccb3621e5626cae6','044a94a71c7956123a1902259cb7c76e72c3cba8'])
                 assert.ok(!after.renderedIds.includes(id),'stories older than the 14-day backfill limit stay out');
             assert.equal(after.articleCount,after.renderedIds.length,'every counted article is visible');
