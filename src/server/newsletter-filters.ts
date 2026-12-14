@@ -1,3 +1,4 @@
+import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
 /**
  * Shared newsletter filtering logic — used by all newsletter variants.
@@ -454,6 +455,19 @@ export function applyStrictFilter(items: NormalizedItem[], keywords: string[], s
     return filtered;
 }
 
+// A new lease and a renewal can fill one property together. Its area does
+// not establish either tenant's footprint. Require a publisher-stated unit.
+const MIXED_LEASE = /\b(?:new\s+)?lease\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|plus\s+)(?:a\s+)?(?:lease\s+)?renewal\b/i;
+function hasIndividualLease(article: NormalizedItem): boolean {
+    const evidence = (newsletterFactFields(article)._newsletterFacts as { evidence?: string[] } | undefined)?.evidence || [];
+    const text = [article.description || '', ...evidence].join(' ');
+    const units = /\b[\d,]+(?:\.\d+)?\s*k?[ -]*(?:sf|sq\.?\s*ft\.?|square[ -](?:feet|foot))\s+(?:new\s+)?(?:lease|renewal)\b/gi;
+    return [...text.matchAll(units)].some(m => {
+        const prefix = text.slice(0, m.index).trimEnd();
+        return !/\b(?:total|combined|totaling|aggregate|across|up to)$/i.test(prefix) && meetsDealThreshold(m[0]).meetsSF;
+    });
+}
+
 export function applyTransactionFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
         if (isNonStoryArtifact(article.title || '') || isConstructionAnnouncement(article)) {
@@ -476,6 +490,10 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
         // the SF threshold so neither can re-admit it. Completed deals are excluded inside the helper.
         if (isMarketingListingEvent(article.title || '', { headline: true }) || isMarketingListingEvent(text)) {
             if (diag) diag.recordReject('transactions', 'LISTING_EVENT_NOT_DEAL');
+            return false;
+        }
+        if (MIXED_LEASE.test(article.title || '') && !hasIndividualLease(article)) {
+            if (diag) diag.recordReject('transactions', 'SECTION_RULE_FAILED');
             return false;
         }
         // Project approvals/zoning are ALWAYS relevant (no threshold needed)
@@ -516,6 +534,7 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
     // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
+    if (MIXED_LEASE.test(title) && /\b(?:secures?|signs?|executes?|inks?|completes?)\b/i.test(title)) return true;
     return isCompletedHeadlineDeal(title)
         || PROPERTY_ADDITION_RE.test(title)
         || /\b(?:lands?|secures?|obtains?)\b.{0,65}\b(?:loan|financing)\b/i.test(title)
@@ -685,7 +704,9 @@ export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
     const title = article.title || '';
     if (/\b(?:hospital|bank|healthcare|medical center|university|software)\b/i.test(title)) return false;
     const mover = NAMED_MOVER_RE.exec(title)?.[0].split(/\s+/)[0].replace(/['’]s$/, '');
-    const hired = HIRES_NAMED_RE.exec(title)?.[0].split(/\s+/).pop();
+    // "Adds [town] industrial building" describes an asset, not a new employee.
+    const addsProperty = /\badds\s+(?:[\w.’'-]+\s+){0,5}(?:(?:industrial|logistics|distribution)\s+(?:building|facility|park|center|property|portfolio)|warehouse)\b/i.test(title);
+    const hired = addsProperty ? undefined : HIRES_NAMED_RE.exec(title)?.[0].split(/\s+/).pop();
     // A firm being hired ("Newmark hired to lease …") or a place ("Dallas") is not a person.
     const isPerson = (token?: string) => !!token && !NOT_A_PERSON_RE.test(token) && !CRE_FIRM_NAME_RE.test(token)
         && !hasNewsletterTargetRegion(token) && !hasExplicitNonTargetCity(token);
@@ -1096,7 +1117,10 @@ export function mapFeedItemsToArticles(feedItems: any[]): NormalizedItem[] {
         description: a.content_text || a.content_html || a.description || a.summary || '',
         source: a._source?.name || a.source || '',
         publisher: a._source?.website || a.publisher || '',
-    }));
+    })).map(item => {
+        const location = publisherLocation(item);
+        return location ? { ...item, description: location } : item;
+    });
 }
 
 /** Re-route old reserve entries before section minima and caps are applied. */
@@ -1527,6 +1551,8 @@ export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSectio
 
     if (dcVerdictOf(a) === 'reject-oor') return 'DC out-of-region project';
     if (isDcExceptionItem(a) && section !== 'Relevant') return 'DC exception outside Relevant';
+    if (/\b(?:stages?|staging|parks?|parking|stores?|storing)\b.{0,55}\b(?:vehicles?|suvs?|cars?|buses|trucks?)\b/i.test(a.title || '')
+        && /\b(?:summit|motorcade|events?|parade|vips?|festival)\b/i.test(a.title || '') && !MATERIAL_RE.test(a.title || '')) return 'non-story';
     if (isRoutineIncident(a.title || '')) return 'routine emergency incident';
     if (isJobAd(a.title || '') && !isRegionalCrePersonnelMove(a)) return 'job ad';
     if (!isStrictlyIndustrial(text) && !isWoodmontSubject(a.title || '')

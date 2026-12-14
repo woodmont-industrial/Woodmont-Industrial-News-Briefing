@@ -1153,7 +1153,14 @@ export async function buildStaticRSS(): Promise<void> {
                 log('warn', 'Availability evidence refresh failed. Keeping the previous file.');
                 return { status: 'failed' };
             });
-        if (listingResearch) log('info', 'Availability evidence', listingResearch);
+        if (listingResearch) {
+            log('info', 'Availability evidence', listingResearch);
+            if ('status' in listingResearch || listingResearch.broker === 'unavailable') {
+                const message = 'Industrial listing verification unavailable. Check feed-health.json for unverified offers.';
+                log('warn', message);
+                if (process.env.GITHUB_ACTIONS) console.log('::warning title=Availability coverage::' + message);
+            }
+        }
 
         // Region count summary
         const regionCounts = { NJ: 0, PA: 0, FL: 0, National: 0 };
@@ -1203,6 +1210,10 @@ export async function buildStaticRSS(): Promise<void> {
         try {
             editorialReview = await reviewEditorialCandidates(rssItems);
             log('info', 'Woodmont LLM classification complete', editorialReview);
+            if (process.env.GITHUB_ACTIONS && editorialReview.remaining > editorialReview.candidates / 2) {
+                console.log('::warning title=Editorial review degraded::' + editorialReview.classified
+                    + ' of ' + editorialReview.candidates + ' candidates reviewed. Check provider availability in feed health.');
+            }
         } catch (e) {
             log('warn', 'Woodmont LLM classification failed: ' + (e as Error).message);
         }

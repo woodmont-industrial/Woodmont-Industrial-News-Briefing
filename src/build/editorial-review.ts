@@ -1,7 +1,7 @@
 import * as fs from 'node:fs';
 import type { NormalizedItem } from '../types/index.js';
-import { RELEVANT_KEYWORDS } from '../shared/region-data.js';
-import { applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter, isRoutableRegionalDeal } from '../server/newsletter-filters.js';
+import { RELEVANT_KEYWORDS, isWoodmontSubject } from '../shared/region-data.js';
+import { isTargetRegion, applyStrictFilter, applyTransactionFilter, applyAvailabilityFilter, applyPeopleFilter, isRoutableRegionalDeal } from '../server/newsletter-filters.js';
 import { classifyWoodmontBatch, type EditorialReviewOptions } from '../filter/llm-classifier.js';
 import { WOODMONT_RUBRIC_VERSION } from '../filter/woodmont-rubric.js';
 import { newsletterCategory } from '../shared/development-signal.js';
@@ -13,7 +13,7 @@ import { generateJSONFeed } from './feed-generators.js';
  * copies never replace the originals; a failed call keeps the stored verdict.
  * Include uncapped candidates because backfill and the local-deal router use them.
  */
-export function getEditorialReviewCandidates(items: NormalizedItem[]): NormalizedItem[] {
+export function getEditorialReviewCandidates(items: NormalizedItem[], asOf = Date.now()): NormalizedItem[] {
     const neutral = items.map(item => ({ ...item, category: newsletterCategory(item), _woodmontApprove: undefined }));
     const byCategory = (category: string) => neutral.filter(item => item.category === category);
     const eligible = new Set([
@@ -23,7 +23,17 @@ export function getEditorialReviewCandidates(items: NormalizedItem[]): Normalize
         ...applyAvailabilityFilter(byCategory('availabilities')),
         ...applyPeopleFilter(byCategory('people')),
     ]);
-    return items.filter((_, index) => eligible.has(neutral[index])).sort((a, b) => {
+    // Spend limited review calls on current company and regional stories first.
+    // This changes ordering only. Ineligible items and existing verdicts stay intact.
+    const priority = new Map<NormalizedItem, number>();
+    const candidates = items.filter((_, index) => eligible.has(neutral[index]));
+    for (const item of candidates) {
+        const age = asOf - Date.parse(item.pubDate);
+        const recent = age >= 0 && age <= 72 * 3600000;
+        const company = age >= 0 && age <= 7 * 86400000 && isWoodmontSubject(item.title);
+        priority.set(item, company ? 0 : recent && isTargetRegion(item) ? 1 : recent ? 2 : 3);
+    }
+    return candidates.sort((a, b) => {
         // Never-reviewed articles first: they are the next send's candidates, and a backlog of
         // legacy re-reviews that keep failing must not starve them (2026-11-13: 9 of 11 sent
         // articles had no verdict while the budget went to 36 of 215 older items).
@@ -34,7 +44,7 @@ export function getEditorialReviewCandidates(items: NormalizedItem[]): Normalize
         const date = (item: NormalizedItem) => Date.parse(item.pubDate || (item as any).date_published || '') || 0;
         // Correct legacy rejections before spending the budget on approvals.
         const rejected = (item: NormalizedItem) => (item as any)._woodmontApprove === false ? 0 : 1;
-        return unreviewed(a) - unreviewed(b) || aCurrent - bCurrent || rejected(a) - rejected(b) || date(b) - date(a);
+        return unreviewed(a) - unreviewed(b) || priority.get(a)! - priority.get(b)! || aCurrent - bCurrent || rejected(a) - rejected(b) || date(b) - date(a);
     });
 }
 
@@ -71,7 +81,7 @@ export async function reviewEditorialCandidates(items: NormalizedItem[], options
     maxConcurrent?: number; batchDelayMs?: number; budgetMs?: number;
 } = {}) {
     for (const item of items) item.category = newsletterCategory(item);
-    const candidates = getEditorialReviewCandidates(items);
+    const candidates = getEditorialReviewCandidates(items, options.asOf?.getTime());
     const result = await classifyWoodmontBatch(candidates, options.maxConcurrent ?? 3,
         options.batchDelayMs ?? 1000, options.budgetMs ?? 4 * 60 * 1000, options);
     return { ...result, candidates: candidates.length,
