@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-14-1300",
-  "generatedAt": "2026-12-14T13:00:37.962Z",
+  "runId": "2026-12-15-1315",
+  "generatedAt": "2026-12-15T13:15:30.189Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 244,
-      "inWindow": 1,
-      "regionPass": 1,
+      "loaded": 287,
+      "inWindow": 4,
+      "regionPass": 4,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 4,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 4,
-      "supplyCandidates": 58,
+      "selected": 5,
+      "supplyCandidates": 77,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -35,14 +35,13 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "RUBRIC_SIZE_ONLY_BYPASS": 3
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 3,
+        "tier1_24h": 2,
+        "tier2_48h_72h": 3,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -50,15 +49,15 @@
       "underfillReason": null
     },
     "transactions": {
-      "loaded": 244,
-      "inWindow": 3,
-      "regionPass": 2,
+      "loaded": 287,
+      "inWindow": 4,
+      "regionPass": 3,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 8,
+      "selected": 2,
+      "supplyCandidates": 12,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -70,7 +69,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 1,
         "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -85,9 +84,9 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 0,
+        "tier1_24h": 1,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -95,15 +94,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 244,
-      "inWindow": 2,
-      "regionPass": 2,
+      "loaded": 287,
+      "inWindow": 0,
+      "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 51,
+      "selected": 1,
+      "supplyCandidates": 60,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -115,7 +114,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 2,
+        "SECTION_RULE_FAILED": 0,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -132,15 +131,15 @@
       "tierFill": {
         "tier1_24h": 0,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     },
     "people": {
-      "loaded": 244,
+      "loaded": 287,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -148,7 +147,7 @@
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 1,
+      "supplyCandidates": 2,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -186,17 +185,17 @@
     }
   },
   "perFeedBySection": {
-    "bisnow.com": {
+    "news.google.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 1,
+      "selected": 5,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 1,
-        "transactions": 0,
-        "availabilities": 0,
+        "relevant": 3,
+        "transactions": 1,
+        "availabilities": 1,
         "people": 0
       }
     },
@@ -214,21 +213,21 @@
         "people": 0
       }
     },
-    "news.google.com": {
+    "commercialobserver.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 2,
+      "selected": 1,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 2,
+        "relevant": 1,
         "transactions": 0,
         "availabilities": 0,
         "people": 0
       }
     },
-    "commercialobserver.com": {
+    "Google News Palm Beach County FL": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -252,32 +251,32 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 61,
-    "outOf10": 6.1,
-    "grade": "D",
-    "itemCount": 5,
-    "operationalScore": 61,
-    "operationalGrade": "D",
-    "editorialQualityScore": 64,
-    "editorialGrade": "D",
-    "coverageSupplyScore": 35,
+    "score": 75,
+    "outOf10": 7.5,
+    "grade": "C",
+    "itemCount": 8,
+    "operationalScore": 75,
+    "operationalGrade": "C",
+    "editorialQualityScore": 80,
+    "editorialGrade": "B",
+    "coverageSupplyScore": 63,
     "supplyStatus": {
       "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "QUALITY_REJECTED",
+      "availabilities": "FILLED",
       "people": "NO_FRESH_SUPPLY"
     },
-    "sectionsFilled": 2,
+    "sectionsFilled": 3,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 10.5,
-      "freshness": 16.8,
-      "regional": 17,
+      "coverage": 19,
+      "freshness": 20.5,
+      "regional": 18.8,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 2,
-      "deep": 3,
+      "fresh": 6,
+      "deep": 2,
       "reserve": 0
     },
     "delivery": {
@@ -286,25 +285,24 @@
     },
     "supply": "Rich",
     "edition": {
-      "stories": 5,
-      "sectionsFilled": 2,
+      "stories": 8,
+      "sectionsFilled": 3,
       "thin": false
     },
     "penalties": [
       {
         "type": "weak_item",
         "points": 3,
-        "detail": "Borderline / off-topic: \"Modular Data Center Firm Nears $2B Valuation In \""
+        "detail": "Borderline / off-topic: \"Finalized Fed Capital Requirements Could Slow Ba\""
       }
     ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities",
       "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
     ],
     "feedCoverage": {
       "status": "ok",
-      "successfulSources": 197,
-      "enabledSources": 198
+      "successfulSources": 200,
+      "enabledSources": 201
     }
   },
   "logicImpact": {
@@ -318,10 +316,16 @@
     "crossDayPoolRepeatsSuppressed": 93,
     "audit": [
       {
-        "id": "c0ea33f4cf5b0cc4a0a77d29078e3695cf962def",
-        "title": "Pennsylvania Proposal Ties Data Center Zoning to Grid Access - MyChesCo",
+        "id": "b49491061287929df33ca76867a9d5467b838623",
+        "title": "Industrial Tenants Are Adding Inland Space Without Leaving the Coasts",
         "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
+        "reason": "sent_id"
+      },
+      {
+        "id": "39a0c3ba6350b977cecd878f09a1041d243d543c",
+        "title": "Apollo Buys South Florida Distribution Center for $74M",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
       },
       {
         "id": "088b0be4b9302748fdff3b4f137fc78f1e45cbd1",
@@ -342,8 +346,20 @@
         "reason": "sent_id"
       },
       {
+        "id": "021ed3ef7e502b9c263b6aa2e30b57aff814b5b8",
+        "title": "CoreWeave proposes a 192.5 MW Florida data center - NeoTeo",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "fa426c621c71adbe2f0bf8a1fe07480255eda495",
         "title": "Novartis Selects Winter Park for New Radioligand Therapy Manufacturing Facility - Orlando Economic Partnership",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "ffb695a9340d41eff3230deb44d78ba78ad4d3f9",
+        "title": "Modular Data Center Firm Nears $2B Valuation In Latest Capital Raise",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -406,6 +422,12 @@
         "title": "Tru Arrow-Chase Properties Partners Acquires Light Industrial Building in Tampa Market - StreetInsider",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "ac7dc4815781704b9757b0eb6f0ba17cfa7d7b19",
+        "title": "Tru Arrow-Chase Properties Partners Acquires Light Industrial Building in Tampa Market - PR Newswire",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
       },
       {
         "id": "cdeff7e978f7bf7cbb4de02f1bbcac182134ebac",
@@ -484,6 +506,12 @@
         "title": "East Coast Warehouse & Distribution Acquires Assets of P. Judge & Sons Trucking and Port Elizabeth Terminal & Warehouse ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_signature"
+      },
+      {
+        "id": "a16551520d2f89fff8971d8c20476dbdec650acd",
+        "title": "1740 Route 34, Wall Township, NJ 07719 - Industrial for Lease - LoopNet",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
       },
       {
         "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
@@ -604,12 +632,6 @@
         "title": "Miami Industrial Pipeline Grows, Rents Climb - CommercialSearch",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
-      },
-      {
-        "id": "178ea9b9f6961e96ae8afd302c5a5d661d392806",
-        "title": "Assembly Committee advances bill to address transparency on data center development - ROI-NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
       },
       {
         "id": "edf672d56102a082d29cd8f45e88f719ff428396",
@@ -848,30 +870,6 @@
       {
         "id": "0aba00d057183364e9c5c120808f309aadd70a99",
         "title": "3-alarm fire damages manufacturing facility in Morris County; no injuries reported - WRNJ Radio",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "cf8aa81339f476babe2de56dc1a0a8dd2c320449",
-        "title": "Perryman, Acutec plan western Pennsylvania manufacturing expansions - The Business Journals",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "e42110f5dda73644a12b27179c51525ac81a4e68",
-        "title": "Waymo Reportedly Planning 200K SF South Philly Warehouse",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "6c2a6dbb825d15778c875eec1a41483dd27fc41a",
-        "title": "News | Higher fuel costs could shift the math for Philadelphia industrial tenants - CoStar",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "443c4595f7f117d2c6530849ff5bd2108d35f926",
-        "title": "J.G. Petrucci Nears Completion of 216,000 SF Cold Storage Project in Bethlehem, Pennsylvania - REBusinessOnline",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
