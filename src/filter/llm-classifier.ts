@@ -94,11 +94,14 @@ async function requestReviews(group: Candidate[], system: string, run: ReviewRun
     for (const provider of run.providers) {
         if (Date.now() >= run.deadline) break;
         if ((run.unavailableUntil.get(provider.name) || 0) > Date.now() || isProviderDisabled(provider.name)) continue;
+        const remainingMs = run.deadline - Date.now();
+        if (remainingMs <= 0) break;
+        const signal = AbortSignal.timeout(Math.min(15_000, remainingMs));
         try {
             run.result.requests++;
             const response = await fetch(provider.url, {
                 method: 'POST',
-                signal: AbortSignal.timeout(Math.max(1, Math.min(15_000, run.deadline - Date.now()))),
+                signal,
                 headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + provider.apiKey },
                 body: JSON.stringify({
                     ...completionModelOptions(provider),
@@ -158,6 +161,9 @@ async function requestReviews(group: Candidate[], system: string, run: ReviewRun
             if (reviews.size) return reviews;
         } catch (error) {
             // Do not print exception messages: an upstream library can include request credentials.
+            // A deadline timer can fire just before the next wall-clock millisecond.
+            // Distinguish this from a provider timing out on its own 15s cap.
+            if (signal.aborted && remainingMs <= 15_000) run.result.budgetExhausted = true;
             const name = (error as Error)?.name;
             recordFailure(run, provider, name === 'TimeoutError' || name === 'AbortError' ? 'timeout' : 'network-or-response');
             run.unavailableUntil.set(provider.name, Date.now() + 30_000);
@@ -275,7 +281,7 @@ export async function classifyWoodmontBatch(
     cache.save();
     result.coveragePct = Math.round(1000 * result.classified / items.length) / 10;
     result.deferred = items.length - result.processed;
-    result.budgetExhausted = result.deferred > 0 && Date.now() >= run.deadline;
+    result.budgetExhausted = result.deferred > 0 && (result.budgetExhausted || Date.now() >= run.deadline);
     console.log('[Woodmont LLM] Review coverage: ' + JSON.stringify(result));
     if (result.failed || result.deferred) console.warn('[Woodmont LLM] Incomplete editorial review; existing verdicts preserved.');
     return result;

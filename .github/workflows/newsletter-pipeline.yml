@@ -33,6 +33,7 @@ on:
 permissions:
   contents: write
   actions: write
+  issues: write # Maintain one review health alert
 
 jobs:
   newsletter-pipeline:
@@ -141,7 +142,9 @@ jobs:
         if: steps.dedup.outputs.skip != 'true' && inputs.skip_scrapers != 'true'
         run: |
           echo "🕷️ Step 1: Running scrapers..."
+          echo "SCRAPER_START=$(date +%s)" >> "$GITHUB_ENV"
           SKIP_RSS=true npm run build-static
+          cp docs/feed-health.json "$RUNNER_TEMP/scraper-health.json" || echo "::warning::Missing scraper review metrics"
           echo "✅ Scraper build complete"
         env:
           NODE_ENV: production
@@ -169,6 +172,7 @@ jobs:
         if: steps.dedup.outputs.skip != 'true'
         run: |
           echo "📰 Step 3: Running RSS build..."
+          echo "FINAL_START=$(date +%s)" >> "$GITHUB_ENV"
           SKIP_SCRAPERS=true npm run build-static
           echo "✅ RSS build complete"
         env:
@@ -180,6 +184,17 @@ jobs:
           CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         timeout-minutes: 15
+
+      - name: Track editorial coverage and provider health
+        if: steps.dedup.outputs.skip != 'true'
+        continue-on-error: true
+        timeout-minutes: 1
+        uses: actions/github-script@v7
+        env:
+          SCRAPED: ${{ steps.scrapers.outcome }}
+        with:
+          script: |
+            await require('./.github/scripts/review-health.cjs').run({github, context, core});
 
       # Private photo-lookup diagnostics (publisher hosts and failure counts). Kept out of
       # docs/, which is the public Pages site.
