@@ -126,6 +126,15 @@ jobs:
           key: newsletter-facts-${{ github.ref_name }}-${{ github.run_id }}
           restore-keys: newsletter-facts-${{ github.ref_name }}-
 
+      - name: Restore editorial decisions for overlapping builds
+        uses: actions/cache@v4
+        if: steps.dedup.outputs.skip != 'true'
+        continue-on-error: true
+        with:
+          path: .cache/editorial-decisions.json
+          key: editorial-v1-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: editorial-v1-${{ github.ref_name }}-
+
       # === STEP 1: SCRAPER BUILD ===
       - name: "Step 1: Run scrapers"
         id: scrapers
@@ -136,6 +145,8 @@ jobs:
           echo "✅ Scraper build complete"
         env:
           NODE_ENV: production
+          EDITORIAL_BATCH_SIZE: ${{ vars.EDITORIAL_BATCH_SIZE || '10' }}
+          EDITORIAL_CACHE_FILE: .cache/editorial-decisions.json
           SKIP_RSS: 'true'
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
@@ -162,6 +173,8 @@ jobs:
           echo "✅ RSS build complete"
         env:
           NODE_ENV: production
+          EDITORIAL_BATCH_SIZE: ${{ vars.EDITORIAL_BATCH_SIZE || '10' }}
+          EDITORIAL_CACHE_FILE: .cache/editorial-decisions.json
           SKIP_SCRAPERS: 'true'
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
