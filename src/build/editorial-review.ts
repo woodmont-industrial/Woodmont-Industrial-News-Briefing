@@ -83,7 +83,11 @@ export async function reviewEditorialCandidates(items: NormalizedItem[], options
     for (const item of items) item.category = newsletterCategory(item);
     const candidates = getEditorialReviewCandidates(items, options.asOf?.getTime());
     const result = await classifyWoodmontBatch(candidates, options.maxConcurrent ?? 3,
-        options.batchDelayMs ?? 1000, options.budgetMs ?? 4 * 60 * 1000, options);
+        options.batchDelayMs ?? 1000, options.budgetMs ?? 4 * 60 * 1000, {
+            batchSize: Number(process.env.EDITORIAL_BATCH_SIZE),
+            cacheFile: process.env.EDITORIAL_CACHE_FILE,
+            ...options,
+        });
     return { ...result, candidates: candidates.length,
         rubricVersion: options.rubric?.version ?? WOODMONT_RUBRIC_VERSION,
         remaining: candidates.length - result.classified };
