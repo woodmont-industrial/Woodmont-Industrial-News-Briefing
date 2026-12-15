@@ -266,6 +266,7 @@ jobs:
       - run: node --import tsx src/server/november-13-send-regressions.test.ts
       - run: node --import tsx src/build/newsletter-facts.test.ts
       - run: node --import tsx src/filter/editorial-review.test.ts
+      - run: node .github/scripts/review-health.test.cjs
       - run: node --import tsx src/filter/editorial-batch.test.ts
       - run: node --import tsx src/filter/editorial-resilience.test.ts
       - run: node --import tsx src/filter/description-generation.test.ts

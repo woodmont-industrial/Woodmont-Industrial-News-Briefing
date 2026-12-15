@@ -1,0 +1,5 @@
+dateET,runId,attempt,phase,completedUTC,candidates,reviewed,coveragePct,freshReviews,cacheHits,approved,rejected,failed,deferred,requests,singleRetries,budgetExhausted,providerErrors,status
+2026-12-15,49520090102,1,scraper,2026-12-15T10:42:31.527Z,149,16,10.7,16,0,2,14,16,117,,,false,Cerebras:http-402 x2 | Groq:http-429 x16,low
+2026-12-15,49520090102,1,final,2026-12-15T10:49:05.996Z,186,21,11.3,21,0,7,14,29,136,,,true,Cerebras:http-402 x2 | Groq:http-429 x28 | Groq:timeout x1,low
+2026-12-15,49540346059,1,scraper,2026-12-15T12:37:43.408Z,187,11,5.9,11,0,6,5,13,163,,,false,Cerebras:http-402 x2 | Groq:http-429 x13,low
+2026-12-15,49540346059,1,final,2026-12-15T12:44:27.722Z,189,11,5.8,11,0,8,3,13,165,,,false,Cerebras:http-402 x2 | Groq:http-429 x13,low
