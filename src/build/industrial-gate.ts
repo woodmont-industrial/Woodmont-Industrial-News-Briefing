@@ -23,7 +23,12 @@ export type BuildIndustrialDrop = 'non-industrial' | 'people fluff, no industria
  */
 export function buildKeepsForSectionRules(item: NormalizedItem): boolean {
     const title = item.title || '';
-    return isWoodmontSubject(title) || isRegionalCrePersonnelMove(item);
+    // Keep ownership transitions in a regional CRE publication for review.
+    // The final industrial requirement still needs independent asset evidence.
+    const ownership = /\b(?:assumes|takes|acquires) (?:full|sole|majority) ownership\b/i.test(title)
+        && /\b(?:development|redevelopment|real estate|industrial)\b/i.test(title.split(/\s[-–—|]\s/)[0])
+        && /\s[-–—|]\s(?:Real Estate NJ|ROI-NJ|NJBIZ)$/i.test(title);
+    return ownership || isWoodmontSubject(title) || isRegionalCrePersonnelMove(item);
 }
 
 /** `upperText` is the build's uppercased classification text (title + description, publisher removed). */

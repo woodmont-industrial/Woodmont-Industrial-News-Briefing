@@ -250,5 +250,33 @@ import { buildWorkBriefing } from './newsletter-work.js';
     assert.equal(withListingEvidence(listing, [{ ...row, title: 'Other' }], now), listing);
     const html = buildWorkBriefing([], [], [verified], [], 'Review');
     assert.ok(html.includes('Available space') && html.includes('15,360 SF'));
-    assert.ok(!html.includes('People News') && !html.includes('No updated information'));
+    for (const heading of ['Relevant Articles', 'Transactions', 'Availabilities', 'People News']) {
+        assert.equal(html.split('<!-- ' + heading + ' -->').length, 2);
+    }
+    assert.equal(html.split('Not available today.').length - 1, 3);
+    assert.equal(buildWorkBriefing([], [], [], [], 'Review').split('Not available today.').length - 1, 4);
+}
+
+import { publisherCorrections } from '../shared/publisher-corrections.js';
+import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
+{
+    const hire = publisherCorrections(item('CenterPoint taps Columbus as senior vice president of development in east region - Real Estate NJ'));
+    assert.ok(isRegionalCrePersonnelMove(hire));
+    assert.equal(buildIndustrialDrop(hire, hire.title.toUpperCase()), null);
+    assert.equal(finalGateBlockReason(hire, 'People', new Set()), null);
+    assert.ok(!isRegionalCrePersonnelMove(item('CenterPoint taps Columbus as senior vice president in Dallas')));
+    const owner = publisherCorrections(item('Example Smith assumes full ownership of namesake firm, marks new chapter focused on development and capital partnerships - Real Estate NJ', {category:'relevant',description:'New Jersey industrial warehouse developer'}));
+    assert.equal(buildIndustrialDrop(owner, (owner.title + ' ' + owner.description).toUpperCase()), null);
+    assert.equal(reCategorizeRelevantAsPeople([owner], []).relevant.length, 1);
+    const sale = item('United Brothers Development CEO acquires Southside warehouse for $1M - The Business Journals', {category:'transactions'});
+    assert.ok(isRoutableRegionalDeal(publisherCorrections(sale)));
+    assert.equal(publisherCorrections({...sale, link:'https://example.com/'}).description, undefined);
+    const stale = item('New Sanford Advanced Manufacturing Logistics Center Fully Leased on Day One - Orlando Economic Partnership', {pubDate:'2026-12-11'});
+    assert.equal(publisherCorrections(stale).pubDate, '2026-05-06');
+    assert.equal(publisherCorrections({...stale, pubDate:'2025-12-01'}).pubDate, '2025-12-01');
+    const prior = 'example sells lehigh valley warehouse to fluidstack for 163m';
+    const report = 'Lehigh Valley building projected to be a data center is sold for nearly $163 million';
+    assert.ok(rewordedReport(report, 'Fluidstack purchased the warehouse', prior));
+    assert.ok(!rewordedReport(report, 'Another buyer purchased the warehouse', prior));
+    assert.equal(finalGateBlockReason(item('Interview on the debt and equity markets in CRE'), 'Relevant', new Set()), 'non-story');
 }

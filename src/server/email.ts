@@ -900,7 +900,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 const reservePath = path.join(docsDir, 'preferences', 'reserve-pool.json');
                 if (fs.existsSync(reservePath)) {
                     const reserve = prepareNewsletterReservePool(JSON.parse(fs.readFileSync(reservePath, 'utf-8')));
-                    const pool: any[] = reserve.sections?.relevant || [];
+                    const pool: any[] = [...(reserve.sections?.relevant || [])].sort((a, b) => Number(isTargetRegion(b)) - Number(isTargetRegion(a)));
                     const before = relevant.length;
                     for (const r of pool) {
                         if (editionTotal() >= TARGET_MIN_TOTAL || relevant.length >= MAX_PER_SECTION) break;
@@ -1137,7 +1137,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         const sortByScore = (articles: NormalizedItem[]) => {
             return articles.sort((a, b) => scoreArticle(b) - scoreArticle(a));
         };
-        relevant = sortByScore(relevant);
+        relevant = sortByScore(relevant).sort((a, b) => Number(isTargetRegion(b)) - Number(isTargetRegion(a)));
         transactions = sortByScore(transactions);
         availabilities = sortByScore(availabilities);
         people = sortByScore(people);
@@ -1562,7 +1562,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         }
 
         // Sort by deal size then date
-        relevant.sort(sortByDealThenDate);
+        relevant.sort((a, b) => Number(isTargetRegion(b)) - Number(isTargetRegion(a)) || sortByDealThenDate(a, b));
         transactions.sort(sortByDealThenDate);
         availabilities.sort(sortByDealThenDate);
 
@@ -1744,6 +1744,21 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 diag.recordFeedCandidate(feed, 'selected', undefined, section);
             }
         };
+        // Mentions are diagnostic leads only. A state mention cannot qualify an article.
+        const selected = [...relevant, ...transactions, ...availabilities, ...people];
+        const recentPool = filterArticlesByTimeRange(articles, 72);
+        for (const [state, pattern] of Object.entries({
+            NJ: /\b(?:NJ|New Jersey|Passaic|Bayonne|Edison|Saddle Brook|Carteret|Secaucus|Parsippany)\b/i,
+            PA: /\b(?:PA|Pennsylvania|Lehigh Valley|Philadelphia|Allentown|Bethlehem|Harrisburg)\b/i,
+            FL: /\b(?:FL|Florida|Tampa|Miami|Orlando|Jacksonville|Pompano Beach|Broward|Palm Beach)\b/i,
+        })) {
+            const mentions = (a: NormalizedItem) => pattern.test((a.title || '').replace(/\s[-–—|]\s[^|–—]+$/, '')
+                + ' ' + (a.description || '').replace(/Real Estate NJ/gi, ''));
+            const candidates = recentPool.filter(mentions).length;
+            const printed = selected.filter(mentions).length;
+            const line = 'Regional mentions ' + state + ' | 72h feed ' + candidates + ' | edition ' + printed;
+            console.log(candidates && !printed ? '::warning::' + line : line);
+        }
         recordSelectedFeed(relevant, 'relevant');
         recordSelectedFeed(transactions, 'transactions');
         recordSelectedFeed(availabilities, 'availabilities');

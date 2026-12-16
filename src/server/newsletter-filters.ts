@@ -1,3 +1,4 @@
+import { publisherCorrections } from '../shared/publisher-corrections.js';
 import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
 /**
@@ -410,13 +411,19 @@ function passesWoodmontRubric(article: NormalizedItem, diag: DiagnosticContext |
 }
 
 /** Relevant's editorial policy is independent of optional diagnostic labels. */
+function generalFinanceInterview(a: NormalizedItem): boolean {
+    return /\b(?:debt and equity|equity and debt|capital markets)\b/i.test(a.title || '')
+        && /\b(?:on the|Q&A|interview)\b/i.test(a.title || '')
+        && !STRONG_INDUSTRIAL_ASSET_RE.test(a.title || '') && !isTargetRegion(a);
+}
+
 function isCorporateFunding(title: string): boolean {
     return /\b(?:funding round|series [a-z] (?:funding|round|financing)|venture capital|valuation.*capital raise|capital raise.*valuation)\b/i.test(title)
         && !/\b(?:construction loan|project financing|refinanc(?:e|ing)|mortgage)\b/i.test(title);
 }
 
 export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: DiagnosticContext): boolean {
-    if (isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
+    if (generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
         || dcVerdictOf(article) === 'reject-oor') {
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
         return false;
@@ -691,7 +698,7 @@ function hasIndustrialContextForPeople(text: string): boolean {
  * Hanson, Cushman & Wakefield and JLL). All four must hold: a named person, a confirmed move, a CRE
  * firm or role, and an NJ/PA/FL tie (target-region text or a regional publisher).
  */
-const CRE_FIRMS = 'Velocity\\s+Venture\\s+Partners|Petrucci|Saddleback\\s+Real\\s+Estate|CBRE|JLL|Jones\\s+Lang|Cushman|Colliers|Newmark|NAI|Avison\\s+Young|Marcus\\s*&\\s*Millichap|Lee\\s*&\\s*Associates|Savills|Transwestern|Kidder\\s+Mathews|Bergman|Kislak|Binswanger|SIOR|Woodmont';
+const CRE_FIRMS = 'CenterPoint|Velocity\\s+Venture\\s+Partners|Petrucci|Saddleback\\s+Real\\s+Estate|CBRE|JLL|Jones\\s+Lang|Cushman|Colliers|Newmark|NAI|Avison\\s+Young|Marcus\\s*&\\s*Millichap|Lee\\s*&\\s*Associates|Savills|Transwestern|Kidder\\s+Mathews|Bergman|Kislak|Binswanger|SIOR|Woodmont';
 // "Real estate" alone is not enough: it matched "hot real estate market" and a state commission seat.
 const CRE_FIRM_OR_ROLE_RE = new RegExp(`\\b(?:${CRE_FIRMS}|brokerage|broker|commercial\\s+real\\s+estate|CRE|industrial|leasing|capital\\s+markets|acquisitions|asset\\s+management)\\b`, 'i');
 const CRE_FIRM_NAME_RE = new RegExp(`^(?:${CRE_FIRMS})$`, 'i');
@@ -710,10 +717,15 @@ export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
     // A firm being hired ("Newmark hired to lease …") or a place ("Dallas") is not a person.
     const isPerson = (token?: string) => !!token && !NOT_A_PERSON_RE.test(token) && !CRE_FIRM_NAME_RE.test(token)
         && !hasNewsletterTargetRegion(token) && !hasExplicitNonTargetCity(token);
-    const named = isPersonnelJoin(title) || isPerson(mover) || isPerson(hired);
+    // A surname can also be a city. Require explicit appointment grammar,
+    // an executive title and a separate regional anchor for that interpretation.
+    const appointment = /\b(?:taps|hires|appoints|names)\s+([A-Z][a-z'’-]+)\s+as\s+(?:senior |executive )?(?:vice president|director|president|CEO|COO|CFO|VP)\b/.exec(title);
+    const locationText = appointment ? title.replace(appointment[0], ' ') : title;
+    const named = (!!appointment && !NOT_A_PERSON_RE.test(appointment[1]) && !CRE_FIRM_NAME_RE.test(appointment[1])
+        && hasNewsletterTargetRegion(article.description || '') && !hasExplicitNonTargetCity(article.description || '')) || isPersonnelJoin(title) || isPerson(mover) || isPerson(hired);
     if (!named) return false;
     // A roundup that also covers another market is not a regional move.
-    if (hasExplicitNonTargetCity(title) || countRegionMatches(title.toUpperCase())[1] > 0) return false;
+    if (hasExplicitNonTargetCity(locationText) || countRegionMatches(locationText.toUpperCase())[1] > 0) return false;
     // Judge the headline without its publisher suffix: "- Real Estate NJ" is not a CRE role.
     const headline = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
     if (!CRE_FIRM_OR_ROLE_RE.test(`${headline} ${article.description || ''}`)) return false;
@@ -721,9 +733,13 @@ export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
         || /\b(?:re-nj|roi-nj|njbiz)\.com\b/i.test((article as any).url || article.link || '');
 }
 
+function ownershipChange(title: string): boolean {
+    return /\b(?:assumes|takes|acquires) (?:full|sole|majority) ownership\b/i.test(title);
+}
+
 export function applyPeopleFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
-        if (!passesWoodmontRubric(article, diag, 'people')) return false;
+        if (ownershipChange(article.title || '') || !passesWoodmontRubric(article, diag, 'people')) return false;
         const text = getText(article);
         const url = ((article as any).url || article.link || '').toLowerCase();
         if (isPolitical(text)) { if (diag) diag.recordReject('people', 'POLITICAL_CONTENT'); return false; }
@@ -783,6 +799,7 @@ export function reCategorizeRelevantAsPeople(
     const keptTransactions: NormalizedItem[] = [];
 
     const rescueArticle = (article: NormalizedItem): boolean => {
+        if (ownershipChange(article.title || '')) return false;
         const text = getText(article);
         if (containsAny(text, EXCLUDE_FROM_PEOPLE)) return false;
         // Gated: ambiguous corporate verbs (award/recognized/honored) only count with a
@@ -1117,7 +1134,7 @@ export function mapFeedItemsToArticles(feedItems: any[]): NormalizedItem[] {
         description: a.content_text || a.content_html || a.description || a.summary || '',
         source: a._source?.name || a.source || '',
         publisher: a._source?.website || a.publisher || '',
-    })).map(item => {
+    })).map(publisherCorrections).map(item => {
         const location = publisherLocation(item);
         return location ? { ...item, description: location } : item;
     });
@@ -1544,7 +1561,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
-    if (isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
+    if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
     const url = (a.link || (a as any).url || '').toLowerCase();
     const source = (a.source || (a as any)._source?.website || '').toLowerCase();
