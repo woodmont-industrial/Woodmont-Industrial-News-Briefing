@@ -235,7 +235,7 @@ jobs:
                   } catch (e) { core.warning('Could not dispatch the coverage rebuild: ' + e.message); }
                   core.setOutput('skip', 'true');
                   console.log(`HOLD — degraded feed coverage: ${covText}. ` + (dispatched
-                    ? 'Dispatched one rebuild; its completion re-runs this send.' : 'Rebuild dispatch FAILED.'));
+                    ? 'Dispatched one rebuild; the rebuild requests this send when it finishes.' : 'Rebuild dispatch FAILED.'));
                   await alert(`⚠️ The ${todayNYStr()} build was degraded: ${covText}.\n\n`
                     + (dispatched
                       ? 'The newsletter is **held**. One rebuild was dispatched; if it recovers, the send runs automatically when it finishes.'
