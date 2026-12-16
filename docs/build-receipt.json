@@ -1,14 +1,17 @@
 {
   "buildDate": "2026-12-16",
-  "completedAt": "2026-12-16T06:35:34.184Z",
-  "trigger": "schedule",
-  "runId": "49734010720",
+  "completedAt": "2026-12-16T12:50:55.739Z",
+  "trigger": "repository_dispatch",
+  "runId": "49796977569",
   "success": true,
   "coverage": {
-    "status": "ok",
-    "successfulSources": 201,
+    "status": "degraded",
+    "successfulSources": 18,
     "enabledSources": 201,
-    "failuresByHostStatus": {}
+    "failuresByHostStatus": {
+      "news.google.com skipped-host-backoff": 173,
+      "news.google.com 503": 10
+    }
   },
   "coverageRetry": false
 }
