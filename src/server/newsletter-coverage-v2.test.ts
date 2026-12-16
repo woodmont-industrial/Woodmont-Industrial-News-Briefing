@@ -18,7 +18,7 @@ import { isWoodmontSubject, isStrictlyIndustrial } from '../shared/region-data.j
 import {
     applyPeopleFilter, isRegionalCrePersonnelMove, isRoutableRegionalDeal, isTargetRegion,
     finalGateBlockReason, loadArchivedSends, saveSentArticles, loadSentArticles,
-    withinBackfillAge, normalizeTitleKey, SENT_MEMORY_DAYS, BACKFILL_MAX_AGE_DAYS,
+    withinBackfillAge, normalizeTitleKey, SENT_MEMORY_DAYS, BACKFILL_MAX_AGE_DAYS, PEOPLE_BACKFILL_MAX_AGE_DAYS,
 } from './newsletter-filters.js';
 
 const quiet = console.log;
@@ -197,8 +197,12 @@ try {
 
     // ---- Backfill age ----
     assert.equal(BACKFILL_MAX_AGE_DAYS, 14);
-    assert.ok(withinBackfillAge(item('fresh', { pubDate: daysAgo(13).toISOString() })));
-    assert.ok(!withinBackfillAge(item('stale', { pubDate: daysAgo(15).toISOString() })));
+    assert.ok(withinBackfillAge(item('fresh', { category: 'transactions', pubDate: daysAgo(13).toISOString() })));
+    assert.ok(!withinBackfillAge(item('stale', { category: 'transactions', pubDate: daysAgo(15).toISOString() })));
+    // People backfill reaches 30 days; deals stay at 14 (2026-12-16).
+    assert.equal(PEOPLE_BACKFILL_MAX_AGE_DAYS, 30);
+    assert.ok(withinBackfillAge(item('hire', { pubDate: daysAgo(29).toISOString() })));
+    assert.ok(!withinBackfillAge(item('old hire', { pubDate: daysAgo(31).toISOString() })));
     assert.ok(!withinBackfillAge(item('undated')), 'an undated story cannot prove it is fresh');
 } finally {
     console.log = quiet;
