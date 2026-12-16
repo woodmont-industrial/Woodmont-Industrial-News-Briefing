@@ -258,6 +258,22 @@ jobs:
             done
           fi
 
+      # A coverage rebuild is dispatched by send-only.yml with GITHUB_TOKEN, and GitHub
+      # does not fire workflow_run for runs started by GITHUB_TOKEN, so the send never
+      # re-ran after the rebuild (2026-12-16: rebuild recovered at 8:24, nothing sent
+      # until a human dispatch at 8:51). repository_dispatch IS allowed from
+      # GITHUB_TOKEN, so request the send directly. send-only.yml still applies every
+      # gate (weekday, holiday, 8:15-10:00 window, dedup, freshness, coverage) and
+      # rc.coverageRetry stops a second rebuild if this one is degraded too.
+      - name: Request the send after a coverage rebuild
+        if: success() && steps.dedup.outputs.skip != 'true' && github.event.client_payload.coverage_retry == true
+        uses: actions/github-script@v7
+        with:
+          script: |
+            await github.rest.repos.createDispatchEvent({
+              owner: context.repo.owner, repo: context.repo.repo, event_type: 'send-newsletter' });
+            console.log('Coverage rebuild finished; dispatched send-newsletter (send-only.yml gates still apply).');
+
       - name: Report Success
         if: success() && steps.dedup.outputs.skip != 'true'
         run: |
