@@ -1,17 +1,17 @@
 {
   "buildDate": "2026-12-16",
-  "completedAt": "2026-12-16T12:50:55.739Z",
+  "completedAt": "2026-12-16T13:24:18.196Z",
   "trigger": "repository_dispatch",
-  "runId": "49796977569",
+  "runId": "49805350575",
   "success": true,
   "coverage": {
-    "status": "degraded",
-    "successfulSources": 18,
+    "status": "ok",
+    "successfulSources": 199,
     "enabledSources": 201,
     "failuresByHostStatus": {
-      "news.google.com skipped-host-backoff": 173,
-      "news.google.com 503": 10
+      "www.globenewswire.com 403": 1,
+      "news.google.com 429": 1
     }
   },
-  "coverageRetry": false
+  "coverageRetry": true
 }
