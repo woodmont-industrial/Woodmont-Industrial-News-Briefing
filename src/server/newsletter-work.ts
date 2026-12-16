@@ -234,7 +234,7 @@ export function buildWorkBriefing(
 
     const renderSection = (items: NormalizedItem[], maxItems: number): string => {
         if (!items || items.length === 0) {
-            return '<p style="color: #666; font-style: italic; margin: 10px 0 20px 0;">Not available today.</p>';
+            return '<p style="color: #666; font-style: italic; margin: 10px 0 20px 0;">No updated information provided for this section.</p>';
         }
         const bullets = items.slice(0, maxItems).map(item => formatBullet(item, items === people));
         return `<ul style="margin: 10px 0 20px 0; padding-left: 25px; list-style-type: disc;">${bullets.join('')}</ul>`;
