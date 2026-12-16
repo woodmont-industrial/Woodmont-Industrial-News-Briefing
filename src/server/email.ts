@@ -15,7 +15,7 @@ import {
     dedupeByNearTitle, isNearTitleDuplicate,
     reCategorizeRelevantAsPeople, qualifiesForPeopleRescue,
     postDescriptionRegionCheck, loadArticlesFromFeed, filterArticlesByTimeRange,
-    sortByDealThenDate, getValidDate, BACKFILL_MAX_AGE_DAYS, withinBackfillAge, mapFeedItemsToArticles, prepareNewsletterReservePool,
+    sortByDealThenDate, getValidDate, BACKFILL_MAX_AGE_DAYS, PEOPLE_BACKFILL_MAX_AGE_DAYS, withinBackfillAge, mapFeedItemsToArticles, prepareNewsletterReservePool,
     loadIncludedArticles, clearIncludedArticles,
     loadSentArticles, loadSentSignatures, loadSentSignatureTitleKeys, saveSentArticles,
     loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey, loadArchivedSends
@@ -713,20 +713,23 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         addFromAllSources(people, MIN_PEOPLE, applyPeopleFilter, 'people', 'people');
 
         // Deep backfill: if any section is still below minimum, expand to 30-day window
+        // A month-old personnel announcement should never displace a regional
+        // deal or listing that would otherwise qualify for the thin edition.
+        const recentPeopleCount = () => filterArticlesByTimeRange(people, 7 * 24).length;
         const needsDeepBackfill = relevant.length < MIN_RELEVANT || transactions.length < MIN_TRANSACTIONS || availabilities.length < MIN_AVAILABILITIES || people.length < MIN_PEOPLE;
         if (needsDeepBackfill) {
             const deepArticles = filterArticlesByTimeRange(articles, BACKFILL_MAX_AGE_DAYS * 24);
             const deepRegional = deepArticles.filter(isTargetRegion).filter(a => !usedIds.has(a.id || a.link) && a.category !== 'exclude');
             // Broader pool for relevant: not excluded region (national OK, but no Alabama/Texas/etc.)
             const deepNotExcluded = deepArticles.filter(a => !usedIds.has(a.id || a.link) && a.category !== 'exclude').filter(isNotExcludedRegion);
-            console.log(`📅 Deep backfill (30-day window): ${deepRegional.length} regional, ${deepNotExcluded.length} not-excluded`);
+            console.log(`📅 Deep backfill (${BACKFILL_MAX_AGE_DAYS}-day window, People ${PEOPLE_BACKFILL_MAX_AGE_DAYS}): ${deepRegional.length} regional, ${deepNotExcluded.length} not-excluded`);
 
             const deepFill = (section: NormalizedItem[], min: number,
                 filterFn: (items: NormalizedItem[]) => NormalizedItem[], label: string,
                 pool: NormalizedItem[]) => {
                 if (section.length >= min) return;
                 const candidates = filterFn(pool.filter(a => !usedIds.has(a.id || a.link)));
-                console.log(`🔎 Deep backfill ${label}: ${section.length} < ${min}, found ${candidates.length} in 30-day pool`);
+                console.log(`🔎 Deep backfill ${label}: ${section.length} < ${min}, found ${candidates.length} in backfill pool`);
                 for (const a of candidates) {
                     if (section.length >= min) break;
                     if (!shipsIn(a, SECTION_GATE[label])) { countGateSkip(`deep ${label}`); continue; }
@@ -747,13 +750,17 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 (items) => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities')), 'availabilities', deepRegional);
             // A thin edition can carry a second independently verified offer from this
             // week. Keep the usual one-item minimum and all normal eligibility checks.
-            if (relevant.length + transactions.length + people.length + availabilities.length < minimumEditionWithBacklog) {
+            if (relevant.length + transactions.length + recentPeopleCount() + availabilities.length < minimumEditionWithBacklog) {
                 deepFill(availabilities, Math.min(2, MAX_AVAILABILITIES),
                     items => applyAvailabilityFilter(items.filter(a => a.category === 'availabilities' && (a as any)._listingEvidence)),
                     'availabilities', filterArticlesByTimeRange(deepRegional, 7 * 24));
             }
+            // People reaches further back than deals (PEOPLE_BACKFILL_MAX_AGE_DAYS).
+            const deepPeoplePool = filterArticlesByTimeRange(articles, PEOPLE_BACKFILL_MAX_AGE_DAYS * 24)
+                .filter(isTargetRegion).filter(a => !usedIds.has(a.id || a.link) && a.category === 'people')
+                .sort((a, b) => getValidDate(b)!.getTime() - getValidDate(a)!.getTime());
             deepFill(people, MIN_PEOPLE,
-                (items) => applyPeopleFilter(items.filter(a => a.category === 'people')), 'people', deepRegional);
+                (items) => applyPeopleFilter(items.filter(a => a.category === 'people')), 'people', deepPeoplePool);
         }
 
         stageMark('backfill');   // adds from addFromAllSources + relevant/deep backfill
@@ -766,7 +773,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // stated size) were being DROPPED entirely. Instead, route them into 'relevant'
         // so the newsletter carries genuine local deal-flow — this runs BEFORE the reserve
         // fill so real deals are preferred over macro/data-center filler. Drawn from the
-        // 30-day pool (not the fresh window) so it works on thin post-weekend days.
+        // 14-day pool (not the fresh window) so it works on thin post-weekend days.
         try {
             const dealPool = filterArticlesByTimeRange(articles, BACKFILL_MAX_AGE_DAYS * 24)
                 .filter(a => a.category === 'transactions' && !usedIds.has(a.id || a.link))
@@ -779,7 +786,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             for (const a of dealPool) {
                 if (relevant.length >= MAX_PER_SECTION) break;
                 const olderDeal = (getValidDate(a)?.getTime() ?? 0) < freshDealCutoff;
-                if (olderDeal && relevant.length + transactions.length + availabilities.length + people.length >= minimumEditionWithBacklog) break;
+                if (olderDeal && relevant.length + transactions.length + availabilities.length + recentPeopleCount() >= minimumEditionWithBacklog) break;
                 if (!isRoutableRegionalDeal(a)) continue;
                 if (!shipsIn(a, 'Relevant')) { countGateSkip('routed deal'); continue; }
                 const event = dealEventFromTitleKey(normalizeTitleKey(a.title || ''));
@@ -1676,10 +1683,9 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         {
             const fresh = (a: NormalizedItem) => manualIds.has(a.id || a.link) || withinBackfillAge(a);
             const stale = [...relevant, ...transactions, ...availabilities, ...people].filter(a => !fresh(a));
-            for (const a of stale) console.log(`🗓️  Age contract removed (older than ${BACKFILL_MAX_AGE_DAYS} days): "${(a.title || '').substring(0, 60)}"`);
+            for (const a of stale) console.log(`🗓️  Age contract removed (older than ${a.category === 'people' ? PEOPLE_BACKFILL_MAX_AGE_DAYS : BACKFILL_MAX_AGE_DAYS} days): "${(a.title || '').substring(0, 60)}"`);
             relevant = relevant.filter(fresh); transactions = transactions.filter(fresh);
-            availabilities = availabilities.filter(fresh); people = people.filter(a =>
-                manualIds.has(a.id || a.link) || filterArticlesByTimeRange([a], 7 * 24).length > 0);
+            availabilities = availabilities.filter(fresh); people = people.filter(fresh);
         }
         const listings = transactions.filter(a => newsletterCategory(a) === 'availabilities');
         transactions = transactions.filter(a => newsletterCategory(a) !== 'availabilities');
@@ -1725,7 +1731,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // Wait until the last dedup pass so a later removal cannot leave a hole.
         const currentRelevant = relevant.filter(a => backfillTier(a) !== 'tier3_30d_deep');
         if (currentRelevant.length >= MIN_RELEVANT && currentRelevant.some(a => (a as any)._routedFromTransactions)) {
-            const otherCount = transactions.length + availabilities.length + people.length;
+            const otherCount = transactions.length + availabilities.length + recentPeopleCount();
             const spare = Math.max(0, relevant.length + otherCount - minimumEditionWithBacklog);
             const redundant = relevant.filter(a => fillTier.get(a) === 'tier3_30d_deep'
                 && !(a as any)._routedFromTransactions && !manualIds.has(a.id || a.link) && !isWoodmontSubject(a.title))
