@@ -257,8 +257,9 @@ import { buildWorkBriefing } from './newsletter-work.js';
     for (const heading of ['Relevant Articles', 'Transactions', 'Availabilities', 'People News']) {
         assert.equal(html.split('<!-- ' + heading + ' -->').length, 2);
     }
-    assert.equal(html.split('Not available today.').length - 1, 3);
-    assert.equal(buildWorkBriefing([], [], [], [], 'Review').split('Not available today.').length - 1, 4);
+    assert.equal(html.split('No updated information provided for this section.').length - 1, 3);
+    assert.equal(html.match(/font-style: italic;[^>]*>No updated information provided for this section[.]/g)?.length, 3);
+    assert.equal(buildWorkBriefing([], [], [], [], 'Review').split('No updated information provided for this section.').length - 1, 4);
 }
 
 import { publisherCorrections } from '../shared/publisher-corrections.js';
@@ -288,7 +289,8 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
 {
     const hire = item('Smith appointed COO of regional industrial developer', { pubDate: '2026-11-19' });
     const html = buildWorkBriefing([], [], [], [hire], 'Review');
-    assert.equal(html.split('Not available today.').length - 1, 3);
+    assert.equal(html.split('No updated information provided for this section.').length - 1, 3);
+    assert.equal(html.match(/font-style: italic;[^>]*>No updated information provided for this section[.]/g)?.length, 3);
     assert.ok(html.includes('Published Nov 19, 2026'));
     assert.ok(!buildWorkBriefing([hire], [], [], [], 'Review').includes('Published Nov 19'));
 }
