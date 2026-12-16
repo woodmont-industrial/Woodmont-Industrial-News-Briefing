@@ -1,3 +1,4 @@
+import { publisherCorrections } from '../shared/publisher-corrections.js';
 /**
  * Static RSS build module for GitHub Pages
  * Generates RSS/JSON feeds and static HTML for deployment
@@ -679,7 +680,7 @@ export async function buildStaticRSS(): Promise<void> {
         });
 
         // Apply strict regional + content filter
-        const filteredNewItems = urlFilteredItems.filter(shouldIncludeArticle).map(recategorizeArticle);
+        const filteredNewItems = urlFilteredItems.map(publisherCorrections).filter(shouldIncludeArticle).map(recategorizeArticle);
 
         log('info', `Filtered to ${filteredNewItems.length} articles after strict regional/content checks`, {
             beforeFiltering: allItems.length,
@@ -994,7 +995,7 @@ export async function buildStaticRSS(): Promise<void> {
         } catch { /* ignore */ }
 
         // Apply recategorization to ALL articles (including existing ones)
-        const recategorizedExisting = cleanedExisting.map(recategorizeArticle);
+        const recategorizedExisting = cleanedExisting.map(publisherCorrections).map(recategorizeArticle);
         const mergedArticles = [...newItems, ...recategorizedExisting];
         log('info', `Merged: ${newItems.length} new + ${recategorizedExisting.length} existing = ${mergedArticles.length} total`);
 

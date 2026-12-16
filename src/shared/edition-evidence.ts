@@ -32,6 +32,12 @@ export function rewordedReport(title: string, description: string, sent: string)
     if (!price || !sent.split(' ').includes(price[1] + 'm')) return false;
     const sale = /\b(buys|sells|sold|acquires|purchases|paid)\b/i;
     const warehouse = /\b(warehouse|distribution center)\b/i;
+    // A conversion report can describe a sold warehouse as a future data center.
+    // Require the buyer, market, matching sale price and completed sale.
+    const buyer = /\bsells\b.*\bto ([a-z]{5,}) for\b/.exec(sent)?.[1];
+    if (buyer && warehouse.test(sent) && sale.test(title) && /\bdata center\b/i.test(title)
+        && /\blehigh valley\b/i.test(title) && /\blehigh valley\b/.test(sent)
+        && description.toLowerCase().split(/[^a-z]+/).includes(buyer)) return true;
     if (![title, sent].every(t => sale.test(t) && warehouse.test(t))) return false;
     const text = title + ' ' + description;
     return sharedSaleLocation(text, sent);

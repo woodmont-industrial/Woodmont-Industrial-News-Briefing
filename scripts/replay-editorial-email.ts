@@ -57,6 +57,12 @@ async function main() {
         const sectionHtml = (category: string) => html.split(`<!-- ${names[category]} -->`)[1]?.split('<!--')[0] || '';
         const sections = Object.fromEntries(Object.keys(names).map(category => [category,
             picked.filter((trace: any) => trace.category === category).map((trace: any) => trace.id).sort()]));
+        for (const name of Object.values(names)) {
+            assert.equal(html.split('<!-- ' + name + ' -->').length, 2, 'each daily section appears once');
+        }
+        for (const [name, ids] of Object.entries(sections)) {
+            assert.equal(/Not available today[.]|No updated information provided for this section[.]/.test(sectionHtml(name)), ids.length === 0, name + ' empty state');
+        }
         const rendered = picked.filter((trace: any) => sectionHtml(trace.category).includes(escapeHtml(trace.title)));
         const weekly = traces.filter((trace: any) => trace.events.some((event: any) => event.stage === 'weekInReview'));
         const result = { frozenNowUtc: asOf, dryRun: true, networkRequests: requests,

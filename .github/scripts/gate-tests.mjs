@@ -538,4 +538,20 @@ for (const hour of ['2026-08-31T12', '2026-12-07T13']) {
     check('holiday calendar is identical in send-only.yml and newsletter-watchdog.yml', !!a && a === b);
 }
 
+{
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+    const retry = new AsyncFunction('context', 'core', 'github', extractScript('.github/workflows/newsletter-pipeline.yml', 2));
+    const receipt = { runId: '42', success: true, coverageRetry: true, coverage: { status: 'ok' } };
+    for (const patch of [{}, {runId:'41'}, {success:false}, {coverageRetry:false}, {coverage:null}, {coverage:{status:'degraded'}}]) {
+        const calls = [];
+        const content = Buffer.from(JSON.stringify({...receipt, ...patch})).toString('base64');
+        await retry({runId:42, repo:{}}, {warning(){}}, {rest:{repos:{
+            getContent: async () => ({data:{content}}),
+            createDispatchEvent: async d => calls.push(d.event_type),
+        }}});
+        check('Coverage recovery dispatch ' + JSON.stringify(patch),
+            JSON.stringify(calls) === JSON.stringify(Object.keys(patch).length ? [] : ['send-newsletter']));
+    }
+}
+
 console.log(`\n${pass} checks passed`);

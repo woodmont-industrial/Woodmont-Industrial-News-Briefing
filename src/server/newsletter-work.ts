@@ -228,7 +228,7 @@ export function buildWorkBriefing(
 
     const renderSection = (items: NormalizedItem[], maxItems: number): string => {
         if (!items || items.length === 0) {
-            return '<p style="color: #666; font-style: italic; margin: 10px 0 20px 0;">No updated information provided for this section.</p>';
+            return '<p style="color: #666; font-style: italic; margin: 10px 0 20px 0;">Not available today.</p>';
         }
         const bullets = items.slice(0, maxItems).map(formatBullet);
         return `<ul style="margin: 10px 0 20px 0; padding-left: 25px; list-style-type: disc;">${bullets.join('')}</ul>`;
@@ -280,29 +280,29 @@ export function buildWorkBriefing(
 
 
 
-        ${relevant.length ? `<!-- Relevant Articles -->
+        <!-- Relevant Articles -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Relevant Articles
         </h2>
-        ${renderSection(relevant, WORK_NEWSLETTER_LIMITS.relevant)}` : ''}
+        ${renderSection(relevant, WORK_NEWSLETTER_LIMITS.relevant)}
 
-        ${transactions.length ? `<!-- Transactions -->
+        <!-- Transactions -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Transactions
         </h2>
-        ${renderSection(transactions, WORK_NEWSLETTER_LIMITS.transactions)}` : ''}
+        ${renderSection(transactions, WORK_NEWSLETTER_LIMITS.transactions)}
 
-        ${availabilities.length ? `<!-- Availabilities -->
+        <!-- Availabilities -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             Availabilities
         </h2>
-        ${renderSection(availabilities, WORK_NEWSLETTER_LIMITS.availabilities)}` : ''}
+        ${renderSection(availabilities, WORK_NEWSLETTER_LIMITS.availabilities)}
 
-        ${people.length ? `<!-- People News -->
+        <!-- People News -->
         <h2 style="margin: 0 0 10px 0; font-size: 16px; color: #1e3a5f; font-weight: bold;">
             People News
         </h2>
-        ${renderSection(people, WORK_NEWSLETTER_LIMITS.people)}` : ''}
+        ${renderSection(people, WORK_NEWSLETTER_LIMITS.people)}
 
         ${weekInReviewHtml}
 
