@@ -1,17 +1,16 @@
 {
   "buildDate": "2026-12-16",
-  "completedAt": "2026-12-16T13:24:18.196Z",
-  "trigger": "repository_dispatch",
-  "runId": "49805350575",
+  "completedAt": "2026-12-16T21:47:48.426Z",
+  "trigger": "schedule",
+  "runId": "49909987398",
   "success": true,
   "coverage": {
     "status": "ok",
-    "successfulSources": 199,
+    "successfulSources": 200,
     "enabledSources": 201,
     "failuresByHostStatus": {
-      "www.globenewswire.com 403": 1,
-      "news.google.com 429": 1
+      "www.globenewswire.com 403": 1
     }
   },
-  "coverageRetry": true
+  "coverageRetry": false
 }
