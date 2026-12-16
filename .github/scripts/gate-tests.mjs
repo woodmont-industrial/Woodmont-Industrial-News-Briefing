@@ -56,7 +56,7 @@ function frozenDateClass(iso) {
     };
 }
 
-async function runScript(script, { nowUtc, eventName, forceSend = 'false', requireFresh = 'false', sentFile, receiptFile, inProgress = false, issues = [], failDispatch = false }) {
+async function runScript(script, { nowUtc, eventName, forceSend = 'false', requireFresh = 'false', sentFile, receiptFile, inProgress = false, issues = [], failDispatch = false, historyErrors = 0, payload = {}, failLookup = false, failMarker = false }) {
     // The send gate reads TWO files: docs/build-receipt.json (freshness) and
     // docs/sent-articles.json (dedup). Tests predating the freshness gate assert
     // floor/weekend/dedup behaviour, so they get a receipt dated to the frozen
@@ -72,18 +72,23 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
         .replaceAll('${{ inputs.require_fresh_build }}', requireFresh);
     const dispatches = [];
     const repoDispatches = [];
+    let historyReads = 0;
+    const delays = [], failures = [];
     const issueLog = { created: [], comments: [], closed: [] };
     const openIssues = issues.map(i => ({ comments: [], ...i, comments: [...(i.comments || [])] }));
     const core = {
         outputs: {}, notices: [], warnings: [],
+        setFailed(m) { failures.push(m); },
         setOutput(k, v) { this.outputs[k] = v; },
         notice(m) { this.notices.push(m); },
         warning(m) { this.warnings.push(m); },
     };
     const github = {
+        async paginate(fn, args) { return (await fn(args)).data; },
         rest: {
             repos: {
                 async getContent(args) {
+                    if (args.path === 'docs/sent-articles.json' && ++historyReads <= historyErrors) throw new Error('503');
                     const payload = String((args && args.path) || '').includes('build-receipt') ? receipt : sentFile;
                     if (payload === undefined || payload === null) { const e = new Error('Not Found'); e.status = 404; throw e; }
                     return { data: { content: Buffer.from(JSON.stringify(payload)).toString('base64') } };
@@ -91,8 +96,8 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
                 async createDispatchEvent(args) { if (failDispatch) throw new Error('403'); repoDispatches.push(args); },
             },
             issues: {
-                async listForRepo() { return { data: openIssues.filter(i => i.state !== 'closed') }; },
-                async create(args) { const i = { number: openIssues.length + 1, title: args.title, body: args.body, comments: [] }; openIssues.push(i); issueLog.created.push(args); return { data: i }; },
+                async listForRepo(args) { if (failLookup) throw new Error('issue lookup failed'); return { data: args.state === 'all' ? openIssues : openIssues.filter(i => i.state !== 'closed') }; },
+                async create(args) { if (failMarker) throw new Error('reservation failed'); const i = { number: openIssues.length + 1, title: args.title, body: args.body, comments: [] }; openIssues.push(i); issueLog.created.push(args); return { data: i }; },
                 async createComment(args) { const i = openIssues.find(x => x.number === args.issue_number); i.comments.push({ body: args.body }); issueLog.comments.push(args); },
                 async listComments(args) { return { data: openIssues.find(x => x.number === args.issue_number).comments }; },
                 async update(args) { const i = openIssues.find(x => x.number === args.issue_number); i.state = args.state; issueLog.closed.push(args.issue_number); },
@@ -105,12 +110,12 @@ async function runScript(script, { nowUtc, eventName, forceSend = 'false', requi
             },
         },
     };
-    const context = { eventName, repo: { owner: 'woodmont-industrial', repo: 'test' } };
+    const context = { eventName, payload, repo: { owner: 'woodmont-industrial', repo: 'test' } };
     const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
-    const fn = new AsyncFunction('context', 'core', 'github', 'Date', 'console', rendered);
+    const fn = new AsyncFunction('context', 'core', 'github', 'Date', 'console', 'setTimeout', rendered);
     const quietConsole = { log: () => {} };
-    await fn(context, core, github, frozenDateClass(nowUtc), quietConsole);
-    return { skip: core.outputs.skip, dispatches, repoDispatches, issueLog, openIssues, notices: core.notices, warnings: core.warnings };
+    await fn(context, core, github, frozenDateClass(nowUtc), quietConsole, (resolve, delay) => { delays.push(delay); resolve(); });
+    return { skip: core.outputs.skip, historyReads, failures, delays, dispatches, repoDispatches, issueLog, openIssues, notices: core.notices, warnings: core.warnings };
 }
 
 const sendGate = extractScript('.github/workflows/send-only.yml', 0);
@@ -128,6 +133,73 @@ const MON_9AM_EST   = '2026-12-07T14:00:00Z'; // 9:00 AM EST
 
 const EMPTY = { sent: [] };
 const todayOf = (iso) => iso.split('T')[0];
+
+// Run the actual embedded send gate with a frozen clock and no network.
+{
+    const morning = { nowUtc: MON_815AM_EST, eventName: 'repository_dispatch', sentFile: EMPTY };
+    const backup = { ...morning, nowUtc: MON_9AM_EST };
+    const good = { success: true, buildDate: '2026-12-07', runId: '42', coverageRetry: true, coverage: {status:'ok'} };
+    const bad = { ...good, coverageRetry:false, coverage:{ status:'degraded' } };
+    const sentFile = { sent: [], lastSendDate: good.buildDate };
+    for (const receiptFile of [null, {...good, buildDate:'2026-12-06'}, {...good, success:false}]) {
+        const held = await runScript(sendGate, { ...morning, receiptFile });
+        check('absent, stale or failed build holds and requests one guarded build',
+            held.skip === 'true' && held.repoDispatches.length === 1 &&
+            held.repoDispatches[0].event_type === 'build-feed' && held.repoDispatches[0].client_payload.coverage_retry &&
+            held.issueLog.created.length === 1);
+        const second = await runScript(sendGate, { ...backup, receiptFile, issues:held.openIssues });
+        check('backup with pending recovery cannot request it again', second.skip === 'true' && !second.repoDispatches.length);
+    }
+    const first = await runScript(sendGate, { ...morning, receiptFile:null });
+    // Bridge the send gate to the real pipeline callback and back. Only
+    // the GitHub API is simulated, including its persisted receipt.
+    const callback = extractScript('.github/workflows/newsletter-pipeline.yml', 2);
+    const AsyncFunction = Object.getPrototypeOf(async function () {}).constructor;
+    const requests = [];
+    await new AsyncFunction('context', 'core', 'github', callback)(
+        {runId:42, repo:{}}, {warning:assert.fail}, {rest:{repos:{
+            getContent: async () => ({data:{content:Buffer.from(JSON.stringify(good)).toString('base64')}}),
+            createDispatchEvent: async d => requests.push(d),
+        }}});
+    check('pipeline requests one normal send after recovery', requests.length === 1 &&
+        requests[0].event_type === 'send-newsletter' && requests[0].client_payload.recovered_build_id === '42');
+    const recovered = await runScript(sendGate, { ...backup, receiptFile:good, issues:first.openIssues,
+        payload:requests[0] });
+    check('healthy retry returns through gate and resolves missing-receipt alert',
+        recovered.skip === 'false' && recovered.issueLog.closed.length === 1 && !recovered.repoDispatches.length);
+    const after = await runScript(sendGate, { ...backup, receiptFile:good, sentFile, issues: recovered.openIssues });
+    check('backup after recovery cannot send twice', after.skip === 'true' && !after.repoDispatches.length);
+    const closed = await runScript(sendGate, { ...backup, receiptFile:null, issues:recovered.openIssues });
+    check('closing the alert cannot cause another dispatch', closed.skip === 'true' && !closed.repoDispatches.length);
+    const lost = await runScript(sendGate, { ...backup, receiptFile:null, payload:{client_payload:{recovered_build_id:'42'}} });
+    check('a callback missing its receipt cannot loop', lost.skip === 'true' && !lost.repoDispatches.length);
+    for (const receiptFile of [null, bad, good]) {
+        const blocked = await runScript(sendGate, { ...backup, receiptFile, historyErrors:4 });
+        check('unknown history stops all delivery and rebuild paths',
+            blocked.historyReads === 4 && blocked.delays.join() === '1000,2000,4000' &&
+            blocked.failures.length === 1 && blocked.skip === 'true' && !blocked.repoDispatches.length);
+        const duplicate = await runScript(sendGate, { ...backup, receiptFile, historyErrors:3, sentFile });
+        check('retry discovers a send even with no new entries', duplicate.skip === 'true' &&
+            duplicate.historyReads === 4 && !duplicate.repoDispatches.length && !duplicate.failures.length);
+    }
+    const transient = await runScript(sendGate, { ...backup, historyErrors:2, receiptFile:good });
+    check('transient outage resolves and unsent edition can proceed', transient.historyReads === 3 && transient.skip === 'false');
+    for (const state of [{}, {sent:'bad'}, {sent:[{}]}, {sent:[],lastSendDate:'2026-02-30'}]) {
+        const invalid = await runScript(sendGate, { ...backup, sentFile:state });
+        check('malformed history never authorizes delivery', invalid.skip === 'true' && invalid.failures.length === 1);
+    }
+    for (const failure of [{failLookup:true}, {failMarker:true}]) {
+        await assert.rejects(runScript(sendGate, {...backup, receiptFile:null, ...failure}), /failed/);
+    }
+    for (const nowUtc of [MON_710AM_EST, SAT_9AM_EDT, '2026-12-25T14:00:00Z', '2026-12-07T15:01:00Z']) {
+        const outside = await runScript(sendGate, {...morning, nowUtc, receiptFile:null});
+        check('no recovery on a holiday, weekend or outside the window', outside.skip === 'true' && !outside.repoDispatches.length);
+    }
+    const denied = await runScript(sendGate, {...morning, receiptFile:null, failDispatch:true});
+    const delayed = await runScript(sendGate, {...backup, receiptFile:null, issues:denied.openIssues});
+    check('unconfirmed dispatch leaves a reservation and reports failure', denied.skip === 'true' &&
+        denied.failures.length === 1 && delayed.skip === 'true' && !delayed.repoDispatches.length);
+}
 
 // ================= send-only.yml gate =================
 {
@@ -182,9 +254,9 @@ const todayOf = (iso) => iso.split('T')[0];
     });
     check('force_send bypasses dedup (and floor/weekend do not apply to dispatch)', r.skip === 'false');
 
-    // Missing state file -> proceed (same as old behavior)
+    // Missing history cannot authorize a send.
     r = await runScript(sendGate, { nowUtc: MON_9AM_EDT, eventName: 'schedule', sentFile: undefined });
-    check('sent-articles.json unreadable -> proceeds (fail-open, unchanged semantics)', r.skip === 'false');
+    check('missing send history holds after three retries', r.skip === 'true' && r.historyReads === 4 && r.failures.length === 1);
 
     // DST: identical ET semantics in winter
     r = await runScript(sendGate, { nowUtc: MON_710AM_EST, eventName: 'schedule', sentFile: EMPTY });
@@ -267,7 +339,7 @@ const todayOf = (iso) => iso.split('T')[0];
     // 7. Dispatch failure still holds and says so.
     r = await runScript(sendGate, { nowUtc: WED_815AM_EST, eventName: 'workflow_run', sentFile: EMPTY, receiptFile: receipt(DEGRADED), failDispatch: true });
     check('coverage: rebuild dispatch fails -> holds and the alert says to rebuild manually',
-        r.skip === 'true' && /could not be dispatched/.test(r.issueLog.created[0]?.body || ''));
+        r.skip === 'true' && r.failures.length === 1 && /could not be dispatched/.test(r.issueLog.comments[0]?.body || ''));
 }
 
 for (const hour of ['2026-08-31T12', '2026-12-07T13']) {
