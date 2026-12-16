@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-15-1315",
-  "generatedAt": "2026-12-15T13:15:30.189Z",
+  "runId": "2026-12-16-1351",
+  "generatedAt": "2026-12-16T13:51:32.316Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 287,
-      "inWindow": 4,
-      "regionPass": 4,
+      "loaded": 293,
+      "inWindow": 3,
+      "regionPass": 3,
       "industrialPass": 0,
-      "sectionPass": 4,
+      "sectionPass": 3,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 5,
-      "supplyCandidates": 77,
+      "selected": 7,
+      "supplyCandidates": 76,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -35,31 +35,32 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0
+        "CATEGORY_MISMATCH": 0,
+        "WOODMONT_RUBRIC_REJECT": 1
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 2,
-        "tier2_48h_72h": 3,
-        "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier1_24h": 3,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 2,
+        "tier4_reserve": 2,
         "tier5_manual_include": 0
       },
       "underfilled": false,
       "underfillReason": null
     },
     "transactions": {
-      "loaded": 287,
-      "inWindow": 4,
-      "regionPass": 3,
+      "loaded": 293,
+      "inWindow": 3,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 2,
-      "supplyCandidates": 12,
+      "selected": 0,
+      "supplyCandidates": 6,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 2,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -69,7 +70,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 1,
+        "SECTION_RULE_FAILED": 0,
         "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -84,9 +85,9 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
+        "tier1_24h": 0,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -94,17 +95,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 287,
-      "inWindow": 0,
-      "regionPass": 0,
+      "loaded": 293,
+      "inWindow": 2,
+      "regionPass": 1,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
-      "supplyCandidates": 60,
+      "supplyCandidates": 58,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -114,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 1,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -139,8 +140,8 @@
       "underfillReason": null
     },
     "people": {
-      "loaded": 287,
-      "inWindow": 0,
+      "loaded": 293,
+      "inWindow": 1,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
@@ -149,7 +150,7 @@
       "selected": 0,
       "supplyCandidates": 2,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -189,27 +190,13 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 5,
+      "selected": 7,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 3,
-        "transactions": 1,
-        "availabilities": 1,
-        "people": 0
-      }
-    },
-    "globest.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 1,
+        "relevant": 6,
         "transactions": 0,
-        "availabilities": 0,
+        "availabilities": 1,
         "people": 0
       }
     },
@@ -226,20 +213,6 @@
         "availabilities": 0,
         "people": 0
       }
-    },
-    "Google News Palm Beach County FL": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 1,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 0,
-        "transactions": 1,
-        "availabilities": 0,
-        "people": 0
-      }
     }
   },
   "weekInReview": {
@@ -251,57 +224,62 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 75,
-    "outOf10": 7.5,
-    "grade": "C",
+    "score": 69,
+    "outOf10": 6.9,
+    "grade": "D",
     "itemCount": 8,
-    "operationalScore": 75,
-    "operationalGrade": "C",
-    "editorialQualityScore": 80,
-    "editorialGrade": "B",
-    "coverageSupplyScore": 63,
+    "operationalScore": 69,
+    "operationalGrade": "D",
+    "editorialQualityScore": 69,
+    "editorialGrade": "D",
+    "coverageSupplyScore": 47,
     "supplyStatus": {
       "relevant": "FILLED",
-      "transactions": "FILLED",
+      "transactions": "QUALITY_REJECTED",
       "availabilities": "FILLED",
-      "people": "NO_FRESH_SUPPLY"
+      "people": "QUALITY_REJECTED"
     },
-    "sectionsFilled": 3,
+    "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 19,
-      "freshness": 20.5,
-      "regional": 18.8,
+      "coverage": 14,
+      "freshness": 15.9,
+      "regional": 21.9,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 6,
-      "deep": 2,
-      "reserve": 0
+      "fresh": 3,
+      "deep": 3,
+      "reserve": 2
     },
     "delivery": {
-      "score": 100,
+      "score": 99,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
       "stories": 8,
-      "sectionsFilled": 3,
+      "sectionsFilled": 2,
       "thin": false
     },
     "penalties": [
       {
         "type": "weak_item",
         "points": 3,
-        "detail": "Borderline / off-topic: \"Finalized Fed Capital Requirements Could Slow Ba\""
+        "detail": "Borderline / off-topic: \"KBS’s Sondra Wenger On the Debt and Equity Oppor\""
+      },
+      {
+        "type": "late_delivery",
+        "points": 1,
+        "detail": "Delivered ~37 min past the 8:15 AM ET target"
       }
     ],
     "notes": [
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
+      "Empty — fresh supply rejected by section gates (quality): transactions, people"
     ],
     "feedCoverage": {
       "status": "ok",
-      "successfulSources": 200,
+      "successfulSources": 199,
       "enabledSources": 201
     }
   },
@@ -313,8 +291,38 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 93,
+    "crossDayPoolRepeatsSuppressed": 101,
     "audit": [
+      {
+        "id": "50e9ec41cdd0fc9aba8833f791ca67af81311cca",
+        "title": "Industrial Cap Rates Shrugged Off Rising Treasury Yields Better Than Any Other Sector",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "392fc9a8d0e6111d13438e430562356a5deb3ce2",
+        "title": "Finalized Fed Capital Requirements Could Slow Bank Lending: Sources",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "3538df8796805342b70eea035f6473e078685623",
+        "title": "KSR: Faropoint adds Ramsey industrial building in 53,000 sq. ft. sale-leaseback deal - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "cbba9a197db09eefe4777d8780e0883f982ac5b3",
+        "title": "Velocity secures new lease, renewal to fill 105,000 sq. ft. at Pennsauken Logistics Center - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "900708aede01733e9fdbcf34fa142d1ce3841efc",
+        "title": "MiTek Opens New Manufacturing Facility in Zephyrhills, FL - LBM Journal",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "b49491061287929df33ca76867a9d5467b838623",
         "title": "Industrial Tenants Are Adding Inland Space Without Leaving the Coasts",
@@ -322,8 +330,20 @@
         "reason": "sent_id"
       },
       {
+        "id": "c0ea33f4cf5b0cc4a0a77d29078e3695cf962def",
+        "title": "Pennsylvania Proposal Ties Data Center Zoning to Grid Access - MyChesCo",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "39a0c3ba6350b977cecd878f09a1041d243d543c",
         "title": "Apollo Buys South Florida Distribution Center for $74M",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "389fd29ec795e2d3c3802d91380382add2b2e784",
+        "title": "48 Industrial St W, Clifton, NJ 07012 - Industrial for Lease - LoopNet",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -462,6 +482,12 @@
       {
         "id": "7e63b1a68856452045f8e32e1e998d43307e545c",
         "title": "East Coast Warehouse acquires P. Judge Trucking and Port Elizabeth warehouse assets - Truck News",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "4d73efce1cf8800282479490213b264a6f36b211",
+        "title": "West Palm Beach Ice Cream Factory Sells for $22M as Industrial Rents Hit Record High - Hoodline",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -866,12 +892,6 @@
         "title": "Crow Holdings Development, PGIM say construction has started at industrial campus in Logan Township - ROI-NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_signature"
-      },
-      {
-        "id": "0aba00d057183364e9c5c120808f309aadd70a99",
-        "title": "3-alarm fire damages manufacturing facility in Morris County; no injuries reported - WRNJ Radio",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
       }
     ]
   },
