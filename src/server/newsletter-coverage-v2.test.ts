@@ -18,7 +18,7 @@ import { isWoodmontSubject, isStrictlyIndustrial } from '../shared/region-data.j
 import {
     applyPeopleFilter, isRegionalCrePersonnelMove, isRoutableRegionalDeal, isTargetRegion,
     finalGateBlockReason, loadArchivedSends, saveSentArticles, loadSentArticles,
-    withinBackfillAge, normalizeTitleKey, SENT_MEMORY_DAYS, BACKFILL_MAX_AGE_DAYS,
+    withinBackfillAge, normalizeTitleKey, SENT_MEMORY_DAYS, BACKFILL_MAX_AGE_DAYS, PEOPLE_BACKFILL_MAX_AGE_DAYS,
 } from './newsletter-filters.js';
 
 const quiet = console.log;
@@ -197,8 +197,12 @@ try {
 
     // ---- Backfill age ----
     assert.equal(BACKFILL_MAX_AGE_DAYS, 14);
-    assert.ok(withinBackfillAge(item('fresh', { pubDate: daysAgo(13).toISOString() })));
-    assert.ok(!withinBackfillAge(item('stale', { pubDate: daysAgo(15).toISOString() })));
+    assert.ok(withinBackfillAge(item('fresh', { category: 'transactions', pubDate: daysAgo(13).toISOString() })));
+    assert.ok(!withinBackfillAge(item('stale', { category: 'transactions', pubDate: daysAgo(15).toISOString() })));
+    // People backfill reaches 30 days; deals stay at 14 (2026-12-16).
+    assert.equal(PEOPLE_BACKFILL_MAX_AGE_DAYS, 30);
+    assert.ok(withinBackfillAge(item('hire', { pubDate: daysAgo(29).toISOString() })));
+    assert.ok(!withinBackfillAge(item('old hire', { pubDate: daysAgo(31).toISOString() })));
     assert.ok(!withinBackfillAge(item('undated')), 'an undated story cannot prove it is fresh');
 } finally {
     console.log = quiet;
@@ -279,4 +283,12 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
     assert.ok(rewordedReport(report, 'Fluidstack purchased the warehouse', prior));
     assert.ok(!rewordedReport(report, 'Another buyer purchased the warehouse', prior));
     assert.equal(finalGateBlockReason(item('Interview on the debt and equity markets in CRE'), 'Relevant', new Set()), 'non-story');
+}
+
+{
+    const hire = item('Smith appointed COO of regional industrial developer', { pubDate: '2026-11-19' });
+    const html = buildWorkBriefing([], [], [], [hire], 'Review');
+    assert.equal(html.split('Not available today.').length - 1, 3);
+    assert.ok(html.includes('Published Nov 19, 2026'));
+    assert.ok(!buildWorkBriefing([hire], [], [], [], 'Review').includes('Published Nov 19'));
 }

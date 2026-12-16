@@ -1218,9 +1218,14 @@ export function loadArticlesFromFeed(): { articles: NormalizedItem[]; feedPath: 
  * with the old 30-day sent memory, re-sent them. Manually included stories are exempt.
  */
 export const BACKFILL_MAX_AGE_DAYS = 14;
+// Older regional appointments may fill an empty People section. Deals retain their own age limit.
+export const PEOPLE_BACKFILL_MAX_AGE_DAYS = 30;
+export function backfillMaxAgeDays(article: NormalizedItem): number {
+    return article.category === 'people' ? PEOPLE_BACKFILL_MAX_AGE_DAYS : BACKFILL_MAX_AGE_DAYS;
+}
 export function withinBackfillAge(article: NormalizedItem): boolean {
     const date = getValidDate(article);
-    return !!date && Date.now() - date.getTime() <= BACKFILL_MAX_AGE_DAYS * 24 * 60 * 60 * 1000;
+    return !!date && Date.now() - date.getTime() <= backfillMaxAgeDays(article) * 24 * 60 * 60 * 1000;
 }
 
 export function filterArticlesByTimeRange(articles: NormalizedItem[], hours: number): NormalizedItem[] {

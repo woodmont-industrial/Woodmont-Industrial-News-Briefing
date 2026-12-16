@@ -116,7 +116,7 @@ export function buildWorkBriefing(
         return null;
     };
 
-    const formatBullet = (item: NormalizedItem): string => {
+    const formatBullet = (item: NormalizedItem, showPublished = false): string => {
         const title = item.title || 'Untitled';
         const url = (item as any).url || item.link || '#';
         const source = item.source || '';
@@ -210,6 +210,12 @@ export function buildWorkBriefing(
 
         // Publisher in parens before the Source link — e.g., "(WSVN) Source"
         // Uses shared getPublisherName so server + SPA agree on display value.
+        const published = new Date((item as any).date_published || item.pubDate);
+        const dateLabel = showPublished && Number.isFinite(published.getTime())
+            ? ' <span style="color: #555; font-size: 13px;">Published ' + published.toLocaleDateString('en-US', {
+                month: 'short', day: 'numeric', year: 'numeric',
+                timeZone: /^\d{4}-\d{2}-\d{2}$/.test((item as any).date_published || item.pubDate) ? 'UTC' : 'America/New_York',
+            }) + '</span> ' : '';
         const publisher = getPublisherName(item);
         const publisherTag = publisher ? `<span style="color: #777; font-size: 12px;">(${escapeHtml(publisher)})</span> ` : '';
         // safeUrl rejects non-http(s) (data:, javascript:, etc.) → '#'.
@@ -222,7 +228,7 @@ export function buildWorkBriefing(
         const evidenceLink = evidence && evidenceSource(evidence)
             ? ` <a href="${escapeAttr(safeUrl(evidence))}">Available space</a>` : '';
         return `<li style="margin-bottom: 14px; line-height: 1.5; color: #333;">
-            ${displayText} ${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${evidenceLink}${actions}
+            ${displayText} ${dateLabel}${publisherTag}${hasValidUrl ? `<a href="${escapeAttr(sourceHref)}" style="color: #2563eb; text-decoration: underline;">Source</a>` : '<span style="color: #999;">(Source unavailable)</span>'}${evidenceLink}${actions}
         </li>`;
     };
 
@@ -230,7 +236,7 @@ export function buildWorkBriefing(
         if (!items || items.length === 0) {
             return '<p style="color: #666; font-style: italic; margin: 10px 0 20px 0;">Not available today.</p>';
         }
-        const bullets = items.slice(0, maxItems).map(formatBullet);
+        const bullets = items.slice(0, maxItems).map(item => formatBullet(item, items === people));
         return `<ul style="margin: 10px 0 20px 0; padding-left: 25px; list-style-type: disc;">${bullets.join('')}</ul>`;
     };
 
