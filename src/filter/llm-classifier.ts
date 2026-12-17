@@ -8,7 +8,7 @@
  * track — anti-DC framing variants, sensitive content, novel software M&A
  * phrasings, cross-source duplicates, etc.
  *
- * Uses shared provider configuration, prioritizing Cerebras with Groq fallback.
+ * Uses shared provider configuration, prioritizing NVIDIA (then Cerebras) with Groq fallback.
  *
  * Output: stamps each input item with:
  *   _woodmontApprove: boolean
@@ -193,8 +193,8 @@ export async function classifyWoodmontBatch(
     budgetMs: number = 5 * 60 * 1000,
     options: EditorialReviewOptions = {}
 ): Promise<EditorialReviewResult> {
-    const providers = [...getAIProviders()].sort((a, b) =>
-        Number(b.name === 'Cerebras') - Number(a.name === 'Cerebras'));
+    const editorialRank = (name: string) => name === 'NVIDIA' ? 2 : name === 'Cerebras' ? 1 : 0;
+    const providers = [...getAIProviders()].sort((a, b) => editorialRank(b.name) - editorialRank(a.name));
     const result: EditorialReviewResult = {
         coveragePct: 0, requests: 0, cacheHits: 0, singleRetries: 0, classified: 0, approved: 0, rejected: 0, failed: 0, processed: 0,
         deferred: items.length, budgetExhausted: false, failureReasons: {},

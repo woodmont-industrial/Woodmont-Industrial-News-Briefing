@@ -11,19 +11,23 @@ import type { NormalizedItem } from '../src/types/index.js';
 async function main() {
     const configured = getAIProviders();
     const originalFetch = globalThis.fetch;
-    const keys = { Groq: process.env.GROQ_API_KEY, Cerebras: process.env.CEREBRAS_API_KEY };
+    // 2026-12-17: NVIDIA replaced Cerebras as the second provider.
+    const keyNames: Record<string, string> = { Groq: 'GROQ_API_KEY', NVIDIA: 'NVIDIA_API_KEY' };
+    const keys = { Groq: process.env.GROQ_API_KEY, NVIDIA: process.env.NVIDIA_API_KEY };
     const report: any = { generatedAt: new Date().toISOString(), syntheticInputs: true, providers: [] };
     let requests = 0;
     const file = path.resolve('artifacts/ai-provider-smoke/result.json');
     const save = () => { fs.mkdirSync(path.dirname(file), { recursive: true }); fs.writeFileSync(file, JSON.stringify(report, null, 2) + '\n'); };
     save();
-    if (!keys.Groq || !keys.Cerebras) throw new Error('Both existing provider secrets are required to verify access independently.');
+    if (!keys.Groq || !keys.NVIDIA) throw new Error('Both provider secrets (GROQ_API_KEY, NVIDIA_API_KEY) are required to verify access independently.');
+    if (!configured.some(p => p.name === 'NVIDIA')) throw new Error('NVIDIA_API_KEY is set but NVIDIA_MODEL is not.');
+    delete process.env.CEREBRAS_API_KEY;
     try {
-        for (const configuredProvider of configured) {
+        for (const configuredProvider of configured.filter(p => p.name in keyNames)) {
             // Isolate providers: a healthy fallback cannot disguise a broken primary.
             delete process.env.GROQ_API_KEY;
-            delete process.env.CEREBRAS_API_KEY;
-            const keyName = configuredProvider.name === 'Groq' ? 'GROQ_API_KEY' : 'CEREBRAS_API_KEY';
+            delete process.env.NVIDIA_API_KEY;
+            const keyName = keyNames[configuredProvider.name];
             process.env[keyName] = configuredProvider.apiKey;
             const result: any = { provider: configuredProvider.name, model: configuredProvider.model, success: false, statuses: [] };
             const before = requests;
@@ -87,7 +91,7 @@ async function main() {
     } finally {
         globalThis.fetch = originalFetch;
         for (const [name, value] of Object.entries(keys)) {
-            const keyName = name === 'Groq' ? 'GROQ_API_KEY' : 'CEREBRAS_API_KEY';
+            const keyName = keyNames[name];
             if (value === undefined) delete process.env[keyName]; else process.env[keyName] = value;
         }
         report.requests = requests;

@@ -2,9 +2,10 @@
  * AI Provider Abstraction
  *
  * Shared model configuration for classification, editorial checks and summaries.
- * Groq is primary; the editorial second pass prefers Cerebras.
+ * Groq is primary; the editorial second pass prefers NVIDIA (2026-12-17: replaces
+ * Cerebras, whose account stopped paying out with HTTP 402).
  *
- * Both use OpenAI-compatible chat completions API format.
+ * All use the OpenAI-compatible chat completions API format.
  */
 
 export interface AIProvider {
@@ -71,6 +72,19 @@ const CEREBRAS_CONFIG = {
     descBatchDelayMs: 2000,
 };
 
+// NVIDIA-hosted model (build.nvidia.com). The model comes only from the NVIDIA_MODEL
+// repository variable: there is no default, so an unset variable disables NVIDIA
+// rather than guessing a catalog entry.
+const NVIDIA_CONFIG = {
+    name: 'NVIDIA',
+    url: 'https://integrate.api.nvidia.com/v1/chat/completions',
+    maxConcurrent: 2,
+    batchDelayMs: 3000,
+    maxArticles: 40,
+    descBatchSize: 3,
+    descBatchDelayMs: 2000,
+};
+
 const GROQ_CONFIG = {
     name: 'Groq',
     url: 'https://api.groq.com/openai/v1/chat/completions',
@@ -121,10 +135,11 @@ export function getAIProvider(): AIProvider | null {
 
 /**
  * Return ALL available AI providers in preference order:
- * Groq first (primary), Cerebras second (fallback).
+ * Groq first (primary), then NVIDIA, then Cerebras if a key is still supplied.
  * Use this when you want 429-fallback: on rate-limit-exhaustion in one
  * provider, advance to the next.
  */
+let nvidiaModelWarned = false;
 export function getAIProviders(): AIProvider[] {
     const providers: AIProvider[] = [];
 
@@ -132,6 +147,16 @@ export function getAIProviders(): AIProvider[] {
     if (groqKey) {
         const model = resolveAIModel('Groq', process.env.GROQ_MODEL);
         providers.push({ ...GROQ_CONFIG, model, reasoningEffort: modelReasoningEffort(model), apiKey: groqKey });
+    }
+
+    const nvidiaKey = process.env.NVIDIA_API_KEY;
+    if (nvidiaKey) {
+        const model = process.env.NVIDIA_MODEL?.trim();
+        if (model) providers.push({ ...NVIDIA_CONFIG, model, reasoningEffort: modelReasoningEffort(model), apiKey: nvidiaKey });
+        else if (!nvidiaModelWarned) {
+            nvidiaModelWarned = true;
+            console.warn('[NVIDIA] NVIDIA_API_KEY is set but NVIDIA_MODEL is not; NVIDIA stays off. Set the NVIDIA_MODEL repository variable.');
+        }
     }
 
     const cerebrasKey = process.env.CEREBRAS_API_KEY;

@@ -151,8 +151,8 @@ jobs:
           EDITORIAL_BATCH_SIZE: ${{ vars.EDITORIAL_BATCH_SIZE || '10' }}
           EDITORIAL_CACHE_FILE: .cache/editorial-decisions.json
           SKIP_RSS: 'true'
-          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
-          CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         timeout-minutes: 12
 
@@ -180,8 +180,8 @@ jobs:
           EDITORIAL_BATCH_SIZE: ${{ vars.EDITORIAL_BATCH_SIZE || '10' }}
           EDITORIAL_CACHE_FILE: .cache/editorial-decisions.json
           SKIP_SCRAPERS: 'true'
-          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
-          CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
+          NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         timeout-minutes: 15
 
