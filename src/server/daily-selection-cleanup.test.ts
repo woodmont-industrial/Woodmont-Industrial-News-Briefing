@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import type { NormalizedItem } from '../types/index.js';
 import { generateJSONFeed } from '../build/feed-generators.js';
 import { sameStoryHeadlines } from '../shared/url-utils.js';
-import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate, isRegionOnlyRubricRejection } from './newsletter-filters.js';
+import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate, isRegionOnlyRubricRejection, isBelowEveryDealThreshold } from './newsletter-filters.js';
 import { computeNewsletterScore } from './newsletter-diagnostics.js';
 
 const quiet = console.log;
@@ -77,6 +77,38 @@ try {
             ['Example Broker adds industrial teams in Newark, New Jersey and Chicago', 'Wrong region – Chicago (Rule 9)'],
             ['Example REIT data center lease in Allentown, Pennsylvania', 'Anti-data-center framing (Rule 3)'],
         ]) assert.ok(!isRegionOnlyRubricRejection(rejected(title, reason)), `rejection stays binding: ${title}`);
+    }
+
+    // Jacob's smallest thresholds anywhere: sales over $10M, leases over 15K SF (2026-12-17).
+    {
+        for (const t of [
+            'Example Development CEO acquires Exampleton warehouse for $1M - Example Journal',
+            'Longtime owner sells 8,800 sq. ft. Exampleton warehouse in deal arranged by Example Group - Real Estate NJ',
+            'Example Fund acquires warehouse for $850K in Allentown',
+            'Example Tenant leases 12,500 SF in Kearny',
+            'Example 3PL takes 14,000 square feet in Secaucus',
+            'Example Buyer buys Edison warehouse for $7,500,000',
+        ]) assert.ok(isBelowEveryDealThreshold(t), `below every threshold: ${t}`);
+        for (const t of [
+            'Example Partners buys 18,000 sq. ft. Carlstadt facility - Real Estate NJ',
+            'Edison, NJ Industrial Complex Fully Leased After Renovation - Example News',
+            'Investor buys Piscataway warehouse for $10.5M',
+            'Example Tenant leases 120,000 SF in Kearny',
+            'Example Developer lands $5M loan for 12,000 SF Newark warehouse',
+            'Woodmont inks two leases at Jupiter industrial park',
+            'Broker lists 12,000 SF Newark warehouse for lease',
+            'Industrial Investment Posts Its Strongest Third Quarter Since 2019',
+            'Example Buyer buys Edison warehouse for $12,500,000',
+            'Example REIT buys $5B data center portfolio in Pennsylvania',
+            // Jacob's spec sets no size floor on target-market construction updates.
+            'Example Developer completes $8M warehouse in Carlstadt',
+            'Example Builder delivers 14,000 SF flex building in Edison',
+            'Example Co breaks ground on 12,000 SF warehouse in Newark',
+        ]) assert.ok(!isBelowEveryDealThreshold(t), `not blocked: ${t}`);
+        const small = item('Example Development CEO acquires Exampleton warehouse for $1M - Example Journal',
+            { category: 'relevant', description: 'The warehouse is in Jacksonville, Florida.' });
+        assert.equal(finalGateBlockReason(small, 'Relevant', new Set()), 'below every deal threshold');
+        assert.equal(finalGateBlockReason(small, 'Transactions', new Set()), 'below every deal threshold');
     }
 
     // ---- Same story, different wording ----
