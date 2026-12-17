@@ -42,3 +42,23 @@ export function rewordedReport(title: string, description: string, sent: string)
     const text = title + ' ' + description;
     return sharedSaleLocation(text, sent);
 }
+
+// A broker may announce a sale with the exact area but no price. Compare to
+// the full report still in the feed, only when its ID is in accepted history.
+export function brokerSaleKey(title: string, description = ''): string | undefined {
+    if (!/\b(?:sale of|sold|buys|acquires|purchases|sells)\b/i.test(title)
+        || !/\b(?:warehouse|industrial facility|distribution center)\b/i.test(title)
+        || /\b(?:portfolio|leaseback|financing|proposed|planned|pending)\b/i.test(title)) return;
+    const region = title.match(/\b(?:south florida|lehigh valley|northern new jersey|central new jersey)\b/i)?.[0];
+    if (!region) return;
+    const text = title + ' ' + description;
+    const addresses = [...text.toLowerCase().matchAll(/\b(\d{1,6} (?:[a-z]+ ){1,4})(st(?:reet)?|rd|road|ave(?:nue)?|drive|dr|blvd|boulevard)\b/g)];
+    if (addresses.length !== 1) return;
+    const [, street, suffix] = addresses[0];
+    const sizes = new Set([...text.matchAll(/\b(\d{2,3},?\d{3})[ -]*(?:sf|square[ -]f(?:oot|eet)|sq\.? ft\.?)\b/gi)]
+        .map(m => Number(m[1].replace(',', ''))));
+    if (sizes.size !== 1) return;
+    const [sf] = sizes;
+    if (sf < 100000 || sf % 1000 === 0) return;
+    return [region.toLowerCase(), street, suffix[0], sf].join(':');
+}

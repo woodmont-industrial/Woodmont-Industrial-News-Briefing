@@ -1,4 +1,4 @@
-import { publisherCorrections } from '../shared/publisher-corrections.js';
+import { leaseEvidence, publisherCorrections } from '../shared/publisher-corrections.js';
 import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
 /**
@@ -1134,7 +1134,7 @@ export function mapFeedItemsToArticles(feedItems: any[]): NormalizedItem[] {
         description: a.content_text || a.content_html || a.description || a.summary || '',
         source: a._source?.name || a.source || '',
         publisher: a._source?.website || a.publisher || '',
-    })).map(publisherCorrections).map(item => {
+    })).map(publisherCorrections).map(leaseEvidence).map(item => {
         const location = publisherLocation(item);
         return location ? { ...item, description: location } : item;
     });
