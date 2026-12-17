@@ -27,6 +27,9 @@ async function main() {
         check(modelReasoningEffort('qwen-3.8-27b') === 'none', 'Qwen reasoning is disabled for latency');
         check(modelReasoningEffort('openai/gpt-oss-20b') === 'low', 'GPT OSS uses its supported low mode');
         check(!('reasoning_effort' in completionModelOptions({ model: 'dedicated-model' })), 'unknown models receive no unsupported reasoning option');
+        check((completionModelOptions({ model: 'nvidia/example-nemotron-model' }) as any).chat_template_kwargs?.enable_thinking === false,
+            'Nemotron thinking is switched off so short JSON answers return within the call timeout');
+        check(!('chat_template_kwargs' in completionModelOptions({ model: 'openai/gpt-oss-20b' })), 'other models get no template options');
         for (const name of names) delete process.env[name];
         check(getAIProviders().length === 0, 'no configured key means no provider');
         // NVIDIA (2026-12-17): the model comes only from NVIDIA_MODEL; no guessed default.

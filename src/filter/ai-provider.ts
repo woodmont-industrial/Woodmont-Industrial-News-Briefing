@@ -59,6 +59,10 @@ export function completionModelOptions(provider: Pick<AIProvider, 'model' | 'rea
     return {
         model: provider.model,
         ...(provider.reasoningEffort ? { reasoning_effort: provider.reasoningEffort } : {}),
+        // NVIDIA's Nemotron reasoning models think by default (NVIDIA's sample enables a
+        // 16K-token reasoning budget), which outlasts our 10-30s call timeouts. Our calls
+        // need short JSON, so thinking is switched off with the key NVIDIA's sample uses.
+        ...(/nemotron/i.test(provider.model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
     };
 }
 
