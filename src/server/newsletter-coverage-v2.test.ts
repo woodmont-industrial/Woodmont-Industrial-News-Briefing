@@ -6,6 +6,8 @@
  *  - Sent memory: 60 days, with the archived editions as a fallback record.
  *  - Backfill: no automatic story older than 14 days.
  */
+import { brokerSaleKey } from '../shared/edition-evidence.js';
+import { applyTransactionFilter, mapFeedItemsToArticles } from './newsletter-filters.js';
 import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
@@ -28,6 +30,39 @@ const item = (title: string, extra: Partial<NormalizedItem> & Record<string, unk
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
 try {
+    const roundup = {
+        id: 'roundup', category: 'transactions', title: 'Office tenant leases 300K SF: The Philadelphia Deal Sheet',
+        url: 'https://www.bisnow.com/news/philadelphia/deal-sheet/example',
+        content_text: 'Office tenant leases 300K SF. Also in the Deal Sheet, a food importer signs a 200K SF industrial lease.',
+    };
+    const [lease] = mapFeedItemsToArticles([roundup]);
+    assert.equal(lease.id, roundup.id);
+    assert.match(lease.title, /200K SF industrial lease/);
+    assert.doesNotMatch(JSON.stringify(lease), /300K/);
+    assert.equal(applyTransactionFilter([lease]).length, 1);
+    for (const change of [{url: 'https://example.org/'},
+        {content_text: roundup.content_text.replace('signs', 'may sign')},
+        {content_text: roundup.content_text.replace('industrial', 'retail')}]) {
+        assert.equal(mapFeedItemsToArticles([{...roundup, ...change}])[0].title, roundup.title);
+    }
+    const costar = {
+        title: 'News | E-commerce fulfillment provider takes full-building lease at New Jersey industrial park - CoStar',
+        url: 'https://news.google.com/rss/articles/test', category: 'transactions', date_published: '2026-12-16T22:27:44Z',
+    };
+    assert.match(mapFeedItemsToArticles([costar])[0].description, /737,620 SF/);
+    for (const change of [{date_published:'2026-12-15'}, {title: costar.title.replace('CoStar', 'Other')},
+        {content_text: 'The tenant leases 7,000 SF.'}]) {
+        assert.doesNotMatch(mapFeedItemsToArticles([{...costar, ...change}])[0].description, /737,620/);
+    }
+    const sold = brokerSaleKey('Investor buys South Florida warehouse for $74M', '249,700 SF at 123 Example Street');
+    const broker = 'Broker arranges sale of 249,700-square-foot industrial facility in South Florida';
+    assert.ok(sold);
+    assert.equal(brokerSaleKey(broker, '123 Example St.'), sold);
+    for (const evidence of ['', '124 Example St.', '123 Example St. and 124 Example St.', '123 Example St. with 200,100 SF']) {
+        assert.notEqual(brokerSaleKey(broker, evidence), sold);
+    }
+    assert.notEqual(brokerSaleKey(broker.replace('sale', 'lease'), '123 Example St'), sold);
+
     // ---- Company news ----
     const hire = 'Alvarez joins Woodmont Industrial Partners as vice president of acquisitions - Real Estate NJ';
     const leases = 'Woodmont inks two leases to grow tenant roster at Example industrial park - Real Estate NJ';

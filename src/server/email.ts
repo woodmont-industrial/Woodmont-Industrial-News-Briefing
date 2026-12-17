@@ -27,7 +27,7 @@ import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVer
 import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
-import { rewordedReport } from '../shared/edition-evidence.js';
+import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
 
 /** Sent-state signatures: deal metrics plus the occupier subject key, written and checked alike */
@@ -459,10 +459,13 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // original article while it is still in the feed: a later copy of the same occupier
         // story is then caught (Merck, Sitex, Glenmark on 2026-11-13). Only the subject key —
         // the broad state-level signatures over-block across days (2026-05-13).
+        const priorSales = new Set<string>();
         for (const a of allLoadedArticles) {
             if (!sentArticleIds.has(a.id || a.link || '')) continue;
             const subject = subjectFacilitySignature(a.title || '', (a as any).description || (a as any).summary || '');
             if (subject) sentSigSet.add(subject);
+            const sale = brokerSaleKey(a.title || '', a.description);
+            if (sale) priorSales.add(sale);
         }
         // Also applied to reserve-pool items: the pool is built before the previous send,
         // so it can still hold a deal already sent the previous day (Nov 10-11 regression).
@@ -471,6 +474,10 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             const id = a.id || a.link || '';
             if (sentArticleIds.has(id)) { record('sent_id'); return true; }
             if (sentUrls.has(a.link || '') || sentUrls.has((a as any).url || '')) { record('sent_url'); return true; }
+            if (/\barranges (?:the )?sale of\b/i.test(a.title || '') && !/\$/.test(a.title || '')) {
+                const key = brokerSaleKey(a.title || '', a.description);
+                if (key && priorSales.has(key)) { record('sent_signature'); return true; }
+            }
             if (sentSigSet.size > 0) {
                 const sigs = sentStateSignatures(a.title || '', (a as any).description || (a as any).summary || '');
                 const hits = sigs.filter(s => sentSigSet.has(s));
