@@ -7,14 +7,22 @@
  * scripts/replay-editorial-email.ts, which blocks network and delivery. Groq is never called,
  * so production's Groq quota is untouched.
  *
- * node --import tsx scripts/compare-editorial-provider.ts <provider> <sends> <out.json>
+ * node --import tsx scripts/compare-editorial-provider.ts <provider> <sends> <out.json> [mode]
+ *
+ * Modes (provider NVIDIA):
+ *   nvidia-only     NVIDIA alone (the original comparison).
+ *   groq-outage     Production order, Groq first, every Groq call simulated as HTTP 503.
+ *   groq-ratelimit  Production order, every Groq call simulated as HTTP 429 (Retry-After 30s).
+ * Groq is SIMULATED in every mode: no request ever reaches api.groq.com.
+ * Pacing matches production (reviewEditorialCandidates: 1s caller delay, raised to the
+ * provider's own batchDelayMs, 3s for NVIDIA).
  */
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { getAIProviders } from '../src/filter/ai-provider.js';
+import { getAIProviders, resetDisabledProviders } from '../src/filter/ai-provider.js';
 import { classifyWoodmontBatch } from '../src/filter/llm-classifier.js';
 import { validDecision } from '../src/filter/editorial-cache.js';
 import { getEditorialReviewCandidates } from '../src/build/editorial-review.js';
@@ -46,19 +54,37 @@ function render(docs: string, when: string) {
 }
 
 async function main() {
-    const [, , providerName, sendsArg, outFile] = process.argv;
+    const [, , providerName, sendsArg, outFile, modeArg] = process.argv;
+    const mode = modeArg || 'nvidia-only';
+    assert.ok(['nvidia-only', 'groq-outage', 'groq-ratelimit'].includes(mode), 'unknown mode');
     assert.ok(KEYS[providerName], 'provider must be Groq, NVIDIA or Cerebras');
     const key = process.env[KEYS[providerName]];
     assert.ok(key, `${KEYS[providerName]} is required`);
     for (const name of Object.values(KEYS)) if (name !== KEYS[providerName]) delete process.env[name];
     const provider = getAIProviders()[0];
     assert.ok(provider?.name === providerName, `${providerName} is not configured (is its model variable set?)`);
+    let groqCalls = 0;
+    if (mode !== 'nvidia-only') {
+        // Groq first, as in production, but simulated: never contacts api.groq.com.
+        process.env.GROQ_API_KEY = 'simulated-groq-never-sent';
+        const realFetch = globalThis.fetch;
+        globalThis.fetch = (async (url: any, init?: any) => {
+            if (new URL(String(url)).hostname === 'api.groq.com') {
+                groqCalls++;
+                return mode === 'groq-outage'
+                    ? new Response('simulated outage', { status: 503 })
+                    : new Response('simulated rate limit', { status: 429, headers: { 'retry-after': '30' } });
+            }
+            return realFetch(url, init);
+        }) as typeof fetch;
+        assert.deepEqual(getAIProviders().map(p => p.name), ['Groq', providerName], 'production order: Groq first');
+    }
 
     const count = Math.max(1, Math.min(14, Number(sendsArg) || 14));
     const sends = git('log', '--format=%H %cI', '--grep=Newsletter sent', '-n', String(count), 'origin/main')
         .toString().trim().split('\n').map(line => { const [sha, when] = line.split(' '); return { sha, when: new Date(when).toISOString() }; });
 
-    const report: any = { provider: providerName, model: provider.model, budgetMsPerEdition: BUDGET_MS, editions: [] };
+    const report: any = { provider: providerName, model: provider.model, mode, budgetMsPerEdition: BUDGET_MS, editions: [] };
     const save = () => { fs.mkdirSync(path.dirname(outFile), { recursive: true }); fs.writeFileSync(outFile, JSON.stringify(report, null, 2) + '\n'); };
     for (const { sha, when } of sends) {
         const docs = snapshot(sha);
@@ -77,9 +103,14 @@ async function main() {
                 for (const field of VERDICT_FIELDS) delete c[field];
                 return c;
             });
+            resetDisabledProviders();   // each morning is its own build
+            const groqBefore = groqCalls;
             const started = Date.now();
-            const review = await classifyWoodmontBatch(copies, 1, 0, BUDGET_MS, { batchSize: 10, asOf: new Date(when) });
+            // Production arguments (src/build/editorial-review.ts): concurrency 3, 1s delay, 4 min.
+            const review = await classifyWoodmontBatch(copies, 3, 1000, BUDGET_MS, { batchSize: 10, asOf: new Date(when) });
             const ms = Date.now() - started;
+            const byClassifier: Record<string, number> = {};
+            for (const c of copies) if (c._woodmontClassifier) byClassifier[c._woodmontClassifier] = (byClassifier[c._woodmontClassifier] || 0) + 1;
 
             let agree = 0, compared = 0;
             const flips: string[] = [];
@@ -104,6 +135,8 @@ async function main() {
                 ms,
                 budgetExhausted: review.budgetExhausted,
                 failureReasons: review.failureReasons,
+                byClassifier,
+                simulatedGroqCalls: groqCalls - groqBefore,
                 agreementPct: compared ? Math.round(1000 * agree / compared) / 10 : null,
                 compared,
                 flips,

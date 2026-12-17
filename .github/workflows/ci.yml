@@ -324,7 +324,12 @@ jobs:
   # last 14 real sends' candidates and grades each morning's email offline. Informational: not a
   # required check. Never builds, commits or sends; Groq is not called.
   editorial-provider-harness:
-    name: NVIDIA Editorial Harness
+    name: NVIDIA Editorial Harness (${{ matrix.mode }})
+    strategy:
+      fail-fast: false
+      max-parallel: 1   # one mode at a time, so parallel jobs cannot rate-limit each other
+      matrix:
+        mode: [groq-outage, groq-ratelimit]
     if: >-
       github.event_name == 'workflow_dispatch' ||
       (github.event_name == 'pull_request' && github.head_ref == 'feat/nvidia-provider' &&
@@ -350,13 +355,13 @@ jobs:
           NVIDIA_ENABLED: 'true'
         run: |
           git fetch -q origin main
-          node --import tsx scripts/compare-editorial-provider.ts NVIDIA 14 artifacts/provider-harness/nvidia.json
+          node --import tsx scripts/compare-editorial-provider.ts NVIDIA 14 artifacts/provider-harness/nvidia.json ${{ matrix.mode }}
       - name: Summarize
         if: always()
         run: |
           node -e "
           const r=JSON.parse(require('fs').readFileSync('artifacts/provider-harness/nvidia.json','utf8'));
-          const L=['## NVIDIA editorial harness ('+r.model+')','','| Send | Candidates | Reviewed % | Agreement % | Seconds | Score (prod → NVIDIA) | Failures |','|---|---|---|---|---|---|---|'];
+          const L=['## NVIDIA editorial harness ('+r.model+', '+r.mode+')','','| Send | Candidates | Reviewed % | Agreement % | Seconds | Score (prod → NVIDIA) | Failures |','|---|---|---|---|---|---|---|'];
           for(const e of r.editions) L.push(e.error?'| '+e.date+' | error: '+e.error+' |||||':'| '+e.date+' | '+e.candidates+' | '+e.coveragePct+' | '+(e.agreementPct??'')+' | '+Math.round(e.ms/1000)+' | '+e.baselineScore+' → '+e.score+' | '+JSON.stringify(e.failureReasons)+' |');
           L.push('','Summary: '+JSON.stringify(r.summary||{}));
           require('fs').appendFileSync(process.env.GITHUB_STEP_SUMMARY,L.join('\n')+'\n');" || true
@@ -364,7 +369,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: nvidia-editorial-harness-${{ github.run_id }}
+          name: nvidia-editorial-harness-${{ matrix.mode }}-${{ github.run_id }}
           path: artifacts/provider-harness/
           retention-days: 14
           if-no-files-found: ignore
