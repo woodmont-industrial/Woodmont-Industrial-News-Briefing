@@ -14,7 +14,7 @@ type FactArticle = NormalizedItem & { url?: string; _newsletterFacts?: Newslette
 type Page = { url: string; html: string };
 type CacheEntry = { checkedAt: string; facts: NewsletterFacts | null };
 type SourceReference = { articleId: string; sourceUrl: string; alternateUrls?: string[] };
-const EXTRACTION_CACHE_VERSION = 'property-facts-v3';
+const EXTRACTION_CACHE_VERSION = 'property-facts-v2';
 
 interface FactRecoveryOptions {
     cachePath: string;
@@ -76,16 +76,36 @@ function isAggregateLeasing(paragraph: string): boolean {
     return explicitAggregate || (groupActivity && marketContext);
 }
 
+function recoverySentence(story:string[]):string {
+    const matches: string[] = [];
+    for (const paragraph of story) {
+        if (isAggregateLeasing(paragraph)) continue;
+        for (const sentence of paragraph.split(/(?<=[.!?])\s+(?=[A-Z])/)) {
+            if (!/\b(?:warehouse|industrial|distribution|logistics|portfolio)\b/i.test(sentence)) continue;
+            if (/\b(?:may|could|plans? to|seeks?|expected to|previously|formerly|last year|not|if)\b/i.test(sentence)) continue;
+            const action = /\b(?:has acquired|acquired|purchased|sold|(?:pre-?)?leased|signed (?:a |an )?(?=.{0,60}\blease\b)|closing of|closed|begins? construction|breaks? ground)\b/i.exec(sentence);
+            if (!action || !summaryQuantities(sentence.slice(action.index)).length) continue;
+            // Preserve the actor and any explicitly reported location/date. Never
+            // join the area in one sentence to the price or tenant in another.
+            matches.push(sentence);
+        }
+    }
+    if (new Set(matches).size !== 1) return '';
+    return matches[0];
+}
+
 export function extractNewsletterFacts(
     html: string,
     article: NormalizedItem,
     sourceUrl: string,
     now: Date,
+    recovery = false,
 ): NewsletterFacts | null {
     if (!approvedFactUrl(sourceUrl)) return null;
     if (/isAccessibleForFree["']?\s*:\s*["']?false/i.test(html)) return null;
     const published = /["']datePublished["']\s*:\s*["']([^"']+)/i.exec(html)?.[1];
-    if (published && (!Number.isFinite(Date.parse(published)) || Date.parse(published) > now.getTime()
+    if (published && Date.parse(published) > now.getTime()) return null;
+    if (recovery && published && (!Number.isFinite(Date.parse(published))
         || Date.parse(published) < now.getTime()-14*86400000)) return null;
 
     const title = plain(/<h1\b[^>]*>([\s\S]*?)<\/h1>/i.exec(html)?.[1] || '');
@@ -104,25 +124,23 @@ export function extractNewsletterFacts(
     const stop = paragraphs.findIndex(paragraph => /^About\s|^Contacts?\b|^\*.*assets under management/i.test(paragraph));
     const story = stop >= 0 ? paragraphs.slice(0, stop) : paragraphs;
 
-    const matches: string[] = [];
-    for (const paragraph of story) {
+    let primary = '';
+    if (recovery) primary = recoverySentence(story);
+    else for (const paragraph of story) {
+        if (!/\b(?:warehouse|industrial|distribution|logistics|portfolio)\b/i.test(paragraph)) continue;
         if (isAggregateLeasing(paragraph)) continue;
-        for (const sentence of paragraph.split(/(?<=[.!?])\s+(?=[A-Z])/)) {
-            if (!/\b(?:warehouse|industrial|distribution|logistics|portfolio)\b/i.test(sentence)) continue;
-            if (/\b(?:may|could|plans? to|seeks?|expected to|previously|formerly|last year|not|if)\b/i.test(sentence)) continue;
-            const action = /\b(?:has acquired|acquired|purchased|sold|(?:pre-?)?leased|signed (?:a |an )?(?=.{0,60}\blease\b)|closing of|closed|begins? construction|breaks? ground)\b/i.exec(sentence);
-            if (!action || !summaryQuantities(sentence.slice(action.index)).length) continue;
-            // Preserve the actor and any explicitly reported location/date. Never
-            // join the area in one sentence to the price or tenant in another.
-            matches.push(sentence);
+        const action = /\b(?:has acquired|acquired|purchased|sold|leased|closing of|closed|begins? construction|breaks? ground)\b/i.exec(paragraph);
+        if (!action) continue;
+        const text = paragraph.slice(action.index).split(/(?<=[.!?])\s+(?=[A-Z])/)[0];
+        if (summaryQuantities(text).length) {
+            primary = text;
+            break;
         }
     }
-    if (new Set(matches).size !== 1) return null;
-    const primary = matches[0];
     if (!primary || primary.length > 1200) return null;
 
     const event = /\b(?:on|dated)\s+((?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)[a-z]*\.?\s+\d{1,2},?\s+20\d\d|20\d\d-\d\d-\d\d)\b/i.exec(primary);
-    if (event) {
+    if (recovery && event) {
         const date = Date.parse(event[1]+' 00:00 UTC');
         if (!Number.isFinite(date) || date > +now || +now-date > 14*86400000) return null;
     }
@@ -137,8 +155,10 @@ export function extractNewsletterFacts(
         .find(paragraph => /\b(?:portfolio\s+(?:spans|includes)|properties\s+(?:are\s+)?(?:located\s+)?in)\b/i.test(paragraph)
             && hasNewsletterTargetRegion(paragraph));
     const locationCue = /\b(?:portfolio|property|properties|warehouse|facility|building|industrial lease)\b.{0,100}\b(?:in|at|located in)\b/i.exec(primary);
-    const assetLocation = locationCue && hasNewsletterTargetRegion(primary.slice(locationCue.index))
-        ? primary : null;
+    const assetLocation = recovery
+        ? (locationCue && hasNewsletterTargetRegion(primary.slice(locationCue.index)) ? primary : null)
+        : (/\b(?:portfolio|property|properties|warehouse|facility|building)\b.{0,100}\b(?:in|at|located in)\b/i.test(primary)
+        && hasNewsletterTargetRegion(primary) ? primary : null);
     const evidence = [primary, ...(market && market !== primary ? [market] : [])];
     if (evidence.join(' ').split(/\s+/).length > 160) return null;
 
@@ -276,7 +296,7 @@ export async function enrichNewsletterFacts(
 
         stats.eligible++;
         const urls = (reference.get(item.id) || [item.link || item.url || ''])
-            .slice(0, 3).filter(approvedFactUrl);
+            .slice(0, 3).filter(url => approvedFactUrl(url) && !/(^|\.)hoodline\.com$/i.test(new URL(url).hostname));
         if (!urls.length) {
             stats.unresolved++;
             const link = item.link || item.url || '';

@@ -47,7 +47,7 @@ export function recover(items:NormalizedItem[], pages:Pages, now:Date) {
     for (const item of candidates.slice(0,12)) {
         const page = pages.get(item.id)!;
         if (/\b(?:roundup|deal sheet|weekly digest)\b/i.test(item.title)) continue;
-        const facts = extractNewsletterFacts(page.html,item,page.url,now);
+        const facts = extractNewsletterFacts(page.html,item,page.url,now,true);
         if (!facts?.propertyLocationEvidence) continue;
         const published = Date.parse(/["']datePublished["']\s*:\s*["']([^"']+)/i.exec(page.html)?.[1] || '');
         if (published < +now-14*86400000) continue;
@@ -57,6 +57,17 @@ export function recover(items:NormalizedItem[], pages:Pages, now:Date) {
         changes.set(item.id,copy);
     }
     return changes;
+}
+
+type Render = Preview & { weekInReviewIds:string[] };
+
+// A higher score or unchanged count can hide a displaced story.
+export function preservesEdition(before:Render, after:Render):boolean {
+    return after.score >= before.score
+        && before.renderedIds.every(id=>after.renderedIds.includes(id))
+        && before.weekInReviewIds.every(id=>after.weekInReviewIds.includes(id))
+        && Object.entries(before.sections).every(([section,ids])=>
+            ids.every(id=>after.sections[section]?.includes(id)));
 }
 
 export function previewBuild(items:NormalizedItem[], docs:string, pages:Pages, now=new Date()) {
@@ -75,12 +86,17 @@ export function previewBuild(items:NormalizedItem[], docs:string, pages:Pages, n
             writeEditorialFeed(pool.map(i=>({...i})),path.join(input,'feed.json'));
             execFileSync(process.execPath,['--import','tsx','scripts/replay-editorial-email.ts',input,output,asOf.toISOString()],
                 {timeout:8500,killSignal:'SIGKILL',stdio:'pipe',env:{PATH:process.env.PATH,TZ:'America/New_York',NEWSLETTER_WEB_MODE:'private'}});
-            return gaps(pool,JSON.parse(fs.readFileSync(output,'utf8')),asOf);
+            return JSON.parse(fs.readFileSync(output,'utf8')) as Render;
         };
-        const before = simulate(items);
+        const baseline = simulate(items);
+        const before = gaps(items,baseline,asOf);
         const changes = before.score<80 ? recover(items,pages,now) : new Map<string,NormalizedItem>();
         const updated = items.map(i=>changes.get(i.id) || i);
-        const after = changes.size ? simulate(updated) : before;
+        const trial = changes.size ? simulate(updated) : baseline;
+        if (!preservesEdition(baseline,trial)) {
+            return {before,after:before,availablePages:pages.size,enriched:0,recoveryHeld:true};
+        }
+        const after = gaps(updated,trial,asOf);
         // Never replace production candidates if the verification run failed.
         for (const item of items) if (changes.has(item.id)) Object.assign(item,changes.get(item.id));
         return {before,after,availablePages:pages.size,enriched:changes.size};

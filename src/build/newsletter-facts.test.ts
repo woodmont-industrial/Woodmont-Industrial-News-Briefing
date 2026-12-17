@@ -191,3 +191,11 @@ assert.deepEqual(gap.empty,['people']);
 assert.equal(gap.unresolved,1);
 assert.equal(retry(sentence.replace('signed','signed on October 1, 2026')).size,0);
 assert.equal(retry('Edison NJ based '+sentence.replace('in Edison, New Jersey','in Dallas, Texas')).size,0);
+
+import {preservesEdition} from './briefing-preview.js';
+const originalDraft = {score:74,renderedIds:['a','b'],sections:{people:['a'],transactions:['b']},weekInReviewIds:['recap']};
+assert.ok(preservesEdition(originalDraft,{...originalDraft,score:80,renderedIds:['a','b','c'],sections:{...originalDraft.sections,people:['a','c']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,score:90,renderedIds:['a','c'],sections:{people:['a'],transactions:['c']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,sections:{people:[],transactions:['a','b']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,weekInReviewIds:['replacement']}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,score:73}));
