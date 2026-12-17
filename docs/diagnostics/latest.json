@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-16-1351",
-  "generatedAt": "2026-12-16T13:51:32.316Z",
+  "runId": "2026-12-17-1315",
+  "generatedAt": "2026-12-17T13:15:29.061Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 293,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 301,
+      "inWindow": 5,
+      "regionPass": 5,
       "industrialPass": 0,
       "sectionPass": 3,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 7,
-      "supplyCandidates": 76,
+      "selected": 4,
+      "supplyCandidates": 68,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -20,7 +20,7 @@
         "SOURCE_NOT_APPROVED": 0,
         "GOV_AGENCY_NO_TARGET_PROPERTY": 0,
         "PRIMARY_LOCATION_NON_TARGET": 0,
-        "NOT_INDUSTRIAL": 0,
+        "NOT_INDUSTRIAL": 1,
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
@@ -36,29 +36,30 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "WOODMONT_RUBRIC_REJECT": 1,
+        "RUBRIC_SIZE_ONLY_BYPASS": 3
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 3,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 2,
-        "tier4_reserve": 2,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 0,
+        "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
       "underfilled": false,
       "underfillReason": null
     },
     "transactions": {
-      "loaded": 293,
-      "inWindow": 3,
-      "regionPass": 1,
+      "loaded": 301,
+      "inWindow": 6,
+      "regionPass": 4,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 6,
+      "selected": 1,
+      "supplyCandidates": 9,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 2,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -71,7 +72,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 3,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -85,7 +86,7 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
+        "tier1_24h": 1,
         "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
         "tier4_reserve": 0,
@@ -95,17 +96,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 293,
-      "inWindow": 2,
-      "regionPass": 1,
+      "loaded": 301,
+      "inWindow": 4,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
-      "supplyCandidates": 58,
+      "supplyCandidates": 56,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 2,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -115,7 +116,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 1,
+        "SECTION_RULE_FAILED": 2,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -140,15 +141,15 @@
       "underfillReason": null
     },
     "people": {
-      "loaded": 293,
-      "inWindow": 1,
-      "regionPass": 0,
+      "loaded": 301,
+      "inWindow": 2,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 2,
+      "selected": 2,
+      "supplyCandidates": 5,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -176,31 +177,17 @@
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     }
   },
   "perFeedBySection": {
-    "news.google.com": {
-      "fetched": 0,
-      "candidates": 0,
-      "passedFinalGate": 0,
-      "selected": 7,
-      "duplicates": 0,
-      "rejections": {},
-      "bySection": {
-        "relevant": 6,
-        "transactions": 0,
-        "availabilities": 1,
-        "people": 0
-      }
-    },
-    "commercialobserver.com": {
+    "Google News Manufacturing NJ/PA/FL": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -210,6 +197,62 @@
       "bySection": {
         "relevant": 1,
         "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Google News Industrial Leases": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "news.google.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 4,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 1,
+        "people": 2
+      }
+    },
+    "globest.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
+      }
+    },
+    "Google News Industrial RE": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 0,
+        "transactions": 1,
         "availabilities": 0,
         "people": 0
       }
@@ -224,62 +267,55 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 69,
-    "outOf10": 6.9,
-    "grade": "D",
+    "score": 79,
+    "outOf10": 7.9,
+    "grade": "C",
     "itemCount": 8,
-    "operationalScore": 69,
-    "operationalGrade": "D",
-    "editorialQualityScore": 69,
-    "editorialGrade": "D",
-    "coverageSupplyScore": 47,
+    "operationalScore": 79,
+    "operationalGrade": "C",
+    "editorialQualityScore": 79,
+    "editorialGrade": "C",
+    "coverageSupplyScore": 75,
     "supplyStatus": {
       "relevant": "FILLED",
-      "transactions": "QUALITY_REJECTED",
+      "transactions": "FILLED",
       "availabilities": "FILLED",
-      "people": "QUALITY_REJECTED"
+      "people": "FILLED"
     },
-    "sectionsFilled": 2,
-    "sectionSupplyCondition": "PARTIAL",
+    "sectionsFilled": 4,
+    "sectionSupplyCondition": "FULL",
     "breakdown": {
-      "coverage": 14,
-      "freshness": 15.9,
-      "regional": 21.9,
+      "coverage": 22.5,
+      "freshness": 20.9,
+      "regional": 18.8,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 3,
-      "deep": 3,
-      "reserve": 2
+      "fresh": 6,
+      "deep": 2,
+      "reserve": 0
     },
     "delivery": {
-      "score": 99,
+      "score": 100,
       "grade": "A"
     },
     "supply": "Rich",
     "edition": {
       "stories": 8,
-      "sectionsFilled": 2,
+      "sectionsFilled": 4,
       "thin": false
     },
     "penalties": [
       {
         "type": "weak_item",
         "points": 3,
-        "detail": "Borderline / off-topic: \"KBS’s Sondra Wenger On the Debt and Equity Oppor\""
-      },
-      {
-        "type": "late_delivery",
-        "points": 1,
-        "detail": "Delivered ~37 min past the 8:15 AM ET target"
+        "detail": "Borderline / off-topic: \"Mortimer named chief operating officer of Veloci\""
       }
     ],
-    "notes": [
-      "Empty — fresh supply rejected by section gates (quality): transactions, people"
-    ],
+    "notes": [],
     "feedCoverage": {
       "status": "ok",
-      "successfulSources": 199,
+      "successfulSources": 200,
       "enabledSources": 201
     }
   },
@@ -291,8 +327,26 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 101,
+    "crossDayPoolRepeatsSuppressed": 105,
     "audit": [
+      {
+        "id": "7dc98a8ba7c11de87ec2bc9ba42cb0190819a3cc",
+        "title": "Polk County approves major industrial, waste-related development near Mulberry - Tampa Bay 28",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "2de5ecc0c80a68ab6631763131c429c9b2a6bc42",
+        "title": "KBS’s Sondra Wenger On the Debt and Equity Opportunities in Commercial Real Estate",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "0fa3b1b7ae99bd06422a34865b60208b71c667f1",
+        "title": "Foundry Starts Work on 476K-SF Pompano Beach Warehouse Project - Connect CRE",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "50e9ec41cdd0fc9aba8833f791ca67af81311cca",
         "title": "Industrial Cap Rates Shrugged Off Rising Treasury Yields Better Than Any Other Sector",
@@ -414,6 +468,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "2b250e10b7ce6235797e5f7536609d4b40f2b8c3",
+        "title": "55 Hook Rd, Bayonne, NJ 07002 - Industrial for Lease - LoopNet",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "fdb6480a717494cb90c78f34da2147a7c9202643",
         "title": "Opportunity Zones 2.0 Sets Stage For More Data Centers With Rural Tax Boost",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -462,6 +522,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "db59aef11146a329bd9e64765f68c9dea550b7a7",
+        "title": "Hillsborough Board Votes Again To Deny Harvard Way Warehouse Application On Court-Ordered Remand - Patch",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "6e83724e880ca9394ab7fdddb8edda212329157c",
         "title": "Industrial Report: Online Retail Reshapes Warehouse Demand",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -470,6 +536,12 @@
       {
         "id": "45afa52fe4a9a1c8addb5e4cf18783544f5dfc58",
         "title": "Saddleback completes Lyndhurst, Edison industrial leases totaling 93,000 sq. ft. - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "75c3105f1cd745a39940d3f824dc8972107652ec",
+        "title": "A large Lehigh Valley building projected to be a data center is sold for nearly $163 million - The Morning Call",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -856,42 +928,6 @@
         "title": "Mapletree breaks ground on 953,000 sq. ft. logistics park near Exit 8 in Monmouth County - Real Estate NJ",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
-      },
-      {
-        "id": "4eab5f6a25eb3372f3c39bdba799c4c43401d6a3",
-        "title": "Alterra IOS Grows Florida Portfolio With 4 Industrial Outdoor Storage Acquisitions in Fort Myers - markets.businessinsid",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_title"
-      },
-      {
-        "id": "1ebc7bd94197b1e4544feabf944ffa2949bc8b24",
-        "title": "Alterra IOS Grows Florida Portfolio With 4 Industrial Outdoor Storage Acquisitions in Fort Myers - GlobeNewswire",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "1594a2c5d78dde340d9da28f565f528bca5d475a",
-        "title": "Alterra IOS Grows Florida Portfolio With 4 Industrial Outdoor Storage Acquisitions in Fort Myers - Yahoo Finance",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_title"
-      },
-      {
-        "id": "d3b691ce3ff3b27fcf2e7f5679cd06ca0c2a56b4",
-        "title": "Blackstone Digital Infrastructure Trust, AWS Form $5B Data Center Joint Venture",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "0615f816714e56aadfb1b52e74c2a80712380cb1",
-        "title": "Development south of The Villages includes option for a data center - Central Florida Public Media",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5e38dadc0eed92ef32006e919b879b5ecb59891a",
-        "title": "Crow Holdings Development, PGIM say construction has started at industrial campus in Logan Township - ROI-NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
       }
     ]
   },
