@@ -8,7 +8,7 @@
  * track — anti-DC framing variants, sensitive content, novel software M&A
  * phrasings, cross-source duplicates, etc.
  *
- * Uses shared provider configuration, prioritizing NVIDIA (then Cerebras) with Groq fallback.
+ * Uses shared provider configuration: Groq first, then Cerebras, then NVIDIA when enabled.
  *
  * Output: stamps each input item with:
  *   _woodmontApprove: boolean
@@ -23,7 +23,7 @@
  */
 
 import { NormalizedItem } from '../types/index.js';
-import { getAIProviders, getRetryAfterMs, trackTokenUsage, completionModelOptions, HARD_PROVIDER_FAILURES, disableProviderForRun, isProviderDisabled, type AIProvider } from './ai-provider.js';
+import { getAIProviders, getRetryAfterMs, trackTokenUsage, completionModelOptions, HARD_PROVIDER_FAILURES, disableProviderForRun, isProviderDisabled, noteProviderOutcome, type AIProvider } from './ai-provider.js';
 import { WOODMONT_SYSTEM_PROMPT, buildArticleUserPrompt, WOODMONT_RUBRIC_VERSION } from './woodmont-rubric.js';
 
 import { editorialCache, validDecision, type Review } from './editorial-cache.js';
@@ -72,6 +72,11 @@ interface ReviewRun {
 function recordFailure(run: ReviewRun, provider: AIProvider, reason: string): void {
     const key = provider.name + ':' + reason;
     run.failureReasons[key] = (run.failureReasons[key] || 0) + 1;
+    // 429s pause the provider themselves; hard failures disable it directly.
+    if (reason !== 'http-429' && !/^http-(?:401|402|403|404|410)$/.test(reason)
+        && noteProviderOutcome(provider.name, false, run.providers)) {
+        run.unavailableUntil.set(provider.name, Infinity);
+    }
 }
 
 function promptFor(article: NormalizedItem, asOf: Date) {
@@ -157,6 +162,7 @@ async function requestReviews(group: Candidate[], system: string, run: ReviewRun
                         reviewedAt: new Date().toISOString()});
                 }
             }
+            if (reviews.size) noteProviderOutcome(provider.name, true, run.providers);
             if (reviews.size !== group.length) recordFailure(run, provider, 'bad-verdict-shape');
             if (reviews.size) return reviews;
         } catch (error) {
@@ -193,7 +199,8 @@ export async function classifyWoodmontBatch(
     budgetMs: number = 5 * 60 * 1000,
     options: EditorialReviewOptions = {}
 ): Promise<EditorialReviewResult> {
-    const editorialRank = (name: string) => name === 'NVIDIA' ? 2 : name === 'Cerebras' ? 1 : 0;
+    // Groq first, then Cerebras, then NVIDIA (2026-12-17 harness: NVIDIA is not yet reliable).
+    const editorialRank = (name: string) => name === 'Groq' ? 2 : name === 'Cerebras' ? 1 : 0;
     const providers = [...getAIProviders()].sort((a, b) => editorialRank(b.name) - editorialRank(a.name));
     const result: EditorialReviewResult = {
         coveragePct: 0, requests: 0, cacheHits: 0, singleRetries: 0, classified: 0, approved: 0, rejected: 0, failed: 0, processed: 0,

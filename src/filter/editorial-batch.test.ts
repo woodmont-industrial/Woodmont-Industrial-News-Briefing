@@ -87,10 +87,11 @@ async function main() {
         assert.equal(readFileSync(join(dir,'failed'),'utf8'), '{}');
 
         process.env.CEREBRAS_API_KEY = 'synthetic-test-key';
-        globalThis.fetch = async (url, init) => String(url).includes('cerebras')
+        // Groq-first editorial pass (2026-12-17): the first provider's 402 fails over to Cerebras.
+        globalThis.fetch = async (url, init) => String(url).includes('groq')
             ? new Response('', {status: 402}) : good(url, init);
         const failover = await call(input(20));
-        assert.equal(failover.failureReasons['Cerebras:http-402'], 1);
+        assert.equal(failover.failureReasons['Groq:http-402'], 1);
         assert.equal(failover.classified, 20);
         let attempts = 0;
         globalThis.fetch = async (url, init) => attempts++ === 0

@@ -30,17 +30,18 @@ async function main() {
         globalThis.fetch = async (resource) => {
             const host = new URL(String(resource)).hostname.includes('cerebras') ? 'Cerebras' : 'Groq';
             calls[host] = (calls[host] || 0) + 1;
-            if (host === 'Cerebras') return new Response('{"error":"payment required"}', { status: 402 });
+            // The editorial pass is Groq-first (2026-12-17), so the 402 comes from the first provider.
+            if (host === 'Groq') return new Response('{"error":"payment required"}', { status: 402 });
             return ok(verdict);
         };
         const review = await classifyWoodmontBatch(Array.from({ length: 12 }, (_, i) => story(i)), 2, 0, 30_000);
-        assert.ok(calls.Cerebras <= 2, `one parallel batch of 402s, not one per story (got ${calls.Cerebras})`);
-        assert.equal(review.classified, 12, 'Groq reviews every story');
-        assert.ok(isProviderDisabled('Cerebras'));
-        assert.deepEqual(getAIProviders().map(p => p.name), ['Groq'], 'later callers do not see the provider');
-        const firstPass = calls.Cerebras;
+        assert.ok(calls.Groq <= 2, `one parallel batch of 402s, not one per story (got ${calls.Groq})`);
+        assert.equal(review.classified, 12, 'the next provider reviews every story');
+        assert.ok(isProviderDisabled('Groq'));
+        assert.deepEqual(getAIProviders().map(p => p.name), ['Cerebras'], 'later callers do not see the provider');
+        const firstPass = calls.Groq;
         const second = await classifyWoodmontBatch([story(20), story(21)], 2, 0, 30_000);
-        assert.equal(calls.Cerebras, firstPass, 'a second review pass in the same run does not retry it');
+        assert.equal(calls.Groq, firstPass, 'a second review pass in the same run does not retry it');
         assert.equal(second.classified, 2);
 
         // 2. A summary provider cut off mid-run hands over to the next provider.

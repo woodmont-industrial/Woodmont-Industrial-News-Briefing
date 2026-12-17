@@ -381,12 +381,33 @@ export function isSizeOnlyRubricRejection(article: NormalizedItem): boolean {
     return isTargetRegion(article) && !hasGeographicFailure(article).fails;
 }
 
+// Geography is this code's decision, not the AI reviewer's (2026-12-17: an NVIDIA model
+// rejected Polk County as "wrong region"; Groq rejected Port Elizabeth NJ assets as "likely
+// outside NJ/PA/FL"). A rejection whose ONLY reason is region is set aside when the code finds
+// clean target-region evidence: a target place, no excluded market, no geographic failure.
+// Any other editorial reason (asset class, listing, personnel, data center, political ...)
+// keeps the rejection binding, and so does an excluded-market token anywhere in the text.
+const REGION_REASON_RE = /\b(?:wrong region|outside (?:the )?(?:target|our|defined|core|nj|pa|fl|new jersey|pennsylvania|florida)|not in (?:nj|pa|fl|new jersey|pennsylvania|florida|(?:a |the |our )?target)|non[- ]target (?:region|market)|out[- ]of[- ](?:region|market)|fails region|region requirement|cannot confirm nj|rule\s*9)\b/i;
+const NON_REGION_EDITORIAL_RE = /\b(?:Rule\s*(?:3|4|5|7|13)\b|wrong asset|asset class|listing|aggregator|personnel|hire|excluded|office|retail|residential|multifamily|apartment|political|opinion|data cent|not (?:an? )?industrial|industrial focus|threshold|below|stale|older than|duplicate|sensitive|tragedy|geopolitical)/i;
+export function isRegionOnlyRubricRejection(article: NormalizedItem): boolean {
+    if ((article as any)._woodmontApprove !== false) return false;
+    const reason = String((article as any)._woodmontReason || '');
+    if (!REGION_REASON_RE.test(reason) || NON_REGION_EDITORIAL_RE.test(reason)) return false;
+    if (!isTargetRegion(article) || hasGeographicFailure(article).fails) return false;
+    const [targetCount, excludeCount] = countRegionMatches(getText(article).toUpperCase());
+    return targetCount > 0 && excludeCount === 0;
+}
+
 function passesWoodmontRubric(article: NormalizedItem, diag: DiagnosticContext | undefined, section: Section): boolean {
     // The AI reviewer does not veto the company's own hires and deals (2026-12-03).
     if (isWoodmontSubject(article.title || '')) return true;
     const verdict = (article as any)._woodmontApprove;
     if (verdict === false && section === 'transactions' && isSizeOnlyRubricRejection(article)) {
         if (diag) diag.recordReject(section, 'RUBRIC_SIZE_ONLY_BYPASS');
+        return true;
+    }
+    if (verdict === false && isRegionOnlyRubricRejection(article)) {
+        if (diag) diag.recordReject(section, 'RUBRIC_REGION_ONLY_BYPASS');
         return true;
     }
     if (verdict === false) {

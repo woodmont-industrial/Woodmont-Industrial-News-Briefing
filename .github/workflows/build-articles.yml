@@ -63,6 +63,9 @@ jobs:
           SKIP_RSS: 'true'
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+          NVIDIA_ENABLED: ${{ vars.NVIDIA_ENABLED }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         timeout-minutes: 12
 
@@ -82,6 +85,9 @@ jobs:
           SKIP_SCRAPERS: 'true'
           NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           NVIDIA_MODEL: ${{ vars.NVIDIA_MODEL }}
+          NVIDIA_ENABLED: ${{ vars.NVIDIA_ENABLED }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          CEREBRAS_MODEL: ${{ vars.CEREBRAS_MODEL }}
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
         # 2026-06-22: weekend builds were timing out at 10 min while the IDENTICAL
         # weekday RSS build (newsletter-pipeline.yml) gets 15 min and succeeds. The

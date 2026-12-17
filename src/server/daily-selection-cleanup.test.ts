@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import type { NormalizedItem } from '../types/index.js';
 import { generateJSONFeed } from '../build/feed-generators.js';
 import { sameStoryHeadlines } from '../shared/url-utils.js';
-import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate } from './newsletter-filters.js';
+import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate, isRegionOnlyRubricRejection } from './newsletter-filters.js';
 import { computeNewsletterScore } from './newsletter-diagnostics.js';
 
 const quiet = console.log;
@@ -60,6 +60,23 @@ try {
         const hire = item('Taylor Example joins NAI Example as senior vice president - Real Estate NJ', { category: 'people',
             description: 'Taylor Example will lead leasing and sales assignments across northern New Jersey.' });
         assert.equal(finalGateBlockReason(hire, 'People', new Set()), null, 'a named regional brokerage hire still ships');
+    }
+
+    // Geography is decided by code, not the AI reviewer (2026-12-17).
+    {
+        const rejected = (title: string, reason: string) => item(title, { category: 'transactions',
+            _woodmontApprove: false, _woodmontReason: reason });
+        for (const [title, reason] of [
+            ['Example Warehouse acquires trucking firm and Port Elizabeth, New Jersey warehouse assets',
+                'Location of the transaction is not specified; cannot confirm it falls within the target regions (Rule 9)'],
+            ['Example Developer plans industrial campus in Polk County, Florida', 'Wrong region – Polk County is outside the target area'],
+        ]) assert.ok(isRegionOnlyRubricRejection(rejected(title, reason)), `region-only rejection set aside: ${title}`);
+        for (const [title, reason] of [
+            ['Example Buyer pays $317M for Hell\'s Kitchen distribution facility', 'Wrong region – Hell\'s Kitchen is in NYC, not NJ/PA/FL (Rule 9)'],
+            ['Example Tenant leases Edison, New Jersey office building', 'Wrong region and wrong asset class – office (Rule 9)'],
+            ['Example Broker adds industrial teams in Newark, New Jersey and Chicago', 'Wrong region – Chicago (Rule 9)'],
+            ['Example REIT data center lease in Allentown, Pennsylvania', 'Anti-data-center framing (Rule 3)'],
+        ]) assert.ok(!isRegionOnlyRubricRejection(rejected(title, reason)), `rejection stays binding: ${title}`);
     }
 
     // ---- Same story, different wording ----
