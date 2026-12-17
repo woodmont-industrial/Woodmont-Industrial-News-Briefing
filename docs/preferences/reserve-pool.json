@@ -1,22 +1,84 @@
 {
-  "generatedAt": "2026-12-16T14:56:07.057Z",
+  "generatedAt": "2026-12-17T10:37:41.558Z",
   "windowDays": 90,
   "topNPerSection": 25,
   "sections": {
-    "relevant": [],
+    "relevant": [
+      {
+        "id": "a1b3615f3a39f1c54ba9973569e2c8eb8b9bd519",
+        "title": "Critics say ‘flex space’ planned in Cumberland County amounts to warehouses, which aren’t allowed - PennLive.com",
+        "url": "https://news.google.com/rss/articles/CBMivgFBVV95cUxNcllUVGFQTkM1d1hYNVJITDdSanlPT3NsZl9NSV9XN0NQazVZek9yWHNKWVV1RjZSN3B5X1Z6aUxpaVVIVWhkSjV1bVV2NWduenNsbmV4elJqZ1BUclZZb1pxb0s3Ri1mN1RmMkM3SmY1Z0RXWUJadHhvSlhyU2Zic0NNbWJYb3dHUWhWNWZmQ1BMSWxVdWNWb0RCOGMyczd4NkoyTzQxc1ItUlJKMlhiMGNmcGUzSjV6WVB6Q01R?oc=5",
+        "category": "relevant",
+        "source": "news.google.com",
+        "date_published": "2026-12-09T14:48:00.000Z",
+        "score": 5,
+        "sigs": [],
+        "description": "Critics say ‘flex space’ planned in Cumberland County amounts to warehouses, which aren’t allowed PennLive.com",
+        "_woodmontApprove": true,
+        "_woodmontReason": "Industrial flex space in NJ, relevant local market (Rule: APPROVE criteria all met)",
+        "_woodmontConfidence": 90,
+        "_woodmontClassifier": "groq",
+        "_woodmontRubricVersion": "2026-12-16-v5",
+        "_woodmontClassifiedAt": "2026-12-16T21:37:00.246Z",
+        "_woodmontModel": "openai/gpt-oss-20b",
+        "_woodmontModelApprove": true,
+        "_woodmontDateValidation": null
+      }
+    ],
     "transactions": [],
     "availabilities": [],
-    "people": []
+    "people": [
+      {
+        "id": "b6c6177dc74be31070ded06ede729ce15d5234ef",
+        "title": "CenterPoint taps Columbus as senior vice president of development in east region - Real Estate NJ",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNU3VYam9uZXcwbmsxTHhkMUNhbkdRX2VuOVNSQjdlenFVNmp6RWZRZVVTWFBvM3cxZFNpZVo0MzBxUzR1OTBCczZ6NkUydXR5MjY3alRobzlUN3lhQ0NMZjY1Qk5LblR6R2dBTE5fZHZJd1AyaEZaeG9LblgzNkN0RXBlMVF5ek04MDdFd0luQ0g2VkZGOERvX1JNaDlkaWVG?oc=5",
+        "category": "people",
+        "source": "Google News Industrial RE",
+        "date_published": "2026-12-16T11:37:28.000Z",
+        "score": 40,
+        "sigs": [],
+        "description": "CenterPoint taps Columbus as senior vice president of development in east region Real Estate NJ Mikki Columbus joins the industrial development team in Saddle Brook, New Jersey.",
+        "_woodmontApprove": true,
+        "_woodmontReason": "Industrial development hire in NJ meets region and people criteria (Rule: APPROVE criteria all met)",
+        "_woodmontConfidence": 95,
+        "_woodmontClassifier": "groq",
+        "_woodmontRubricVersion": "2026-12-16-v5",
+        "_woodmontClassifiedAt": "2026-12-16T21:44:17.308Z",
+        "_woodmontModel": "openai/gpt-oss-20b",
+        "_woodmontModelApprove": true,
+        "_woodmontDateValidation": null
+      },
+      {
+        "id": "95af02b7128841a96f1ea2ef1efc8584afe4302e",
+        "title": "Mortimer named chief operating officer of Velocity Venture Partners - Real Estate NJ",
+        "url": "https://news.google.com/rss/articles/CBMijwFBVV95cUxQSVJGWXk2WklDX3NfSEpCdnFxUTlZSDAwdERETmhCaXhJZkVHV2hkMkdpZVZiZWIzdlFBRlFONEl4V2xyODZjZGl1SUpQUFNyNElHRlpxRG44TGdLZ0RVZ2lKb3BMcnhjc2ppUHZFQVl3azdQZGdfU0tHbFhYeDYwZ25KNjFhWUEzRUhFczRydw?oc=5",
+        "category": "people",
+        "source": "news.google.com",
+        "date_published": "2026-11-19T08:00:00.000Z",
+        "score": 35,
+        "sigs": [],
+        "description": "Mortimer named chief operating officer of Velocity Venture Partners Real Estate NJ",
+        "_woodmontApprove": false,
+        "_woodmontReason": "People article, not industrial real estate (Rule 7)",
+        "_woodmontConfidence": 95,
+        "_woodmontClassifier": "groq",
+        "_woodmontRubricVersion": "2026-10-28-v4",
+        "_woodmontClassifiedAt": "2026-12-16T06:27:06.649Z",
+        "_woodmontModel": "openai/gpt-oss-20b",
+        "_woodmontModelApprove": false,
+        "_woodmontDateValidation": null
+      }
+    ]
   },
   "stats": {
-    "totalCandidates": 73,
-    "sentExcluded": 220,
+    "totalCandidates": 75,
+    "sentExcluded": 218,
     "sigExcluded": 0,
     "perSection": {
-      "relevant": 0,
+      "relevant": 1,
       "transactions": 0,
       "availabilities": 0,
-      "people": 0
+      "people": 2
     }
   }
 }
