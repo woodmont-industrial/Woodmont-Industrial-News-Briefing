@@ -82,7 +82,7 @@ try {
     assert.ok(isRoutableRegionalDeal(item(leases, {
         category: 'transactions', link: 'https://re-nj.com/example',
         description: 'Woodmont Industrial Partners signed two leases at its Jupiter, Florida industrial park.',
-    })), 'the company two-lease story routes to Relevant despite the size floor');
+    })), 'own-company news with undisclosed terms can still appear in Relevant');
     // The AI reviewer cannot veto company news.
     assert.equal(applyPeopleFilter([item(hire, { _woodmontApprove: false, _woodmontReason: 'not industrial' })]).length, 1);
 
@@ -202,7 +202,7 @@ try {
             assert.ok(!result.renderedIds.includes('delivered'), 'a story readers received stays suppressed');
             assert.ok(result.renderedIds.includes('undelivered'), 'a story from a failed send is still eligible');
 
-            // Relevant is filled before smaller deals are routed. A late fresh deal
+            // Relevant is filled before financing reports are routed. A late fresh deal
             // displaces an old extra only if at least six stories will still render.
             const extra = (id:string, title:string, category='relevant') =>
                 story(id,title,category,title,'https://news.google.com/rss/articles/'+id);
@@ -212,7 +212,7 @@ try {
                 extra('market','Industrial vacancy rates fall in Central New Jersey'),
                 extra('port','Florida warehouse demand grows near Port Miami'),
                 extra('hearing','Lehigh Valley industrial park gets zoning approval in Pennsylvania'),
-                extra('routed','Example signs new lease, renewal to fill 105,000 sq. ft. at Pennsauken Logistics Center - Real Estate NJ','transactions'),
+                extra('routed','Example Owner secures financing for a Kearny, New Jersey warehouse','transactions'),
                 extra('sale','Example buys Edison, New Jersey industrial warehouse for $25 million','transactions'),
                 older,
             ];
@@ -309,7 +309,7 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
     assert.equal(buildIndustrialDrop(owner, (owner.title + ' ' + owner.description).toUpperCase()), null);
     assert.equal(reCategorizeRelevantAsPeople([owner], []).relevant.length, 1);
     const sale = item('United Brothers Development CEO acquires Southside warehouse for $1M - The Business Journals', {category:'transactions'});
-    assert.ok(isRoutableRegionalDeal(publisherCorrections(sale)));
+    assert.ok(!isRoutableRegionalDeal(publisherCorrections(sale)));
     assert.equal(publisherCorrections({...sale, link:'https://example.com/'}).description, undefined);
     const stale = item('New Sanford Advanced Manufacturing Logistics Center Fully Leased on Day One - Orlando Economic Partnership', {pubDate:'2026-12-11'});
     assert.equal(publisherCorrections(stale).pubDate, '2026-05-06');

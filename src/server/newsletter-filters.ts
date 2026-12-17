@@ -1,3 +1,4 @@
+import { clearsMarketFloor } from '../shared/market-floor.js';
 import { leaseEvidence, publisherCorrections } from '../shared/publisher-corrections.js';
 import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
@@ -423,6 +424,10 @@ function isCorporateFunding(title: string): boolean {
 }
 
 export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: DiagnosticContext): boolean {
+    if (clearsMarketFloor(article) === false) {
+        diag?.recordReject('relevant', 'BELOW_DEAL_THRESHOLD');
+        return false;
+    }
     if (generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
         || dcVerdictOf(article) === 'reject-oor') {
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
@@ -462,19 +467,6 @@ export function applyStrictFilter(items: NormalizedItem[], keywords: string[], s
     return filtered;
 }
 
-// A new lease and a renewal can fill one property together. Its area does
-// not establish either tenant's footprint. Require a publisher-stated unit.
-const MIXED_LEASE = /\b(?:new\s+)?lease\s*(?:,\s*(?:and\s+)?|and\s+|&\s*|plus\s+)(?:a\s+)?(?:lease\s+)?renewal\b/i;
-function hasIndividualLease(article: NormalizedItem): boolean {
-    const evidence = (newsletterFactFields(article)._newsletterFacts as { evidence?: string[] } | undefined)?.evidence || [];
-    const text = [article.description || '', ...evidence].join(' ');
-    const units = /\b[\d,]+(?:\.\d+)?\s*k?[ -]*(?:sf|sq\.?\s*ft\.?|square[ -](?:feet|foot))\s+(?:new\s+)?(?:lease|renewal)\b/gi;
-    return [...text.matchAll(units)].some(m => {
-        const prefix = text.slice(0, m.index).trimEnd();
-        return !/\b(?:total|combined|totaling|aggregate|across|up to)$/i.test(prefix) && meetsDealThreshold(m[0]).meetsSF;
-    });
-}
-
 export function applyTransactionFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
         if (isNonStoryArtifact(article.title || '') || isConstructionAnnouncement(article)) {
@@ -499,9 +491,10 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
             if (diag) diag.recordReject('transactions', 'LISTING_EVENT_NOT_DEAL');
             return false;
         }
-        if (MIXED_LEASE.test(article.title || '') && !hasIndividualLease(article)) {
-            if (diag) diag.recordReject('transactions', 'SECTION_RULE_FAILED');
-            return false;
+        const eligible = clearsMarketFloor(article, true);
+        if (eligible !== undefined) {
+            if (!eligible) diag?.recordReject('transactions', 'BELOW_DEAL_THRESHOLD');
+            return eligible;
         }
         // Project approvals/zoning are ALWAYS relevant (no threshold needed)
         if (containsAny(text, APPROVAL_KEYWORDS)) return true;
@@ -538,10 +531,9 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     // A plain building or facility still counts: hasWrongPropertyType above has already ruled out
     // office, retail and housing ("Terreno buys 18,000 sq. ft. Carlstadt facility" must stay).
     if (!STRONG_INDUSTRIAL_ASSET_RE.test(text) && !/\b(?:facilit(?:y|ies)|buildings?|data\s+cent(?:er|re)s?)\b/i.test(text)) return false;
-    // The company's own leases and purchases route to Relevant whatever their size (2026-12-03:
-    // "Woodmont inks two leases … Jupiter industrial park" fell below the Transactions floor).
+    // Company news still needs to pass the same monetary and lease floors.
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
-    if (MIXED_LEASE.test(title) && /\b(?:secures?|signs?|executes?|inks?|completes?)\b/i.test(title)) return true;
+    if (/\blease, renewal\b/i.test(title) && /\b(?:secures?|signs?|executes?|inks?|completes?)\b/i.test(title)) return true;
     return isCompletedHeadlineDeal(title)
         || PROPERTY_ADDITION_RE.test(title)
         || /\b(?:lands?|secures?|obtains?)\b.{0,65}\b(?:loan|financing)\b/i.test(title)
@@ -1531,6 +1523,7 @@ export const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rat
 
 export type FinalGateSection = 'Relevant' | 'Transactions' | 'Availabilities' | 'People';
 export type FinalGateBlock =
+    | 'below market threshold'
     | 'non-story'
     | 'DC out-of-region project'
     | 'DC exception outside Relevant'
@@ -1587,6 +1580,7 @@ export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSectio
 
     if (!hasTargetRegion && OUT_OF_MARKET_KEYWORDS.some(kw => text.toLowerCase().includes(kw))) return 'non-target US region, no NJ/PA/FL';
     if (!hasTargetRegion && !isTrustedSource && !isNationalMacro) return 'no target region, not trusted source, not macro';
+    if ((section === 'Transactions' || section === 'Relevant') && clearsMarketFloor(a, section === 'Transactions') === false) return 'below market threshold';
     if (/loopnet/i.test(a.title || '') && !hasTargetRegion) return 'LoopNet non-target';
     return null;
 }
