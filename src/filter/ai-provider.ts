@@ -2,9 +2,11 @@
  * AI Provider Abstraction
  *
  * Shared model configuration for classification, editorial checks and summaries.
- * Groq is primary; the editorial second pass prefers Cerebras.
+ * Groq is primary for every call. Cerebras (paid) and NVIDIA (experimental, opt-in with
+ * NVIDIA_ENABLED=true) are fallbacks only. 2026-12-17 harness: NVIDIA-hosted Kimi answered
+ * 0% of editorial batches (503/429/timeouts) and Nemotron Lightning 30% with 68% agreement.
  *
- * Both use OpenAI-compatible chat completions API format.
+ * All use the OpenAI-compatible chat completions API format.
  */
 
 export interface AIProvider {
@@ -58,6 +60,10 @@ export function completionModelOptions(provider: Pick<AIProvider, 'model' | 'rea
     return {
         model: provider.model,
         ...(provider.reasoningEffort ? { reasoning_effort: provider.reasoningEffort } : {}),
+        // NVIDIA's Nemotron reasoning models think by default (NVIDIA's sample enables a
+        // 16K-token reasoning budget), which outlasts our 10-30s call timeouts. Our calls
+        // need short JSON, so thinking is switched off with the key NVIDIA's sample uses.
+        ...(/nemotron/i.test(provider.model) ? { chat_template_kwargs: { enable_thinking: false } } : {}),
     };
 }
 
@@ -66,6 +72,19 @@ const CEREBRAS_CONFIG = {
     url: 'https://api.cerebras.ai/v1/chat/completions',
     maxConcurrent: 2,
     batchDelayMs: 5000,
+    maxArticles: 40,
+    descBatchSize: 3,
+    descBatchDelayMs: 2000,
+};
+
+// NVIDIA-hosted model (build.nvidia.com). The model comes only from the NVIDIA_MODEL
+// repository variable: there is no default, so an unset variable disables NVIDIA
+// rather than guessing a catalog entry.
+const NVIDIA_CONFIG = {
+    name: 'NVIDIA',
+    url: 'https://integrate.api.nvidia.com/v1/chat/completions',
+    maxConcurrent: 2,
+    batchDelayMs: 3000,
     maxArticles: 40,
     descBatchSize: 3,
     descBatchDelayMs: 2000,
@@ -107,6 +126,27 @@ export function isProviderDisabled(name: string): boolean {
 /** Test hook. */
 export function resetDisabledProviders(): void {
     disabledProviders.clear();
+    consecutiveFailures.clear();
+}
+
+/**
+ * Circuit breaker for transient failures (timeouts, 5xx, unusable answers). Three in a row
+ * switch a provider off for the rest of the run, but only while another provider is still
+ * usable: with nothing to fall back to, retrying later beats giving up. 429s are excluded;
+ * they already pause the provider for its Retry-After. Any usable answer resets the count.
+ */
+export const CONSECUTIVE_FAILURE_LIMIT = 3;
+const consecutiveFailures = new Map<string, number>();
+export function noteProviderOutcome(name: string, ok: boolean, providers: ReadonlyArray<{ name: string }>): boolean {
+    if (ok) { consecutiveFailures.delete(name); return false; }
+    const count = (consecutiveFailures.get(name) || 0) + 1;
+    consecutiveFailures.set(name, count);
+    if (count < CONSECUTIVE_FAILURE_LIMIT) return false;
+    if (!providers.some(p => p.name !== name && !disabledProviders.has(p.name))) return false;
+    if (disabledProviders.has(name)) return false;
+    disabledProviders.set(name, 0);
+    console.warn(`[AI] ${name} failed ${count} times in a row; not calling it again this run.`);
+    return true;
 }
 
 /**
@@ -121,10 +161,11 @@ export function getAIProvider(): AIProvider | null {
 
 /**
  * Return ALL available AI providers in preference order:
- * Groq first (primary), Cerebras second (fallback).
+ * Groq first (primary), then Cerebras, then NVIDIA only when NVIDIA_ENABLED=true.
  * Use this when you want 429-fallback: on rate-limit-exhaustion in one
  * provider, advance to the next.
  */
+let nvidiaModelWarned = false;
 export function getAIProviders(): AIProvider[] {
     const providers: AIProvider[] = [];
 
@@ -138,6 +179,17 @@ export function getAIProviders(): AIProvider[] {
     if (cerebrasKey) {
         const model = resolveAIModel('Cerebras', process.env.CEREBRAS_MODEL);
         providers.push({ ...CEREBRAS_CONFIG, model, reasoningEffort: modelReasoningEffort(model), apiKey: cerebrasKey });
+    }
+
+    // Experimental: off unless NVIDIA_ENABLED is exactly "true", even with a key and model.
+    const nvidiaKey = process.env.NVIDIA_API_KEY;
+    if (nvidiaKey && process.env.NVIDIA_ENABLED?.trim() === 'true') {
+        const model = process.env.NVIDIA_MODEL?.trim();
+        if (model) providers.push({ ...NVIDIA_CONFIG, model, reasoningEffort: modelReasoningEffort(model), apiKey: nvidiaKey });
+        else if (!nvidiaModelWarned) {
+            nvidiaModelWarned = true;
+            console.warn('[NVIDIA] NVIDIA_ENABLED is true but NVIDIA_MODEL is not set; NVIDIA stays off.');
+        }
     }
 
     return providers.filter(p => !disabledProviders.has(p.name));

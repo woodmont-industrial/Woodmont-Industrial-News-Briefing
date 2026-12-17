@@ -691,8 +691,8 @@ export async function buildStaticRSS(): Promise<void> {
 
         // === AI FILTERING (if CEREBRAS_API_KEY or GROQ_API_KEY is set) ===
         let aiFilteredItems = filteredNewItems;
-        if (process.env.CEREBRAS_API_KEY || process.env.GROQ_API_KEY) {
-            const aiProvider = process.env.CEREBRAS_API_KEY ? 'Cerebras' : 'Groq';
+        if (process.env.NVIDIA_API_KEY || process.env.CEREBRAS_API_KEY || process.env.GROQ_API_KEY) {
+            const aiProvider = process.env.GROQ_API_KEY ? 'Groq' : process.env.NVIDIA_API_KEY ? 'NVIDIA' : 'Cerebras';
             log('info', `Running AI classification on articles using ${aiProvider}...`);
             try {
                 // Timeout AI classification after 5 minutes to prevent build hangs (e.g. Cerebras rate limits)
@@ -758,7 +758,7 @@ export async function buildStaticRSS(): Promise<void> {
         // === AI DESCRIPTION GENERATION — DISABLED (produces inaccurate descriptions e.g. "$163" instead of "$163M") ===
         // TODO: Re-enable once description quality is fixed
         if (false && (process.env.CEREBRAS_API_KEY || process.env.GROQ_API_KEY)) {
-            const aiProvider = process.env.CEREBRAS_API_KEY ? 'Cerebras' : 'Groq';
+            const aiProvider = process.env.GROQ_API_KEY ? 'Groq' : process.env.NVIDIA_API_KEY ? 'NVIDIA' : 'Cerebras';
             log('info', `Generating AI descriptions using ${aiProvider}...`);
             try {
                 // Timeout description generation after 5 minutes to prevent build hangs

@@ -7,7 +7,7 @@ import type { NormalizedItem } from '../types/index.js';
 
 async function main() {
     const originalFetch = globalThis.fetch;
-    const names = ['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'GROQ_MODEL', 'CEREBRAS_MODEL'];
+    const names = ['GROQ_API_KEY', 'CEREBRAS_API_KEY', 'GROQ_MODEL', 'CEREBRAS_MODEL', 'NVIDIA_API_KEY', 'NVIDIA_MODEL', 'NVIDIA_ENABLED'];
     const saved = Object.fromEntries(names.map(name => [name, process.env[name]]));
     let passed = 0;
     function check(value: unknown, message: string) { assert.ok(value, message); passed++; }
@@ -27,11 +27,31 @@ async function main() {
         check(modelReasoningEffort('qwen-3.8-27b') === 'none', 'Qwen reasoning is disabled for latency');
         check(modelReasoningEffort('openai/gpt-oss-20b') === 'low', 'GPT OSS uses its supported low mode');
         check(!('reasoning_effort' in completionModelOptions({ model: 'dedicated-model' })), 'unknown models receive no unsupported reasoning option');
+        check((completionModelOptions({ model: 'nvidia/example-nemotron-model' }) as any).chat_template_kwargs?.enable_thinking === false,
+            'Nemotron thinking is switched off so short JSON answers return within the call timeout');
+        check(!('chat_template_kwargs' in completionModelOptions({ model: 'openai/gpt-oss-20b' })), 'other models get no template options');
         for (const name of names) delete process.env[name];
         check(getAIProviders().length === 0, 'no configured key means no provider');
-        for (const selected of ['Groq', 'Cerebras']) {
+        // NVIDIA (2026-12-17): the model comes only from NVIDIA_MODEL; no guessed default.
+        process.env.NVIDIA_API_KEY = 'synthetic-test-credential';
+        check(getAIProviders().length === 0, 'an NVIDIA key without NVIDIA_MODEL stays off');
+        process.env.NVIDIA_MODEL = ' example/nvidia-model ';
+        check(getAIProviders().length === 0, 'NVIDIA is experimental: off without NVIDIA_ENABLED=true');
+        process.env.NVIDIA_ENABLED = 'true';
+        check(getAIProviders()[0]?.model === 'example/nvidia-model', 'NVIDIA uses the configured model');
+        check(getAIProviders()[0]?.url === 'https://integrate.api.nvidia.com/v1/chat/completions', 'NVIDIA uses its OpenAI-compatible endpoint');
+        process.env.GROQ_API_KEY = process.env.CEREBRAS_API_KEY = 'synthetic-test-credential';
+        check(getAIProviders().map(p => p.name).join() === 'Groq,Cerebras,NVIDIA', 'Groq primary, Cerebras (paid) next, NVIDIA last');
+        {
+            globalThis.fetch = async () => new Response(JSON.stringify({ choices: [{ message: { content:
+                JSON.stringify({ approve: true, reason: 'Real industrial warehouse lease', confidence: 95 }) } }] }), { status: 200 });
+            const review = await classifyWoodmontBatch([{ ...item }], 1, 0, 30000);
+            check(review.providers.map(p => p.name).join() === 'Groq,Cerebras,NVIDIA', 'the editorial pass is Groq-first too');
+        }
+        for (const selected of ['Groq', 'Cerebras', 'NVIDIA']) {
             for (const name of names) delete process.env[name];
-            process.env[selected === 'Groq' ? 'GROQ_API_KEY' : 'CEREBRAS_API_KEY'] = 'synthetic-test-credential';
+            process.env[{ Groq: 'GROQ_API_KEY', Cerebras: 'CEREBRAS_API_KEY', NVIDIA: 'NVIDIA_API_KEY' }[selected]!] = 'synthetic-test-credential';
+            if (selected === 'NVIDIA') { process.env.NVIDIA_MODEL = 'example/nvidia-model'; process.env.NVIDIA_ENABLED = 'true'; }
             const provider = getAIProviders()[0];
             const calls: Record<string, any>[] = [];
             let malformedRubric = false;
@@ -41,7 +61,7 @@ async function main() {
                 assert.ok(init?.signal instanceof AbortSignal, 'every call has a timeout');
                 const body = JSON.parse(String(init?.body));
                 assert.equal(body.model, provider.model);
-                assert.equal(body.reasoning_effort, selected === 'Cerebras' ? 'none' : 'low');
+                assert.equal(body.reasoning_effort, { Groq: 'low', Cerebras: 'none', NVIDIA: undefined }[selected]);
                 assert.equal((init?.headers as Record<string, string>).Authorization, 'Bearer synthetic-test-credential');
                 calls.push(body);
                 const prompt = body.messages.map((m: any) => m.content).join('\n');

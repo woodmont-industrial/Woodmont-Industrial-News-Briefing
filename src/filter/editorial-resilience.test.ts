@@ -18,28 +18,29 @@ async function main() {
         const calls: string[] = [];
         globalThis.fetch = async url => {
             const name = String(url).includes('cerebras') ? 'Cerebras' : 'Groq'; calls.push(name);
-            return name === 'Cerebras' ? new Response('private error body must not be logged', { status: 404 }) : okay();
+            // Groq-first editorial pass (2026-12-17): the first provider is the one that fails.
+            return name === 'Groq' ? new Response('private error body must not be logged', { status: 404 }) : okay();
         };
         const fallback = await classifyWoodmontBatch([article('a'), article('b'), article('c')], 1, 0, 1000);
         assert.equal(fallback.classified, 3);
-        assert.equal(calls.filter(name => name === 'Cerebras').length, 1, 'access/model errors disable that provider for the rest of this review');
-        assert.equal(fallback.failureReasons['Cerebras:http-404'], 1, 'the first provider failure remains visible even when fallback succeeds');
+        assert.equal(calls.filter(name => name === 'Groq').length, 1, 'access/model errors disable that provider for the rest of this review');
+        assert.equal(fallback.failureReasons['Groq:http-404'], 1, 'the first provider failure remains visible even when fallback succeeds');
         assert.equal(JSON.stringify(fallback).includes('private error body'), false);
         assert.equal(JSON.stringify(fallback).includes('synthetic-test-key'), false);
 
         // Each scenario below is a separate run: a provider cut off in one is back in the next.
         resetDisabledProviders();
-        globalThis.fetch = async url => String(url).includes('cerebras')
+        globalThis.fetch = async url => String(url).includes('groq')
             ? new Response(JSON.stringify({ choices: [{ finish_reason: 'length', message: { content: '' } }] })) : okay();
         const empty = await classifyWoodmontBatch([article('empty')], 1, 0, 1000);
         assert.equal(empty.classified, 1);
-        assert.equal(empty.failureReasons['Cerebras:empty-content:length'], 1, 'empty reasoning-only output is distinct from HTTP failure');
-        assert.equal(empty.failureReasons['Cerebras:http-404'], undefined, 'diagnostics are isolated per run');
+        assert.equal(empty.failureReasons['Groq:empty-content:length'], 1, 'empty reasoning-only output is distinct from HTTP failure');
+        assert.equal(empty.failureReasons['Groq:http-404'], undefined, 'diagnostics are isolated per run');
 
         resetDisabledProviders();
         let timeoutCalls = 0;
         globalThis.fetch = async url => {
-            if (String(url).includes('cerebras')) { timeoutCalls++; throw new DOMException('expired', 'TimeoutError'); }
+            if (String(url).includes('groq')) { timeoutCalls++; throw new DOMException('expired', 'TimeoutError'); }
             return okay();
         };
         const recovered = await classifyWoodmontBatch([article('one'), article('two'), article('three')], 1, 0, 1000);
