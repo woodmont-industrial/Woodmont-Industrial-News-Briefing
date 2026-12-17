@@ -25,6 +25,8 @@ import { isRegionalCrePersonnelMove } from '../server/newsletter-filters.js';
 import { buildIndustrialDrop, buildKeepsForSectionRules, exclusionLogLine } from './industrial-gate.js';
 import { reviewEditorialCandidates, stampPredictedPublish, writeEditorialFeed } from './editorial-review.js';
 import { refreshListings } from './listing-research.js';
+import { previewBuild, type Pages } from './briefing-preview.js';
+import { approvedFactUrl } from '../shared/newsletter-facts.js';
 import { enrichNewsletterFacts } from './newsletter-facts.js';
 import { generateRSSXML, generateRawFeed, generateFeedHealthReport } from './feed-generators.js';
 import { isCompletedHeadlineDeal } from '../shared/development-signal.js';
@@ -115,7 +117,7 @@ function hasRealImage(item: NormalizedItem): boolean {
  * Fetch an article page and extract its og:image (or twitter:image) meta tag.
  * A refusal (403, challenge, timeout) is recorded, never retried or worked around.
  */
-async function extractOgImage(url: string): Promise<ImageLookup> {
+async function extractOgImage(url: string, capture: (url:string, html:string)=>void): Promise<ImageLookup> {
     let host = hostOf(url);
     if (/news\.google\./i.test(url)) {
         const resolved = await resolveGoogleNewsUrl(url);
@@ -142,6 +144,11 @@ async function extractOgImage(url: string): Promise<ImageLookup> {
             return { image: null, outcome: 'publisher:cloudflare-challenge', host };
         }
 
+        const finalUrl = resp.request?.res?.responseUrl;
+        if (resp.status === 200 && approvedFactUrl(url) && finalUrl && approvedFactUrl(finalUrl)
+            && /text\/html/i.test(resp.headers['content-type'] || '') && !/isAccessibleForFree["']?\s*:\s*["']?false/i.test(html)) {
+            capture(finalUrl,html);
+        }
         // Try og:image first, then twitter:image
         const ogMatch = html.match(/<meta\s+(?:[^>]*?\s+)?(?:property|name)\s*=\s*["']og:image["'][^>]*?\s+content\s*=\s*["']([^"']+)["']/i)
             || html.match(/<meta\s+(?:[^>]*?\s+)?content\s*=\s*["']([^"']+)["'][^>]*?\s+(?:property|name)\s*=\s*["']og:image["']/i);
@@ -160,7 +167,7 @@ async function extractOgImage(url: string): Promise<ImageLookup> {
  * Batch-fetch og:image for articles that don't have real images.
  * Processes in batches to avoid overwhelming servers.
  */
-async function enrichArticleImages(items: NormalizedItem[]): Promise<void> {
+async function enrichArticleImages(items: NormalizedItem[], pages: Pages): Promise<void> {
     // Articles the briefing would publish first, then newest, so the time budget goes to tiles people see
     const priority = (item: NormalizedItem) => ((item as any)._predictedPublish === false ? 1 : 0);
     const time = (item: NormalizedItem) => new Date((item as any).pubDate || (item as any).date_published || 0).getTime() || 0;
@@ -189,7 +196,9 @@ async function enrichArticleImages(items: NormalizedItem[]): Promise<void> {
         const batch = needsImage.slice(i, i + OG_IMAGE_BATCH_SIZE);
         await Promise.allSettled(
             batch.map(async (item) => {
-                const lookup = await extractOgImage(item.link);
+                const lookup = await extractOgImage(item.link, (url,html)=>{
+                    if (pages.size<32) pages.set(item.id,{url,html});
+                });
                 attempted++;
                 outcomes[lookup.outcome] = (outcomes[lookup.outcome] || 0) + 1;
                 const h = (byHost[lookup.host] ||= { ok: 0, failed: {} });
@@ -1220,7 +1229,15 @@ export async function buildStaticRSS(): Promise<void> {
         }
 
         // === STEP 5: Enrich articles with og:image thumbnails ===
-        await enrichArticleImages(rssItems);
+        const pages: Pages = new Map();
+        await enrichArticleImages(rssItems,pages);
+        if (process.env.SKIP_SCRAPERS === 'true' && process.env.SKIP_RSS !== 'true'
+            && feedCoverage?.status !== 'degraded' && Date.now()-startTime < 13*60000) {
+            try {
+                log('info','Briefing preview (unselected candidates may include repeats)',previewBuild(rssItems,DOCS_DIR,pages));
+            } catch { log('warn','Briefing preview unavailable. Keeping original candidates.'); }
+        }
+        pages.clear();
 
         // Ensure docs directory exists
         if (!fs.existsSync(DOCS_DIR)) {
