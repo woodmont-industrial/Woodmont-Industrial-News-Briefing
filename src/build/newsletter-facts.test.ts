@@ -169,3 +169,33 @@ async function main(){
     }finally{fs.rmSync(root,{recursive:true,force:true});}
 }
 main().catch(e=>{console.error(e);process.exitCode=1;});
+
+import { deliveryTime, gaps, recover } from './briefing-preview.js';
+assert.equal(deliveryTime(new Date('2026-12-17T12:30Z')).toISOString(),'2026-12-17T13:15:00.000Z');
+assert.equal(deliveryTime(new Date('2026-06-17T11:30Z')).toISOString(),'2026-06-17T12:15:00.000Z');
+const example = article('sample',{title:'Example Lighting signs industrial lease in Edison NJ'});
+const sentence = 'Example Lighting signed a 76,912 SF industrial lease at 1 Example Street in Edison, New Jersey.';
+const retry = (text:string,url='https://hoodline.com/example',date='2026-10-26')=>recover([example],
+    new Map([[example.id,{url,html:page(text,example.title)+'<script>{"datePublished":"'+date+'"}</script>'}]]),now);
+const recovered = retry(sentence).get('sample')!;
+assert.match(recovered.description,/Example Lighting signed a 76,912 SF/);
+assert.equal(recovered.pubDate,'2026-10-26T00:00:00.000Z');
+assert.equal(example.description.includes('76,912'),false);
+assert.equal(retry(sentence,'https://example.org/').size,0);
+assert.equal(retry(sentence,undefined,'2025-02-01').size,0);
+assert.equal(retry(sentence.replace('signed','may sign')).size,0);
+assert.equal(retry(sentence+' Another firm leased a 20,000 SF industrial warehouse in Edison NJ.').size,0);
+assert.equal(retry(sentence.replace('in Edison, New Jersey','in Dallas, Texas')).size,0);
+const gap = gaps([example],{score:67,renderedIds:[],sections:{people:[],transactions:['other']}},now);
+assert.deepEqual(gap.empty,['people']);
+assert.equal(gap.unresolved,1);
+assert.equal(retry(sentence.replace('signed','signed on October 1, 2026')).size,0);
+assert.equal(retry('Edison NJ based '+sentence.replace('in Edison, New Jersey','in Dallas, Texas')).size,0);
+
+import {preservesEdition} from './briefing-preview.js';
+const originalDraft = {score:74,renderedIds:['a','b'],sections:{people:['a'],transactions:['b']},weekInReviewIds:['recap']};
+assert.ok(preservesEdition(originalDraft,{...originalDraft,score:80,renderedIds:['a','b','c'],sections:{...originalDraft.sections,people:['a','c']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,score:90,renderedIds:['a','c'],sections:{people:['a'],transactions:['c']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,sections:{people:[],transactions:['a','b']}}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,weekInReviewIds:['replacement']}));
+assert.ok(!preservesEdition(originalDraft,{...originalDraft,score:73}));
