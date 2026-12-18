@@ -1,15 +1,16 @@
 {
-  "buildDate": "2026-12-17",
-  "completedAt": "2026-12-17T18:24:44.243Z",
-  "trigger": "schedule",
-  "runId": "50123299667",
+  "buildDate": "2026-12-18",
+  "completedAt": "2026-12-18T12:38:24.981Z",
+  "trigger": "repository_dispatch",
+  "runId": "50295603784",
   "success": true,
   "coverage": {
     "status": "ok",
-    "successfulSources": 200,
+    "successfulSources": 199,
     "enabledSources": 201,
     "failuresByHostStatus": {
-      "blog.naiop.org timeout": 1
+      "news.google.com 429": 1,
+      "www.globenewswire.com 403": 1
     }
   },
   "coverageRetry": false
