@@ -1,3 +1,4 @@
+import { clearsMarketFloor } from '../shared/market-floor.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -807,7 +808,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 routedCount++;
             }
             if (routedCount > 0) {
-                console.log(`↪️  Routed ${routedCount} sub-threshold regional deals → relevant (real local deal-flow over filler)`);
+                console.log(`↪️  Routed ${routedCount} eligible regional reports → Relevant`);
             }
             stageMark('dealRouting');
         } catch (e) {
@@ -1329,6 +1330,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     if (pk) wirPairs.push(pk);
                 }
                 const dedupedWeek = allWeekArticles.filter(a => {
+                    if (clearsMarketFloor(a) === false) return false;
                     if (wirIds.has(a.id || a.link || '')) {
                         console.log(`🔁 Week-in-Review: dropped "${(a.title || '').substring(0, 55)}" (already in today's sections)`);
                         return false;
@@ -1363,7 +1365,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 console.warn('⚠️ Could not load weekly-top-articles.json, falling back to feed scan');
                 // Fallback: scan feed for last 5 days
                 const fiveDayArticles = filterArticlesByTimeRange(articles, 5 * 24);
-                weekInReview = fiveDayArticles
+                weekInReview = fiveDayArticles.filter(a => clearsMarketFloor(a) !== false)
                     .filter(a => !isNonStoryArtifact(a.title || ''))
                     .filter(a => a.category !== 'relevant' || passesRelevantVerdict(a))
                     .filter(isNotExcludedRegion)
