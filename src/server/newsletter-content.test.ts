@@ -114,7 +114,9 @@ try {
     const nationalDc = item('national-dc', 'Example REIT and Example Cloud form $5B data center joint venture', { category: 'relevant' });
     const completion = item('near-completion', 'Example Builder nears completion of 216,000 SF cold storage project in Bethlehem, Pennsylvania');
     const smallDealReplay = replay([smallSale, twoLeases, delivery]);
-    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, smallSale.id, twoLeases.id].sort());
+    // A $7M sale fails Jacob's thresholds in every market (sales over $10M), so it no longer
+    // routes into Relevant. An unsized local deal still does (2026-12-17).
+    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, twoLeases.id].sort());
     assert.deepEqual(smallDealReplay.sections.transactions, []);
     for (const route of ['feed', 'manual', 'reserve']) {
         const result = route === 'feed' ? replay([control, nationalDc, completion])
