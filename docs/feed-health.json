@@ -1008,7 +1008,7 @@
       "recentHistory": [
         "ok"
       ],
-      "keptRate": "60%",
+      "keptRate": "56%",
       "tier": "B",
       "lowValue": false
     },
@@ -2345,7 +2345,7 @@
       "fetchedRaw": 100,
       "keptAfterFiltering": 6,
       "lastError": null,
-      "durationMs": 552,
+      "durationMs": 507,
       "type": "rss",
       "successRate": "100%",
       "recentHistory": [
@@ -2540,6 +2540,23 @@
       ],
       "keptRate": "65%",
       "tier": "D",
+      "lowValue": false
+    },
+    {
+      "name": "Google News REBusiness Online",
+      "url": "https://news.google.com/rss/search?q=site:rebusinessonline.com+industrial+OR+warehouse+OR+logistics+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
+      "status": "ok",
+      "fetchedRaw": 100,
+      "keptAfterFiltering": 73,
+      "lastError": null,
+      "durationMs": 461,
+      "type": "rss",
+      "successRate": "100%",
+      "recentHistory": [
+        "ok"
+      ],
+      "keptRate": "73%",
+      "tier": "C",
       "lowValue": false
     },
     {
@@ -2852,7 +2869,7 @@
       "name": "Google News Specialty REITs",
       "url": "https://news.google.com/rss/search?q=%22Terreno+Realty%22+OR+%22Americold%22+OR+%22Plymouth+Industrial%22+REIT+(NJ+OR+PA+OR+FL+OR+%22New+Jersey%22+OR+Pennsylvania+OR+Florida)&hl=en-US&gl=US&ceid=US:en",
       "status": "ok",
-      "fetchedRaw": 30,
+      "fetchedRaw": 31,
       "keptAfterFiltering": 18,
       "lastError": null,
       "durationMs": 297,
@@ -2861,7 +2878,7 @@
       "recentHistory": [
         "ok"
       ],
-      "keptRate": "60%",
+      "keptRate": "58%",
       "tier": "C",
       "lowValue": false
     },
@@ -3712,7 +3729,7 @@
       "fetchedRaw": 100,
       "keptAfterFiltering": 7,
       "lastError": null,
-      "durationMs": 438,
+      "durationMs": 410,
       "type": "rss",
       "successRate": "100%",
       "recentHistory": [
@@ -3824,7 +3841,7 @@
     "rubricVersion": "2026-12-16-v5",
     "remaining": 10
   },
-  "aiDegraded": true,
+  "aiDegraded": false,
   "coverage": {
     "status": "ok",
     "label": null,
@@ -3842,7 +3859,7 @@
         "pauses": 0,
         "resumed": 0,
         "skipped": 0,
-        "waitedMs": 0,
+        "waitedMs": 58621,
         "lastRetryAfterMs": null
       }
     ],
