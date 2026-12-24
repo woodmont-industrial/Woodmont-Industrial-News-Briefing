@@ -14,8 +14,32 @@ export class DealIndex {
     }
 }
 
+// Verified syndicated pairs whose two headlines lack a shared address/size.
+// Pulse 2.0 (Dec 23) identifies the 112,000 SF property as Roosevelt Park,
+// Clearwater. Never suppress other deals just for sharing the buyers and state.
+const verifiedReports = new Map([
+    ['belay investment group and birtcher acquire 112 000 square foot florida industrial property', 'roosevelt-clearwater-dec26'],
+    ['belay investment group and birtcher anderson davis acquire roosevelt park industrial center in clearwater florida', 'roosevelt-clearwater-dec26'],
+]);
+
+// A company's first US manufacturing facility is a unique milestone.
+// Require an opening (not plans, expansion, hiring or a subsequent lease).
+function firstPlant(key: string): string | undefined {
+    const m = /^(?:maritime defense firm )?([a-z]{4,})(?: technology(?: group)?)? opens (?:its )?first u ?s manufacturing facility\b/.exec(key);
+    if (!m || /^(?:firm|company|manufacturer|developer|startup|supplier|group)$/.test(m[1])) return;
+    const state = /\b(florida|fl|new jersey|nj|pennsylvania|pa)\b/.exec(key)?.[0] ?? (/\bflagler beach\b/.test(key) ? 'florida' : undefined);
+    return state && m[1] + ':' + (({'fl':'florida',nj:'new jersey',pa:'pennsylvania'} as Record<string,string>)[state] || state);
+}
+
 // Compare normalized sent headlines against the new report. Don't treat MW or price alone as an identity.
 export function rewordedReport(title: string, description: string, sent: string): boolean {
+    if (/\b(?:acquires?|manufacturing facility)\b/i.test(title)) {
+        const key = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '').toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+        const report = verifiedReports.get(key);
+        if (report && report === verifiedReports.get(sent)) return true;
+        const opening = firstPlant(key);
+        if (opening && opening === firstPlant(sent)) return true;
+    }
     const power = (s: string) => /\b(\d{2,4}(?:[. ]\d+)?)\s*[- ]?mw\b/i.exec(s);
     const a = power(title), b = power(sent);
     if (a && b && /data center/i.test(title) && /data center/.test(sent)) {

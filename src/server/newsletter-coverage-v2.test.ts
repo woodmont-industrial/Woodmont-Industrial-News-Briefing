@@ -329,3 +329,19 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
     assert.ok(html.includes('Published Nov 19, 2026'));
     assert.ok(!buildWorkBriefing([hire], [], [], [], 'Review').includes('Published Nov 19'));
 }
+
+{
+    const prior = normalizeTitleKey('Belay Investment Group and Birtcher Anderson & Davis Acquire Roosevelt Park Industrial Center in Clearwater, Florida - StreetInsider');
+    const report = 'Belay Investment Group And Birtcher Acquire 112,000-Square-Foot Florida Industrial Property - Pulse 2.0';
+    assert.ok(rewordedReport(report, '', prior));
+    assert.ok(!rewordedReport(report.replace('112,000', '137,000'), '', prior));
+    assert.ok(!rewordedReport(report, '', prior.replace('roosevelt', 'another')));
+    const opening = normalizeTitleKey('Example Technology Group opens first U.S. manufacturing facility in Florida');
+    const another = 'Maritime defense firm Example opens first U.S. manufacturing facility in Flagler Beach';
+    assert.ok(rewordedReport(another, '', opening));
+    for (const other of ['in Pennsylvania', 'in New Jersey']) {
+        assert.ok(!rewordedReport(another.replace('in Flagler Beach', other), '', opening));
+    }
+    assert.ok(!rewordedReport(another.replace('Example', 'Other'), '', opening));
+    assert.ok(!rewordedReport(another.replace('opens', 'expands'), '', opening));
+}
