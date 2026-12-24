@@ -46,8 +46,10 @@ try {
                 ({ id, title, category, description, link: `https://re-nj.com/${id}`, source: 'Example Publication',
                     pubDate: published, date_published: published, _woodmontApprove: true }) as unknown as NormalizedItem;
             // Sub-threshold regional sale, two days old: routed from Transactions into Relevant.
-            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse for $6M', 'transactions',
-                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey for $6 million.', hoursAgo(46));
+            // Unpriced and below the 50K SF Transactions floor, so it routes to Relevant. A stated
+            // price under $10M would fail Jacob's thresholds in every market (2026-12-17).
+            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse', 'transactions',
+                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey.', hoursAgo(46));
             fs.mkdirSync(path.join(scratch, 'preferences'));
             fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
             fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([routed])));
