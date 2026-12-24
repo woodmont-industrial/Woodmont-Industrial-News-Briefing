@@ -11,11 +11,11 @@ const article = (id: string, title: string, category = 'transactions', descripti
     id,title,description,category,source:'Example Publication',link:`https://news.google.com/rss/articles/${id}`,
     pubDate:'2026-10-28T10:00:00Z',_woodmontApprove:true,
 } as any);
-for (const place of ['Winter Haven','Lakeland','Ft. Myers','Carlisle','Lehigh Valley','N.J.']) {
+for (const place of ['Maidencreek Twp.', 'Maidencreek Township', 'Delray Beach', 'Ontelaunee Twp.', 'Winter Haven','Lakeland','Ft. Myers','Carlisle','Lehigh Valley','N.J.']) {
     assert.equal(hasNewsletterTargetRegion(place),true,place);
     assert.equal(isTargetRegion(article(place,`A 120,000 SF industrial warehouse in ${place} sells for $30M`)),true,place);
 }
-for (const place of ['Westchester','Lakelandia','Winter Havenbrook','Newarkshire','experience']) {
+for (const place of ['Vienna Township', 'Spring Township', 'Maidencreek Twp., OH', 'Delray Beach, CA', 'Westchester','Lakelandia','Winter Havenbrook','Newarkshire','experience']) {
     assert.equal(hasNewsletterTargetRegion(place),false,'substring collision: '+place);
 }
 for (const title of ['New Jersey firm buys a Texas industrial warehouse for $30M',

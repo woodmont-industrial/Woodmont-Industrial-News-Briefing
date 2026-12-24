@@ -10,6 +10,11 @@ const EXISTING_EMAIL_ALIASES = [
     'Parsippany', 'Robbinsville', 'Morrisville', 'Carlisle', 'Valley Forge',
     'Lehigh County', 'Northampton County', 'Pasco County', 'Collier County',
     'Seminole County', 'Volusia', 'Alachua',
+    'Delray Beach',
+    // Distinctive Berks County names only. Spring, Perry, etc. need state/county context.
+    // https://www.berkspa.gov/about-us/municipalities
+    ...['Maidencreek', 'Maxatawny', 'Ontelaunee', 'Longswamp', 'Colebrookdale', 'Cumru']
+        .flatMap(name => [name + ' Township', name + ' Twp']),
 ];
 const names = [...new Set([...TARGET_REGIONS.filter(r => !CRE_COMPANY_NAMES.includes(r)),
     ...EXISTING_EMAIL_ALIASES].map(r => r.trim().replace(/^,\s*/, '')).filter(Boolean))];
@@ -41,7 +46,8 @@ const PREFIX_QUALIFIER_PATTERN = new RegExp('(?<![a-z])(?:'
 
 function hasNonTargetQualifier(text: string, match: RegExpMatchArray): boolean {
     if (PREFIX_QUALIFIER_PATTERN.test(text.slice(0, match.index || 0))) return true;
-    const tail = text.slice((match.index || 0) + match[0].length);
+    const tail = text.slice((match.index || 0) + match[0].length)
+        .replace(/^[.](?=,)/, ''); // Twp., OH
     if (QUALIFIER_PATTERN.test(tail)) return true;
     const code = /^\s*(?:,\s*|\(\s*|\s+)([a-z]{2})(?![a-z])/i.exec(tail);
     return !!code && NON_TARGET_CODES.has(code[1].toUpperCase())
