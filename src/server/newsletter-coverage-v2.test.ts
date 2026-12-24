@@ -30,6 +30,14 @@ const item = (title: string, extra: Partial<NormalizedItem> & Record<string, unk
 const daysAgo = (n: number) => new Date(Date.now() - n * 24 * 60 * 60 * 1000);
 
 try {
+    for (const title of [
+        'Top Chicago industrial leases of 2026 - New Jersey Journal',
+        'Top South Florida retail leases of 2026',
+        'Investor buys SoFla industrial property for $31M',
+        'Company signs industrial leases in 2026 in Pennsylvania',
+    ]) {
+        assert.equal(mapFeedItemsToArticles([item(title, { category: 'transactions' })])[0].category, 'transactions', title);
+    }
     const roundup = {
         id: 'roundup', category: 'transactions', title: 'Office tenant leases 300K SF: The Philadelphia Deal Sheet',
         url: 'https://www.bisnow.com/news/philadelphia/deal-sheet/example',
@@ -206,6 +214,22 @@ try {
             // displaces an old extra only if at least six stories will still render.
             const extra = (id:string, title:string, category='relevant') =>
                 story(id,title,category,title,'https://news.google.com/rss/articles/'+id);
+            // Preserve the live sale while routing the regional reports to Relevant.
+            const reports = [
+                extra('annual','Owner leads SoFla industrial sales of 2026 with $310M acquisition','transactions'),
+                extra('leases','The biggest South Florida industrial leases of 2026','transactions'),
+                extra('aggregate','$4B in manufacturing commitments secured across Greater Philadelphia','transactions'),
+                extra('copy','The biggest South Florida industrial leases of 2026 - Yahoo Finance','transactions'),
+                control,
+            ];
+            fs.writeFileSync(path.join(scratch,'feed.json'), JSON.stringify(generateJSONFeed(reports)));
+            execFileSync(process.execPath,['--import','tsx','scripts/replay-editorial-email.ts',scratch,output,now],{stdio:'pipe'});
+            const marketRun = JSON.parse(fs.readFileSync(output,'utf8'));
+            assert.deepEqual(marketRun.sections.transactions, ['control']);
+            assert.ok(marketRun.sections.relevant.includes('annual'));
+            assert.ok(marketRun.sections.relevant.includes('aggregate'));
+            assert.equal(marketRun.sections.relevant.filter((id:string) => ['leases','copy'].includes(id)).length, 1);
+            assert.equal(marketRun.networkRequests, 0);
             const older = extra('older','Warehouse developers consider new zoning rules in Harrisburg, Pennsylvania');
             older.pubDate = '2026-11-27T11:00:00Z';
             const mix = [

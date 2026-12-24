@@ -1,3 +1,4 @@
+import { hasExplicitNonTargetCity, hasNewsletterTargetRegion } from './newsletter-geography.js';
 import type { NormalizedItem } from '../types/index.js';
 import { COMPLETED_DEAL_ACTION_RE, isMarketingListingEvent } from './region-data.js';
 
@@ -30,9 +31,20 @@ export function isCompletedHeadlineDeal(title: string): boolean {
     return (COMPLETED_DEAL_ACTION_RE.test(core) || HEADLINE_DEAL_VERB_RE.test(core)) && !HEADLINE_OFFER_RE.test(core);
 }
 
+// Market reports can quote a leading transaction or an investment total.
+// Keep that number out of the single-deal thresholds and preserve the original title.
+function isRegionalIndustrialReport(title: string): boolean {
+    const core = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
+    if (!hasNewsletterTargetRegion(core) || hasExplicitNonTargetCity(core) || HEADLINE_OFFER_RE.test(core)) return false;
+    if (/\b(?:retail|office|apartments?|multifamily|hotel|self[- ]storage)\b/i.test(core)) return false;
+    return /\b(?:industrial|warehouse|logistics) (?:sales|leases|deals|transactions) of 20\d{2}\b/i.test(core)
+        || /\b(?:industrial|manufacturing) (?:investment )?commitments (?:secured |announced )?across\b/i.test(core);
+}
+
 export function newsletterCategory(article: NormalizedItem): NormalizedItem['category'] {
     if (['transactions', 'availabilities'].includes(article.category || '') && isConstructionAnnouncement(article)) return 'relevant';
     if (article.category === 'availabilities' && isCompletedHeadlineDeal(article.title || '')) return 'transactions';
     if (article.category === 'transactions' && isMarketingListingEvent(article.title || '', { headline: true })) return 'availabilities';
+    if (article.category === 'transactions' && isRegionalIndustrialReport(article.title || '')) return 'relevant';
     return article.category;
 }

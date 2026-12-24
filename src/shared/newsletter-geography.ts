@@ -10,7 +10,7 @@ const EXISTING_EMAIL_ALIASES = [
     'Parsippany', 'Robbinsville', 'Morrisville', 'Carlisle', 'Valley Forge',
     'Lehigh County', 'Northampton County', 'Pasco County', 'Collier County',
     'Seminole County', 'Volusia', 'Alachua',
-    'Delray Beach',
+    'Delray Beach', 'SoFla',
     // Distinctive Berks County names only. Spring, Perry, etc. need state/county context.
     // https://www.berkspa.gov/about-us/municipalities
     ...['Maidencreek', 'Maxatawny', 'Ontelaunee', 'Longswamp', 'Colebrookdale', 'Cumru']
