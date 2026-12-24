@@ -33,11 +33,19 @@ export function isCompletedHeadlineDeal(title: string): boolean {
 
 // Market reports can quote a leading transaction or an investment total.
 // Keep that number out of the single-deal thresholds and preserve the original title.
+export function isRegionalMarketUpdate(article: NormalizedItem): boolean {
+    const title = article.title || '';
+    const age = Date.now() - Date.parse(article.pubDate);
+    if (!(age >= 0 && age <= 14 * 86400000)) return false;
+    return isRegionalIndustrialReport(title) || isConstructionAnnouncement(article);
+}
+
 function isRegionalIndustrialReport(title: string): boolean {
     const core = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
     if (!hasNewsletterTargetRegion(core) || hasExplicitNonTargetCity(core) || HEADLINE_OFFER_RE.test(core)) return false;
     if (/\b(?:retail|office|apartments?|multifamily|hotel|self[- ]storage)\b/i.test(core)) return false;
-    return /\b(?:industrial|warehouse|logistics) (?:sales|leases|deals|transactions) of 20\d{2}\b/i.test(core)
+    return (!isCompletedHeadlineDeal(core) && /\b(?:industrial|warehouse) (?:landlord['’]s market|vacancy|rents?|absorption|leasing activity|market (?:report|outlook|trends))\b/i.test(core))
+        || /\b(?:industrial|warehouse|logistics) (?:sales|leases|deals|transactions) of 20\d{2}\b/i.test(core)
         || /\b(?:industrial|manufacturing) (?:investment )?commitments (?:secured |announced )?across\b/i.test(core);
 }
 

@@ -175,3 +175,35 @@ try {
 } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
 }
+
+import { statedDealFloor } from '../shared/transaction-floor.js';
+for (const [headline, clears] of [
+    ['Tenant pays $5M for an 80,000 SF warehouse lease in Edison, NJ', true],
+    ['Tenant leases 80,000 SF warehouse for $5M in Edison, NJ', true],
+    ['Tenant pays $14M for a 10,000 SF warehouse lease in Edison, NJ', false],
+    ['Buyer acquires 12,000 SF industrial building in Edison, NJ for $14M', true],
+    ['Buyer buys fully leased 80,000 SF warehouse in Edison, NJ for $10M', false],
+    ['Tenant inks 15,000 sq. ft. industrial lease in Edison, NJ', false],
+    ['Tenant inks 15,001 sq. ft. industrial lease in Edison, NJ', true],
+] as const) {
+    const a = item('deal', headline);
+    assert.equal(statedDealFloor(headline), clears ? 'above' : 'below', headline);
+    assert.equal(applyTransactionFilter([a]).length, Number(clears), headline);
+    assert.equal(isRoutableRegionalDeal(a), true, headline);
+    assert.equal(finalGateBlockReason(a,'Transactions',new Set()) === null, clears, headline);
+    assert.equal(finalGateBlockReason(a,'Relevant',new Set()), null, headline);
+}
+for (const t of ['Buyer buys 9,000 SF warehouse', 'Investor sells warehouse at $175 per SF',
+    'Investor secures $5M loan on fully leased warehouse','Tenant signs two leases totaling 65,000 SF',
+    'Owner leases 8,000 SF and 25,000 SF warehouses']) assert.equal(statedDealFloor(t),'unknown',t);
+const missing = 'Insufficient transaction size/dollar info to meet threshold (Rule 5)';
+const acquisition = 'Local investor acquires industrial buildings in Lakeland, Florida';
+const routed = (title: string, reason = missing) => isRoutableRegionalDeal(item('local',title,
+    { _woodmontApprove:false, _woodmontReason:reason }));
+assert.ok(routed(acquisition));
+assert.ok(!routed(acquisition,missing + ' and wrong asset class'));
+assert.ok(!routed('Local investor acquires industrial buildings in Denver, Colorado'));
+assert.ok(!routed('Local investor may acquire industrial buildings in Lakeland, Florida'));
+assert.ok(!routed('Local investor acquires office buildings in Lakeland, Florida'));
+assert.equal(mapFeedItemsToArticles([item('market','New Jersey becomes an industrial landlord’s market')])[0].category,'relevant');
+assert.equal(mapFeedItemsToArticles([item('sale','Florida warehouse sells for $22M as industrial rents rise')])[0].category,'transactions');
