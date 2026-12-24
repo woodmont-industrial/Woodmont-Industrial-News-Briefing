@@ -14,7 +14,7 @@ import { execFileSync } from 'node:child_process';
 import type { NormalizedItem } from '../types/index.js';
 import { generateJSONFeed } from '../build/feed-generators.js';
 import { sameStoryHeadlines } from '../shared/url-utils.js';
-import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate, isRegionOnlyRubricRejection } from './newsletter-filters.js';
+import { isRoutineIncident, isJobAd, finalGateBlockReason, isNearTitleDuplicate, isRegionOnlyRubricRejection, isBelowDealFloor } from './newsletter-filters.js';
 import { computeNewsletterScore } from './newsletter-diagnostics.js';
 
 const quiet = console.log;
@@ -77,6 +77,49 @@ try {
             ['Example Broker adds industrial teams in Newark, New Jersey and Chicago', 'Wrong region – Chicago (Rule 9)'],
             ['Example REIT data center lease in Allentown, Pennsylvania', 'Anti-data-center framing (Rule 3)'],
         ]) assert.ok(!isRegionOnlyRubricRejection(rejected(title, reason)), `rejection stays binding: ${title}`);
+    }
+
+    // Jacob's smallest thresholds: a sale is judged on price (over $10M), a lease on space (over 15K SF).
+    {
+        for (const t of [
+            'Example Development CEO acquires Exampleton warehouse for $1M - Example Journal',
+            'Example Fund acquires warehouse for $850K in Allentown',
+            'Example Buyer buys Edison warehouse for $7,500,000',
+            'Owner-user buys 39,000 sq. ft. Mahwah flex industrial building for $7 million - Real Estate NJ',
+            'Example Buyer buys 100,000 SF Edison warehouse for $10M',
+            'Example Owner sells fully leased 200,000 SF Newark warehouse for $8M',
+            'Example Tenant leases 12,500 SF in Kearny',
+            'Example 3PL takes 14,000 square feet in Secaucus',
+            'STRO inks 15,000 sq. ft. lease in Union Township',
+        ]) assert.ok(isBelowDealFloor(t), 'below the floor: ' + t);
+        for (const t of [
+            // The wrong figure for the deal type never blocks it.
+            'Example Buyer buys 12,000 SF Edison industrial building for $14M',
+            'Example Tenant leases 80,000 SF Edison warehouse in $5M deal',
+            // No price, two sizes, or a rate: not enough to judge, so existing rules decide.
+            'Longtime owner sells 8,800 sq. ft. Exampleton warehouse in deal arranged by Example Group - Real Estate NJ',
+            'Example Tenant leases 12,000 SF at 200,000 SF Newark warehouse',
+            'Example Buyer acquires Edison warehouse at $185 per SF',
+            'Example Tenant leases Edison warehouse for $3M a year',
+            'Example Partners buys 18,000 sq. ft. Carlstadt facility - Real Estate NJ',
+            'Investor buys Piscataway warehouse for $10.5M',
+            'Example Buyer buys Edison warehouse for $12,500,000',
+            'Example REIT buys $5B data center portfolio in Pennsylvania',
+            'Example Tenant leases 120,000 SF in Kearny',
+            'Example Tenant leases 1.2M SF in Carteret',
+            // Not closed sales or leases.
+            'Edison, NJ Industrial Complex Fully Leased After Renovation - Example News',
+            'Example Developer lands $5M loan for 12,000 SF Newark warehouse',
+            'Woodmont inks two leases at Jupiter industrial park',
+            'Broker lists 12,000 SF Newark warehouse for lease',
+            'Example Developer completes $8M warehouse in Carlstadt',
+            'Example Builder delivers 14,000 SF flex building in Edison',
+            'Industrial Investment Posts Its Strongest Third Quarter Since 2019',
+        ]) assert.ok(!isBelowDealFloor(t), 'not blocked: ' + t);
+        const small = item('Example Development CEO acquires Exampleton warehouse for $1M - Example Journal',
+            { category: 'relevant', description: 'The warehouse is in Jacksonville, Florida.' });
+        assert.equal(finalGateBlockReason(small, 'Relevant', new Set()), 'below every deal threshold');
+        assert.equal(finalGateBlockReason(small, 'Transactions', new Set()), 'below every deal threshold');
     }
 
     // ---- Same story, different wording ----
