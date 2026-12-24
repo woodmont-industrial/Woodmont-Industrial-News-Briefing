@@ -51,7 +51,7 @@ ok('LISTING_EVENT_RE matches Mercer', LISTING_EVENT_RE.test(MERCER));
     ];
     ok('precedence: no completed deal is seen as a listing event', completedDeals.every(t => !isMarketingListingEvent(t)));
     // A threshold-qualifying completed deal still passes Layer 3 with the change in place.
-    const out = applyTransactionFilter([item('Sagard Real Estate acquires 224,000 SF industrial facility in Monmouth Junction', 'Monmouth Junction New Jersey industrial facility acquired for a nine-figure sum')]);
+    const out = applyTransactionFilter([item('Example Buyer acquires 224,000 SF industrial facility in Monmouth Junction', 'Monmouth Junction New Jersey industrial facility acquired for $105 million')]);
     ok('L3: qualifying completed deal (224,000 SF acquisition) still passes Transactions', out.length === 1);
 }
 
