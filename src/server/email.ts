@@ -1,3 +1,4 @@
+import { captureSelection, reportSelection } from './selection-audit.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -581,6 +582,16 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         let transactions = applyTransactionFilter(regionalArticles.filter(a => a.category === 'transactions'), diag);
         let availabilities = applyAvailabilityFilter(regionalArticles.filter(a => a.category === 'availabilities'), diag);
         let people = applyPeopleFilter(regionalArticles.filter(a => a.category === 'people'), diag);
+        const snapshot = captureSelection(allLoadedArticles, articles, recentArticles, { relevant, transactions, availabilities, people });
+        const observe = () => {
+            try {
+                return reportSelection(snapshot({ relevant, transactions, availabilities, people }, fillTrustedSources));
+            } catch { console.warn('Selection audit unavailable'); return undefined; }
+        };
+        const recordEmpty = () => {
+            const audit = observe();
+            tracer?.mark({ id: '__EMPTY__' }, 'SKIPPED_NO_ELIGIBLE_CONTENT', 'info', JSON.stringify(audit));
+        };
         // -- replay tracer: entry-stage fates (no-op in production) --
         if (tracer) {
             tracer.diff(articles, recentArticles, 'freshnessWindow');            // dropped = outside window (still deep-eligible)
@@ -1243,6 +1254,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
 
         const totalArticles = relevant.length + transactions.length + availabilities.length + people.length;
         if (totalArticles === 0) {
+            recordEmpty();
             console.log('⚠️ No articles to send - skipping Work newsletter');
             return true;
         }
@@ -1636,6 +1648,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         people = scrubHardProblems(people, 'people');
         stageMark('preSendScrub');
         if (relevant.length + transactions.length + availabilities.length + people.length === 0) {
+            recordEmpty();
             console.error('🚫 PRE-SEND SCRUB removed all content — holding send (better no send than a junk send)');
             return true;
         }
@@ -1889,7 +1902,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
 
         if (dcPolicyRecord) diag.recordDcPolicy(dcPolicyRecord);
         try {
-            writeNewsletterDiagnostics(docsDir, diag.toJSON());
+            writeNewsletterDiagnostics(docsDir, Object.assign(diag.toJSON(), { selectionAudit: observe() }));
             console.log(`📊 Diagnostics written: docs/diagnostics/latest.json`);
             // Additive observability: append this send's row to daily-logic-impact.csv from the
             // SAME finalized diagnostics object. Isolated in its own try so a CSV hiccup can never
