@@ -23,6 +23,7 @@ import * as fs from 'fs';
 import * as path from 'path';
 import { hasNewsletterTargetRegion, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty } from '../shared/newsletter-facts.js';
+import { isUndatedInventory } from '../shared/broker-inventory.js';
 import { sameStoryHeadlines } from '../shared/url-utils.js';
 
 // =============================================================================
@@ -186,7 +187,7 @@ export interface NewsletterQuality {
     supply: 'Rich' | 'Normal' | 'Thin';                    // Supply Conditions this run
     // What readers actually received (2026-12-01). `supply` measures the 30-day market and can
     // read Rich while the edition ships 2 stories; this keeps the two from being confused.
-    edition?: { stories: number; sectionsFilled: number; thin: boolean };
+    edition?: { stories: number; inventory?: number; sectionsFilled: number; thin: boolean };
     penalties: QualityPenalty[];
     notes: string[];
     // DUAL-SCORE (2026-08-07) — ADDITIVE observability. `score`/`grade` above are the UNCHANGED
@@ -536,9 +537,11 @@ export function computeNewsletterScore(
     // Headline = Content Quality.
     const positive = coverage + freshness + regional + relevanceIntegrity;
     let score = Math.max(0, Math.min(100, Math.round(positive - contentPenaltyTotal)));
-    if (itemCount > 0 && itemCount < THIN_EDITION_STORIES && score > THIN_EDITION_MAX_SCORE) {
+    // Undated broker inventory fills its section but is not a story: it cannot lift a thin edition.
+    const newsCount = allItems.filter(it => !isUndatedInventory(it)).length;
+    if (itemCount > 0 && newsCount < THIN_EDITION_STORIES && score > THIN_EDITION_MAX_SCORE) {
         penalties.push({ type: 'thin_edition', points: score - THIN_EDITION_MAX_SCORE,
-            detail: `Only ${itemCount} stor${itemCount === 1 ? 'y' : 'ies'} shipped (under ${THIN_EDITION_STORIES}); capped at ${THIN_EDITION_MAX_SCORE}` });
+            detail: `Only ${newsCount} stor${newsCount === 1 ? 'y' : 'ies'} shipped (under ${THIN_EDITION_STORIES}); capped at ${THIN_EDITION_MAX_SCORE}` });
         score = THIN_EDITION_MAX_SCORE;
     }
     const grade = gradeOf(score);
@@ -612,7 +615,7 @@ export function computeNewsletterScore(
     const sectionSupplyCondition: 'FULL' | 'PARTIAL' | 'SPARSE' =
         sectionsFilled === 4 ? 'FULL' : sectionsFilled >= 2 ? 'PARTIAL' : 'SPARSE';
     const sectionsWithStories = order.filter(s => (selected[s] || []).length > 0).length;
-    const edition = { stories: itemCount, sectionsFilled: sectionsWithStories, thin: itemCount < THIN_EDITION_STORIES };
+    const edition = { stories: newsCount, inventory: itemCount - newsCount, sectionsFilled: sectionsWithStories, thin: newsCount < THIN_EDITION_STORIES };
     if (edition.thin && itemCount > 0) {
         notes.push(`Thin edition: ${itemCount} stor${itemCount === 1 ? 'y' : 'ies'} across ${sectionsWithStories} of 4 sections`);
     }

@@ -24,7 +24,8 @@ import { DealIndex } from '../shared/edition-evidence.js';
 import { isRegionalCrePersonnelMove } from '../server/newsletter-filters.js';
 import { buildIndustrialDrop, buildKeepsForSectionRules, exclusionLogLine } from './industrial-gate.js';
 import { reviewEditorialCandidates, stampPredictedPublish, writeEditorialFeed } from './editorial-review.js';
-import { refreshListings } from './listing-research.js';
+import { refreshListings, publicPage, BROKER_MAP } from './listing-research.js';
+import { refreshBrokerInventory } from './broker-inventory.js';
 import { previewBuild, type Pages } from './briefing-preview.js';
 import { approvedFactUrl } from '../shared/newsletter-facts.js';
 import { enrichNewsletterFacts } from './newsletter-facts.js';
@@ -1158,8 +1159,11 @@ export async function buildStaticRSS(): Promise<void> {
 
         // Keep evidence separate from feed descriptions so it cannot reset a publication
         // date, become permanent in the stored feed or survive its verification window.
+        // One read of the broker map serves both the LoopNet size lookup and the direct inventory.
+        let brokerMap: Promise<string> | undefined;
+        const brokerPage = (url: string) => url === BROKER_MAP ? (brokerMap ??= publicPage(url)) : publicPage(url);
         const listingResearch = process.env.SKIP_RSS === 'true' ? null
-            : await refreshListings(DOCS_DIR, rssItems, allItems).catch(() => {
+            : await refreshListings(DOCS_DIR, rssItems, allItems, brokerPage).catch(() => {
                 log('warn', 'Availability evidence refresh failed. Keeping the previous file.');
                 return { status: 'failed' };
             });
@@ -1170,6 +1174,13 @@ export async function buildStaticRSS(): Promise<void> {
                 log('warn', message);
                 if (process.env.GITHUB_ACTIONS) console.log('::warning title=Availability coverage::' + message);
             }
+        }
+
+        if (process.env.SKIP_RSS !== 'true') {
+            // On failure the previous file stays; its verification dates expire within a day.
+            await refreshBrokerInventory(DOCS_DIR, brokerPage)
+                .then(result => log('info', 'Broker inventory', result))
+                .catch(() => log('warn', 'Broker inventory unavailable. No unverified listing will ship.'));
         }
 
         // Region count summary

@@ -17,7 +17,7 @@ import {
     postDescriptionRegionCheck, loadArticlesFromFeed, filterArticlesByTimeRange,
     sortByDealThenDate, getValidDate, BACKFILL_MAX_AGE_DAYS, PEOPLE_BACKFILL_MAX_AGE_DAYS, withinBackfillAge, mapFeedItemsToArticles, prepareNewsletterReservePool,
     loadIncludedArticles, clearIncludedArticles,
-    loadSentArticles, loadSentSignatures, loadSentSignatureTitleKeys, saveSentArticles,
+    loadSentArticles, loadSentSignatures, loadSentSignatureTitleKeys, saveSentArticles, loadExcludedArticles,
     loadSentTitleKeys, loadSentDealEvents, normalizeTitleKey, loadArchivedSends
 } from './newsletter-filters.js';
 import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from '../feeds/feed-coverage.js';
@@ -28,6 +28,7 @@ import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSec
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
+import { isUndatedInventory, pickBrokerListing } from '../shared/broker-inventory.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
 
 /** Sent-state signatures: deal metrics plus the occupier subject key, written and checked alike */
@@ -1747,6 +1748,18 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             relevant = relevant.filter(a => !redundant.includes(a));
         }
 
+        // Verified broker inventory (2026-12-24) fills an EMPTY Availabilities section only. It is added
+        // after every story is chosen, so it cannot displace news, satisfy a news minimum or start an
+        // edition on its own.
+        if (!availabilities.length && relevant.length + transactions.length + people.length > 0) {
+            const ignored = loadExcludedArticles(docsDir);
+            const listing = pickBrokerListing(docsDir, new Set([...sentArticleIds, ...ignored.ids]), sentTitleKeys);
+            if (listing && !ignored.urls.has((listing.link || '').toLowerCase())) {
+                availabilities = [listing];
+                console.log(`🏭 Broker inventory added to Availabilities: "${listing.title}"`);
+            }
+        }
+
         // Re-wire per-feed attribution (perFeedBySection was empty). Record which feed each
         // SELECTED item came from, by section — so we can see which feeds actually produce
         // transactions vs people vs relevant (feed-health.json has fetch/keep, but not by
@@ -1847,6 +1860,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 ['availabilities', availabilities], ['people', people]] as Array<[Section, NormalizedItem[]]>) {
                 diag.resetTierFill(section);
                 for (const a of items) {
+                    if (isUndatedInventory(a)) continue; // no publication date: not part of news age
                     const how = fillTier.get(a);
                     diag.recordTier(section, how === 'tier4_reserve' || how === 'tier5_manual_include' ? how : backfillTier(a), 1);
                 }
