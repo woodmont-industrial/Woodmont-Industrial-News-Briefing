@@ -25,7 +25,7 @@ import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, compute
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
 import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
-import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
+import { isConstructionAnnouncement, isRegionalMarketUpdate, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
@@ -1475,6 +1475,21 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         { section: people, min: MIN_PEOPLE, label: 'people', regional: true,
                             filterFn: (items: NormalizedItem[]) => finalGate(applyPeopleFilter(items.filter(a => a.category === 'people')), 'People') },
                     ];
+                    // The ordinary Relevant minimum can already be full of routed
+                    // transactions. On a short morning leave room for local market
+                    // coverage too, without expanding the publication window.
+                    const regionalGoal = Math.min(MAX_PER_SECTION, minimumEditionWithBacklog
+                        - transactions.length - people.length - availabilities.length);
+                    if (regionalGoal > Math.max(MIN_RELEVANT, relevant.length)) {
+                        deepSections.push({
+                            section: relevant, min: regionalGoal, label: 'regional market', regional: true,
+                            filterFn: items => finalGate(applyStrictFilter(items.filter(a =>
+                                a.category === 'relevant' && !((a as any)._routedFromTransactions)
+                                && isNotExcludedRegion(a) && isRegionalMarketUpdate(a)
+                                && ![...transactions, ...people, ...availabilities].some(b => isNearTitleDuplicate(a,b))),
+                                RELEVANT_KEYWORDS, 'Regional market refill'), 'Relevant')
+                        });
+                    }
                     // Summarize only stories that can fill an open slot: the first few that pass
                     // their section's gates, two per open slot. 2026-11-18 summarized all 81 deep
                     // candidates (8:06 delivery) to fill two slots.
