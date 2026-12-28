@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-24-1315",
-  "generatedAt": "2026-12-24T13:15:32.285Z",
+  "runId": "2026-12-28-1315",
+  "generatedAt": "2026-12-28T13:15:31.577Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 328,
+      "loaded": 311,
       "inWindow": 3,
       "regionPass": 3,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 82,
+      "selected": 7,
+      "supplyCandidates": 104,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,31 +36,31 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 2
+        "WOODMONT_RUBRIC_REJECT": 6
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
-        "tier4_reserve": 0,
+        "tier2_48h_72h": 1,
+        "tier3_30d_deep": 3,
+        "tier4_reserve": 3,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     },
     "transactions": {
-      "loaded": 328,
-      "inWindow": 6,
-      "regionPass": 2,
+      "loaded": 311,
+      "inWindow": 1,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 1,
       "supplyCandidates": 5,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 4,
+        "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -71,7 +71,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 0,
+        "BELOW_DEAL_THRESHOLD": 1,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -81,14 +81,13 @@
         "STALE_RESERVE_ITEM": 0,
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
-        "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "CATEGORY_MISMATCH": 0
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
-        "tier2_48h_72h": 1,
-        "tier3_30d_deep": 0,
+        "tier2_48h_72h": 0,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -96,17 +95,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 328,
-      "inWindow": 0,
-      "regionPass": 0,
+      "loaded": 311,
+      "inWindow": 3,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 61,
+      "supplyCandidates": 68,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -116,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 0,
+        "SECTION_RULE_FAILED": 2,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -141,7 +140,7 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 328,
+      "loaded": 311,
       "inWindow": 0,
       "regionPass": 0,
       "industrialPass": 0,
@@ -191,11 +190,11 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 1,
+      "selected": 8,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 0,
+        "relevant": 7,
         "transactions": 1,
         "availabilities": 0,
         "people": 0
@@ -211,33 +210,33 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 69,
-    "outOf10": 6.9,
-    "grade": "D",
-    "itemCount": 1,
-    "operationalScore": 69,
-    "operationalGrade": "D",
+    "score": 70,
+    "outOf10": 7,
+    "grade": "C",
+    "itemCount": 8,
+    "operationalScore": 70,
+    "operationalGrade": "C",
     "editorialQualityScore": 70,
     "editorialGrade": "C",
-    "coverageSupplyScore": 8,
+    "coverageSupplyScore": 35,
     "supplyStatus": {
-      "relevant": "SELECTION_GAP",
+      "relevant": "FILLED",
       "transactions": "FILLED",
-      "availabilities": "NO_FRESH_SUPPLY",
+      "availabilities": "QUALITY_REJECTED",
       "people": "NO_FRESH_SUPPLY"
     },
-    "sectionsFilled": 1,
-    "sectionSupplyCondition": "SPARSE",
+    "sectionsFilled": 2,
+    "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 5.5,
-      "freshness": 21.3,
+      "coverage": 13.5,
+      "freshness": 11.7,
       "regional": 25,
       "relevanceIntegrity": 20
     },
     "age": {
       "fresh": 1,
-      "deep": 0,
-      "reserve": 0
+      "deep": 4,
+      "reserve": 3
     },
     "delivery": {
       "score": 100,
@@ -245,21 +244,14 @@
     },
     "supply": "Rich",
     "edition": {
-      "stories": 1,
-      "sectionsFilled": 1,
-      "thin": true
+      "stories": 8,
+      "sectionsFilled": 2,
+      "thin": false
     },
-    "penalties": [
-      {
-        "type": "thin_edition",
-        "points": 3,
-        "detail": "Only 1 story shipped (under 5); capped at 69"
-      }
-    ],
+    "penalties": [],
     "notes": [
-      "Empty — fresh supply present but not selected (selection gap): relevant",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): availabilities, people",
-      "Thin edition: 1 story across 1 of 4 sections"
+      "Empty — fresh supply rejected by section gates (quality): availabilities",
+      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
     ],
     "feedCoverage": {
       "status": "ok",
@@ -275,8 +267,20 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 114,
+    "crossDayPoolRepeatsSuppressed": 97,
     "audit": [
+      {
+        "id": "ca42a0e4ab1db4b5dd3bd873a7aa9f60aec68813",
+        "title": "Pembroke Pines Warehouse Sells for $74M to Bridge Logistics - Hoodline",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
+      },
+      {
+        "id": "304f70364ec9202279d2089bd3ccca6908ec4309",
+        "title": "Belay Investment Group And Birtcher Acquire 112,000-Square-Foot Florida Industrial Property - Pulse 2.0",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "13ecae9ab6417be409e5dac62194bee8f49e4502",
         "title": "Atlanta firm plans Tampa debut with East Tampa industrial development - The Business Journals",
@@ -300,6 +304,12 @@
         "title": "Maritime defense firm Kraken opens first U.S. manufacturing facility in Flagler Beach, bringing 200-plus jobs - Florida’",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
+      },
+      {
+        "id": "7ffb6ed80250950c4971ca31f4797dd345225e1c",
+        "title": "December 2026 Industrial Report: Strong Construction Activity Despite Challenging Economic Context",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_url"
       },
       {
         "id": "07f1506dc9e0bb991837de759a7f1657205e1a7a",
@@ -466,6 +476,12 @@
       {
         "id": "b6c6177dc74be31070ded06ede729ce15d5234ef",
         "title": "CenterPoint taps Columbus as senior vice president of development in east region - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "a01f107108ff354836f5a5d4b660b41bf7918bb5",
+        "title": "245-247 Elizabeth Ave, Elizabeth, NJ 07206 - Industrial for Lease - LoopNet",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -832,48 +848,6 @@
       {
         "id": "7e895e0993ff7a03b1037520d0fb86b8b0391f4b",
         "title": "Prologis Sells Lehigh Valley Warehouse to Fluidstack for $163M - Yahoo Finance",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "7743856100c8847758d7d54b72d0f1782c0c1520",
-        "title": "Prologis sells industrial facility to Fluidstack for data center in Pennsylvania - Data Center Dynamics",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "035b5ca60209cf730077f75700ff3816c803325e",
-        "title": "New Northeast Philly Warehouse Sells For $32M: The Philadelphia Deal Sheet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "59b6b90bbd71a1d6bfd1afa4dedd22b5cfa42b95",
-        "title": "Blackstone parts with Pompano Beach warehouse for $56M amid industrial selling spree - The Real Deal",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "16d7d180fcca7513da54a47ed11f10dee0b17d96",
-        "title": "Brennan Investment Group Acquires 101K-SF Industrial Facility in PA - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
-      },
-      {
-        "id": "18823c3f03502a27b621fa3eb89be268bcd54b48",
-        "title": "Data Center Suppliers Now Drive 14% of Industrial Leasing",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "1f448d2d2911bdd4154e3f37f58206772a0d4417",
-        "title": "Data Center Developer Pitched Free Home Wi-Fi to Historic Black Town in Florida - Then Offered a Single Roof Antenna Ins",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "29220a89c8b9fe01986676d440d0b49e16c6bd49",
-        "title": "Project Tango attorney threatened legal action days before Palm Beach County approved data center expansion - WPTV",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
