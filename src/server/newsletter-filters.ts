@@ -728,7 +728,13 @@ const NAMED_MOVER_RE = new RegExp(`\\b[A-Z][a-zA-Z'’.-]{2,}(?:['’]s)?\\s+${M
 const HIRES_NAMED_RE = /\b(?:taps|hires|welcomes|names|appoints|promotes|elevates|adds|recruits)\s+(?:[A-Z]\.\s*)?[A-Z][a-z'’-]{2,}\b/;
 const NOT_A_PERSON_RE = /^(?:Broker|Firm|Company|Team|Group|Office|Partners|Associates|Former|Veteran|Senior|New|The)$/i;
 const REGIONAL_PUBLISHER_RE = /\s[-–—|]\s*(?:Real Estate NJ|ROI-NJ|NJBIZ|Philadelphia Business Journal|South Florida Business Journal|Tampa Bay Business Journal|Jacksonville Business Journal|Orlando Business Journal|Lehigh Valley Business|Commercial Observer)\s*$/i;
+// A marketing mandate names a brokerage, even if its last word looks like a surname.
+export function isFirmAssignment(title: string): boolean {
+    return /\b(?:International|Associates|Partners|Group|Realty|Properties|Advisors|Wakefield|Lang LaSalle|CBRE|JLL|Colliers|Newmark|Cushman|Savills|Hanson)\s+(?:(?:is|was|has been)\s+)?(?:hired|tapped|selected|appointed|retained|chosen)\s+to\s+(?:market|lease|sell|represent|manage|broker)\b/i.test(title);
+}
+
 export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
+    if (isFirmAssignment(article.title || '')) return false;
     const title = article.title || '';
     if (/\b(?:hospital|bank|healthcare|medical center|university|software)\b/i.test(title)) return false;
     const mover = NAMED_MOVER_RE.exec(title)?.[0].split(/\s+/)[0].replace(/['’]s$/, '');
@@ -760,7 +766,7 @@ function ownershipChange(title: string): boolean {
 
 export function applyPeopleFilter(items: NormalizedItem[], diag?: DiagnosticContext): NormalizedItem[] {
     const filtered = items.filter(article => {
-        if (ownershipChange(article.title || '') || !passesWoodmontRubric(article, diag, 'people')) return false;
+        if (isFirmAssignment(article.title || '') || ownershipChange(article.title || '') || !passesWoodmontRubric(article, diag, 'people')) return false;
         const text = getText(article);
         const url = ((article as any).url || article.link || '').toLowerCase();
         if (isPolitical(text)) { if (diag) diag.recordReject('people', 'POLITICAL_CONTENT'); return false; }
@@ -820,7 +826,7 @@ export function reCategorizeRelevantAsPeople(
     const keptTransactions: NormalizedItem[] = [];
 
     const rescueArticle = (article: NormalizedItem): boolean => {
-        if (ownershipChange(article.title || '')) return false;
+        if (isFirmAssignment(article.title || '') || ownershipChange(article.title || '')) return false;
         const text = getText(article);
         if (containsAny(text, EXCLUDE_FROM_PEOPLE)) return false;
         // Gated: ambiguous corporate verbs (award/recognized/honored) only count with a
@@ -1587,6 +1593,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (section === 'People' && isFirmAssignment(a.title || '')) return 'non-story';
     if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
     const url = (a.link || (a as any).url || '').toLowerCase();
