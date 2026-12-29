@@ -1,8 +1,8 @@
-import { recapCalendar, recapRows } from './recap-calendar.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
 import { NormalizedItem } from '../types/index.js';
+import { recapCalendar, recapRows } from './recap-calendar.js';
 import { buildBriefing } from './newsletter.js';
 import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
