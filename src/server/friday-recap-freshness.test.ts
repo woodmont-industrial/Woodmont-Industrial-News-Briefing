@@ -37,10 +37,10 @@ try {
     }
 
     // ---- Friday email, offline: freshness grading and recap ----
-    {
+    for (const holiday of [false,true]) {
         const scratch = fs.mkdtempSync(path.join(os.tmpdir(), 'friday-recap-'));
         try {
-            const now = '2026-12-04T13:00:20Z';            // Friday 8:00 a.m. ET
+            const now = holiday ? '2026-12-31T13:15:00Z' : '2026-12-04T13:00:20Z';
             const hoursAgo = (h: number) => new Date(Date.parse(now) - h * 3600 * 1000).toISOString();
             const story = (id: string, title: string, category: string, description: string, published: string) =>
                 ({ id, title, category, description, link: `https://re-nj.com/${id}`, source: 'Example Publication',
@@ -57,17 +57,17 @@ try {
                 ({ id, title, category, link: `https://publisher.example/${id}`, source: 'Example Publication',
                     description: title, date_published: published, _woodmontApprove: true });
             fs.writeFileSync(path.join(scratch, 'weekly-top-articles.json'), JSON.stringify({ week: {
-                '2026-11-30': [
+                [holiday ? '2026-12-28' : '2026-11-30']: [
                     weekly('sale-priced', 'Example Logistics Sells Lehigh Valley Warehouse to Example Compute for $163M - Publisher One', 'transactions', hoursAgo(160)),
                     weekly('lease-a', 'Example Tenant leases 300,000 SF warehouse in Carteret, New Jersey - Publisher One', 'transactions', hoursAgo(100)),
                 ],
-                '2026-12-02': [
+                [holiday ? '2026-12-29' : '2026-12-02']: [
                     weekly('sale-vague', 'Example Logistics sells industrial facility to Example Compute for data center in Pennsylvania - Publisher Two', 'transactions', hoursAgo(150)),
                     weekly('loan-b', 'Example Lender provides $83M loan for Broward County warehouse portfolio - Publisher One', 'transactions', hoursAgo(60)),
                     // A second, distinct deal between the same seller and buyer.
                     weekly('pair-second-deal', 'Example Logistics sells Orlando warehouse to Example Compute for $40M - Publisher One', 'transactions', hoursAgo(55)),
                 ],
-                '2026-12-03': [
+                [holiday ? '2026-12-30' : '2026-12-03']: [
                     // An old backfill story that rode along in Thursday's send.
                     weekly('old-backfill', 'Example Maker expands Pittsburgh, Pennsylvania manufacturing operations', 'transactions', hoursAgo(32 * 24)),
                     weekly('sale-c', 'Example Fund acquires 210,000 SF Hialeah, Florida industrial building for $51M - Publisher One', 'transactions', hoursAgo(30)),

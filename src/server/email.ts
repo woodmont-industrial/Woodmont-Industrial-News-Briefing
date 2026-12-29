@@ -1,3 +1,4 @@
+import { recapCalendar, recapRows } from './recap-calendar.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -519,7 +520,9 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
 
         const now = new Date();
         const today = new Date();
-        const isFriday = today.getDay() === 5;
+        const calendar = recapCalendar(today);
+        const isFriday = calendar.weekday === 5;
+        const recapDay = calendar.recap;
         const isMonday = today.getDay() === 1;
 
         // Constants for section minimums and caps
@@ -1251,8 +1254,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // Reads from docs/weekly-top-articles.json which stores each day's sent articles
         let weekInReview: NormalizedItem[] | undefined;
         const WEEK_IN_REVIEW_MAX_AGE_MS = 7 * 24 * 3600 * 1000;
-        if (isFriday) {
-            console.log('📅 Friday detected — building Week-in-Review from daily top articles');
+        if (recapDay) {
+            console.log('📅 Last scheduled weekday — building Week-in-Review from daily top articles');
             // Load excluded-articles.json so leaks that shipped earlier in the week (and
             // were retroactively cleaned up) don't resurface in the Week-in-Review pick.
             // Without this filter, an article we removed from feed.json + feed UI but
@@ -1265,11 +1268,18 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             } catch { /* file optional */ }
             try {
                 const weeklyPath = path.join(docsDir, 'weekly-top-articles.json');   // docsDir honors WOODMONT_DOCS_DIR (same path in prod; lets the replay harness freeze the WiR source)
-                const weeklyData = JSON.parse(fs.readFileSync(weeklyPath, 'utf-8'));
+                let weeklyData: any = { week: {} };
+                try { weeklyData = JSON.parse(fs.readFileSync(weeklyPath, 'utf-8')); } catch { /* archive below */ }
+                for (const day of calendar.prior) {
+                    const file = path.join(docsDir, 'newsletter-archive', day + '.json');
+                    if (!fs.existsSync(file)) continue; // legacy weekly file
+                    const record = JSON.parse(fs.readFileSync(file, 'utf8'));
+                    weeklyData.week[day] = recapRows(weeklyData.week[day] || [], record);
+                }
                 const allWeekArticles: NormalizedItem[] = [];
 
                 // Collect articles from each day this week
-                const days = Object.keys(weeklyData.week || {}).sort();
+                const days = calendar.prior.filter(day => Array.isArray(weeklyData.week?.[day]));
                 for (const day of days) {
                     const dayArticles = (weeklyData.week[day] || [])
                         .filter((a: any) => !excludedIds.has(a.id));
@@ -1360,17 +1370,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 });
                 console.log(`📊 Week-in-Review: ${weekInReview.length} top from ${allWeekArticles.length} total across ${days.length} days`);
             } catch (e) {
-                console.warn('⚠️ Could not load weekly-top-articles.json, falling back to feed scan');
-                // Fallback: scan feed for last 5 days
-                const fiveDayArticles = filterArticlesByTimeRange(articles, 5 * 24);
-                weekInReview = fiveDayArticles
-                    .filter(a => !isNonStoryArtifact(a.title || ''))
-                    .filter(a => a.category !== 'relevant' || passesRelevantVerdict(a))
-                    .filter(isNotExcludedRegion)
-                    .filter(a => !isPolitical(getText(a)))
-                    .sort((a, b) => scoreArticle(b) - scoreArticle(a))
-                    .slice(0, 5);
-                console.log(`📊 Week-in-Review (fallback): ${weekInReview.length} articles from feed`);
+                console.warn('Weekly archive unavailable. Skipping unverified recap candidates.');
+                weekInReview = [];
             }
         }
 
@@ -1783,7 +1784,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         diag.finalizeSection('transactions', transactions.length, MIN_TRANSACTIONS);
         diag.finalizeSection('availabilities', availabilities.length, MIN_AVAILABILITIES);
         diag.finalizeSection('people', people.length, MIN_PEOPLE);
-        if (isFriday && weekInReview) {
+        if (recapDay && weekInReview) {
             diag.recordWeekInReview({
                 totalCandidates: weekInReview.length,
                 afterAgeFilter: weekInReview.length,
@@ -1912,7 +1913,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         const html = buildWorkBriefing(relevant, transactions, availabilities, people, dateRange, weekInReview);
         tracer?.mark({ id: '__HTML__' }, 'htmlBytes', 'info', String(html.length));
         const recipients = getRecipients();
-        const subject = isFriday
+        const subject = recapDay && weekInReview?.length
             ? `Woodmont Industrial Partners — Weekly Industrial News Briefing`
             : `Woodmont Industrial Partners — Daily Industrial News Briefing`;
 
@@ -1949,8 +1950,16 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             fs.mkdirSync(archiveDir, { recursive: true });
             const archiveDate = new Date().toISOString().slice(0, 10);
             const dq = (diag.toJSON() as any).quality;
+            // Project the exact final sections, including reserve stories. No model metadata.
+            const recapItems = success ? [...relevant, ...transactions, ...availabilities, ...people].map((a: any) => ({
+                id: a.id, title: a.title, category: a.category, link: a.url || a.link || '',
+                source: typeof a.source === 'string' ? a.source : '',
+                description: String(a.description || '').slice(0, 350),
+                date_published: a.date_published || a.pubDate || archiveDate,
+            })) : [];
             const meta = {
                 date: archiveDate,
+                recapItems,
                 githubRunId: process.env.GITHUB_RUN_ID || '',
                 generatedAt: new Date().toISOString(),
                 sentToRelay: success,
@@ -1966,6 +1975,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 sectionsFilled: dq?.sectionsFilled ?? null,
                 triggerEvent: process.env.TRIGGER_EVENT || process.env.GITHUB_EVENT_NAME || '',
                 isFriday,
+                recapDay,
                 subject,
             };
             fs.writeFileSync(path.join(archiveDir, `${archiveDate}.html`), html, 'utf-8');
@@ -1989,7 +1999,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             console.warn('⚠️ Newsletter archive failed:', (e as Error).message);
         }
 
-        console.log(success ? `✅ Work ${isFriday ? 'weekly' : 'daily'} newsletter sent!` : '❌ Failed to send Work newsletter');
+        console.log(success ? `✅ Work ${recapDay ? 'weekly' : 'daily'} newsletter sent!` : '❌ Failed to send Work newsletter');
         return success;
     } catch (error) {
         console.error('❌ Error in sendDailyNewsletterWork:', error);
