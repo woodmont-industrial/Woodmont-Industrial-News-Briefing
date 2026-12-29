@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-28-1315",
-  "generatedAt": "2026-12-28T13:15:31.577Z",
+  "runId": "2026-12-29-1315",
+  "generatedAt": "2026-12-29T13:15:40.591Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 311,
-      "inWindow": 3,
-      "regionPass": 3,
+      "loaded": 321,
+      "inWindow": 2,
+      "regionPass": 2,
       "industrialPass": 0,
       "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 7,
-      "supplyCandidates": 104,
+      "selected": 2,
+      "supplyCandidates": 91,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,31 +36,31 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 6
+        "WOODMONT_RUBRIC_REJECT": 1
       },
       "nearMisses": [],
       "tierFill": {
         "tier1_24h": 0,
         "tier2_48h_72h": 1,
-        "tier3_30d_deep": 3,
-        "tier4_reserve": 3,
+        "tier3_30d_deep": 1,
+        "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": false,
-      "underfillReason": null
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 311,
+      "loaded": 321,
       "inWindow": 1,
-      "regionPass": 1,
+      "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 1,
-      "supplyCandidates": 5,
+      "selected": 0,
+      "supplyCandidates": 4,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -71,7 +71,7 @@
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
         "SECTION_RULE_FAILED": 0,
-        "BELOW_DEAL_THRESHOLD": 1,
+        "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
         "NO_PEOPLE_ACTION": 0,
@@ -87,7 +87,7 @@
       "tierFill": {
         "tier1_24h": 0,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
@@ -95,15 +95,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 311,
-      "inWindow": 3,
-      "regionPass": 2,
+      "loaded": 321,
+      "inWindow": 1,
+      "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
       "selected": 0,
-      "supplyCandidates": 68,
+      "supplyCandidates": 71,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -115,7 +115,7 @@
         "WRONG_ASSET_CLASS_OFFICE": 0,
         "WRONG_ASSET_CLASS_MULTIFAMILY": 0,
         "WRONG_ASSET_CLASS_RETAIL": 0,
-        "SECTION_RULE_FAILED": 2,
+        "SECTION_RULE_FAILED": 0,
         "BELOW_DEAL_THRESHOLD": 0,
         "POLITICAL_CONTENT": 0,
         "NO_RELEVANT_KEYWORDS": 0,
@@ -140,17 +140,17 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 311,
-      "inWindow": 0,
-      "regionPass": 0,
+      "loaded": 321,
+      "inWindow": 2,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 0,
+      "selected": 2,
+      "supplyCandidates": 3,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 0,
+        "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -175,14 +175,14 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
+        "tier1_24h": 1,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 0,
+        "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": true,
-      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
+      "underfilled": false,
+      "underfillReason": null
     }
   },
   "perFeedBySection": {
@@ -190,14 +190,28 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 8,
+      "selected": 3,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 7,
-        "transactions": 1,
+        "relevant": 2,
+        "transactions": 0,
         "availabilities": 0,
-        "people": 0
+        "people": 1
+      }
+    },
+    "Google News Pittsburgh CRE": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 0,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 1
       }
     }
   },
@@ -210,33 +224,33 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 70,
-    "outOf10": 7,
-    "grade": "C",
-    "itemCount": 8,
-    "operationalScore": 70,
-    "operationalGrade": "C",
-    "editorialQualityScore": 70,
-    "editorialGrade": "C",
-    "coverageSupplyScore": 35,
+    "score": 64,
+    "outOf10": 6.4,
+    "grade": "D",
+    "itemCount": 4,
+    "operationalScore": 64,
+    "operationalGrade": "D",
+    "editorialQualityScore": 64,
+    "editorialGrade": "D",
+    "coverageSupplyScore": 33,
     "supplyStatus": {
       "relevant": "FILLED",
-      "transactions": "FILLED",
+      "transactions": "QUALITY_REJECTED",
       "availabilities": "QUALITY_REJECTED",
-      "people": "NO_FRESH_SUPPLY"
+      "people": "FILLED"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 13.5,
-      "freshness": 11.7,
-      "regional": 25,
+      "coverage": 10,
+      "freshness": 17.8,
+      "regional": 18.8,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 1,
-      "deep": 4,
-      "reserve": 3
+      "fresh": 2,
+      "deep": 2,
+      "reserve": 0
     },
     "delivery": {
       "score": 100,
@@ -244,14 +258,20 @@
     },
     "supply": "Rich",
     "edition": {
-      "stories": 8,
+      "stories": 4,
       "sectionsFilled": 2,
-      "thin": false
+      "thin": true
     },
-    "penalties": [],
+    "penalties": [
+      {
+        "type": "weak_item",
+        "points": 3,
+        "detail": "Borderline / off-topic: \"NAI Hanson’s Avanzato, Todd promoted to executiv\""
+      }
+    ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): availabilities",
-      "Empty — no fresh in-window supply (NO_FRESH_SUPPLY): people"
+      "Empty — fresh supply rejected by section gates (quality): transactions, availabilities",
+      "Thin edition: 4 stories across 2 of 4 sections"
     ],
     "feedCoverage": {
       "status": "ok",
@@ -267,11 +287,47 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 97,
+    "crossDayPoolRepeatsSuppressed": 107,
     "audit": [
+      {
+        "id": "87537c77d38db5bc5f1bab1a6f13d2472a34707b",
+        "title": "News | Wholesale tire distributor acquires Orlando-area warehouse for expansion - CoStar",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_signature"
+      },
+      {
+        "id": "4f1f2c3cd7938edfe51fdd87d962605f13bb6b42",
+        "title": "Regional Industrial Development Corporation of Southwestern Pennsylvania Latest News - The Business Journals",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "ca42a0e4ab1db4b5dd3bd873a7aa9f60aec68813",
         "title": "Pembroke Pines Warehouse Sells for $74M to Bridge Logistics - Hoodline",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
+      },
+      {
+        "id": "965e4c2544cb2c36a3e75ba7066830672611b848",
+        "title": "Vineland data center developer to pay $2 million in DEP settlement tied to generator violations - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "fa4788138e538822228ee77ddae87c348614b4c5",
+        "title": "News | Central Florida investor acquires flex and industrial buildings in Lakeland - CoStar",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "06727395d960b23eb4ad9804596da6f67e973b5b",
+        "title": "Prologis dominates SoFla industrial sales of 2026 with $352M acquisition - Yahoo Finance",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "0d1fab9770c0a285bf03c82e2589c1c9f44a3750",
+        "title": "Prologis dominates SoFla industrial sales of 2026 with $352M acquisition - The Real Deal",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_title"
       },
@@ -284,6 +340,12 @@
       {
         "id": "13ecae9ab6417be409e5dac62194bee8f49e4502",
         "title": "Atlanta firm plans Tampa debut with East Tampa industrial development - The Business Journals",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "00ba65880a0e9b3f373694e9dd5b444621b9862e",
+        "title": "Redfearn, DRA Advisors drop $31M on massive Delray Beach industrial site - The Real Deal",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -366,6 +428,18 @@
         "reason": "sent_id"
       },
       {
+        "id": "32f4dac176d54992d11d28e2578d959d45f116fb",
+        "title": "Here are the biggest South Florida industrial leases of 2026 - Yahoo Finance",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_title"
+      },
+      {
+        "id": "7f3ad2f8726abac8e02b4e6cf684fe57e34d18d9",
+        "title": "Here are the biggest South Florida industrial leases of 2026 - The Real Deal",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "616c960fa3cbab51d66cd4c98cb314b79d149277",
         "title": "Vantage Commercial facilitates sale of former industrial manufacturing facility in Vineland - ROI-NJ",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -374,6 +448,12 @@
       {
         "id": "12731c9c812b0a7ab797e3c022751e45ef8fde78",
         "title": "Investor buys 8,000 sq. ft. ex-manufacturing property in Vineland, Vantage Commercial says - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "e64460f6c660825a8c257119c11dfd836de1528f",
+        "title": "Massive warehouse under construction in Maidencreek Twp. to house East Penn Manufacturing | Berks Regional News - WFMZ.c",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -506,6 +586,12 @@
       {
         "id": "ac10f4b82823e56ffd847874a3bf249c11469e9f",
         "title": "United Brothers Development CEO acquires Southside warehouse for $1M - The Business Journals",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "6807b519bcbccb6597a75a05fc253b1325a56754",
+        "title": "$4.5B in Life Sciences Manufacturing Commitments Secured Across Greater Philadelphia - Connect CRE",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -800,54 +886,6 @@
       {
         "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
         "title": "NorthBridge Lands $83.3M Loan for Broward County Warehouse Portfolio - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "0ca7c2072cfd80b2a0b04e678a6dbfb6292a6f09",
-        "title": "Woodmont inks two leases to grow tenant roster at Jupiter industrial park - Real Estate NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "54481f75ba7fe6796923769d7192ce8c9f76279f",
-        "title": "Blackstone Sells Amazon Warehouse in South Florida",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
-      },
-      {
-        "id": "d078679d3753fd79ed4d8b83c497b7d193fea022",
-        "title": "Realterm Acquires Pennsylvania Warehouse, IOS Fleet Maintenance Facility - Connect CRE",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "ac5a06279b78f2e5f0f1bde6fd174a3725b6c55d",
-        "title": "Judge Orders South Brunswick To Allow Warehouses In New LI-5 Zone - Patch",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "53de3341a17d8a4d223426c6e34e950faaa9f546",
-        "title": "Terreno Realty Completes $51.3 Million Industrial Development in Hialeah, Florida - citybiz",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "af9c6e148dbe00a847cdf5aa9ce1ff321d5fa489",
-        "title": "Court Order Forces South Brunswick To Create New Warehouse Zone - Patch",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "d8e03b8cb5828a025a2c92aa421aefd4eed6d894",
-        "title": "Amneal Pharmaceuticals Expands Piscataway, New Jersey, Manufacturing Operations",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "7e895e0993ff7a03b1037520d0fb86b8b0391f4b",
-        "title": "Prologis Sells Lehigh Valley Warehouse to Fluidstack for $163M - Yahoo Finance",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
