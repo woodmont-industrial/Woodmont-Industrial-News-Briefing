@@ -23,27 +23,26 @@
         "name": "Google News CRE People Moves"
       },
       "_source": {
-        "name": "Google News CRE People Moves",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMijAFBVV95cUxOVW0xYWMzc2hUQ2VWVFgwYUtWNlpRendHS0Y5MllZTTVOUm55MFhqcF9PN3o2VGpjdUc5X0ZtOTlNdHVMbTRaeDVRS1FvTzFod3F3LVY4MlU5dmNqN1dBdHFQdXYwRHhHS3BQLXVNSVRwSTNpV3ZxZEdRbTdlRmozYjBuUUNGNFRJQksxMw?oc=5",
-        "feedName": "Google News CRE People Moves"
+        "feedName": "news.google.com"
       },
       "category": "people",
       "tags": [
         "People News — Personnel Moves in CRE",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "PEOPLE_TITLE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "Personnel move at a real estate brokerage in NJ, meets industrial CRE personnel criteria (Rule 5: personnel at real estate brokerage)",
+      "_woodmontReason": "Personnel promotion at a real estate brokerage in NJ meets industrial CRE criteria (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-28T23:23:24.052Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -62,27 +61,65 @@
         "name": "Google News E-commerce"
       },
       "_source": {
-        "name": "Google News E-commerce",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMifkFVX3lxTE1rVWNseVByMEpONDRvSHNmbEhIOWJUbEMybGtWOXpENnYxdnVJQnFCQW1RdFZ2bjVtU1FsVHlXRm9VMXl2SkI2a2NLaHZyY1FuMUZERWJuNFZxWDQxM0Q0RUFuTE5DUHBHdC1fU1FkbnNlTllDdkZhdGU1SEJoZw?oc=5",
-        "feedName": "Google News E-commerce"
+        "feedName": "news.google.com"
       },
       "category": "people",
       "tags": [
         "People News — Personnel Moves in CRE",
-        "news.google.com",
-        "US"
+        "news.google.com"
       ],
       "_predictedPublish": true,
       "_predictedReason": "WOULD_PUBLISH",
       "_classificationReason": "PEOPLE_TITLE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Article about retailer operations, not an industrial real estate transaction or personnel move (Rule 5: wrong asset class)",
+      "_woodmontReason": "Article about warehouse bots for e-commerce fulfillment is not a transaction or personnel story (Rule: Wrong asset class)",
       "_woodmontConfidence": 90,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-28T23:23:24.052Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": false,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "2be097af37266b99988caf39d4bed443007fbdde",
+      "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNdEhSUS1NYlZhbEZSbERlVE5RcXFWdGhFcHhXN0NfNTNvOWFmWHkwZXpkbjRtVExqREdxVjljeS1Bc09hcFRrT2RpSm1pZm9ST3RQT3BRZEp2eUFuOGJ1NW1PRnZldUVILTNmcVRVZmdVTWxIQmViaFdLcjBCTmpucTBiLWs?oc=5",
+      "title": "753 East 134th Street – Industrial Property for Sale - Traded",
+      "content_html": "753 East 134th Street – Industrial Property for Sale Traded",
+      "content_text": "753 East 134th Street – Industrial Property for Sale Traded",
+      "summary": "753 East 134th Street – Industrial Property for Sale Traded",
+      "date_published": "2026-12-28T18:54:08.000Z",
+      "date_modified": "2026-12-29T12:36:05.865Z",
+      "image": "https://picsum.photos/seed/bzzvy1/640/360",
+      "author": {
+        "name": "Google News Traded.co Availabilities"
+      },
+      "_source": {
+        "name": "Google News Traded.co Availabilities",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMihAFBVV95cUxNdEhSUS1NYlZhbEZSbERlVE5RcXFWdGhFcHhXN0NfNTNvOWFmWHkwZXpkbjRtVExqREdxVjljeS1Bc09hcFRrT2RpSm1pZm9ST3RQT3BRZEp2eUFuOGJ1NW1PRnZldUVILTNmcVRVZmdVTWxIQmViaFdLcjBCTmpucTBiLWs?oc=5",
+        "feedName": "Google News Traded.co Availabilities"
+      },
+      "category": "availabilities",
+      "tags": [
+        "Availabilities — Properties for Sale or Lease",
+        "news.google.com",
+        "US"
+      ],
+      "_predictedPublish": true,
+      "_predictedReason": "WOULD_PUBLISH",
+      "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
+      "_tier": "D",
+      "_woodmontApprove": false,
+      "_woodmontReason": "Wrong region – 753 East 134th Street is in New York City, outside target regions (Rule 9)",
+      "_woodmontConfidence": 100,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-12-16-v5",
+      "_woodmontClassifiedAt": "2026-12-29T12:37:59.655Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -101,10 +138,48 @@
         "name": "Google News Orlando Industrial"
       },
       "_source": {
-        "name": "Google News Orlando Industrial",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMiswFBVV95cUxNckc4eWNfamQ0aV9yTkhSOWVFbGxCa3RscTZwbUxxbGRhM3R1VzdsYTIxWWNYM05jQnp1MGFubmxnLWtaMjZrSE1LeUJ6OXJVT2psZGZleFp6WExEZnFCeTJiVjJhMWtjaWEwOE1iNHVscUI1eXQ5Z2J0RU1oTGlfdWdEYmgxVEw2Z2IzaG03d0pqdEJUOE9CR2VSNnBmclNkeE5nNEdIYzZIT2FTbUxoc3ppZw?oc=5",
-        "feedName": "Google News Orlando Industrial"
+        "feedName": "news.google.com"
+      },
+      "category": "transactions",
+      "tags": [
+        "Transactions — Property Sales & Leases",
+        "news.google.com"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "TXN_DEAL_SIGNAL",
+      "_tier": "C",
+      "_woodmontApprove": false,
+      "_woodmontReason": "Transaction lacks disclosed dollar amount or SF size; cannot confirm threshold (Rule: Transactions threshold)",
+      "_woodmontConfidence": 80,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-12-16-v5",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": false,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "28b0c4bd3e293628ce00fa7ba4812c1b8b03ef47",
+      "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb19fTExwVDJjdXJOdmxOQWZuekpMUVd4R290NFdQcVpUUDdxX3FVQ1BGR1F6TGR5WlNrZ244VFdBWEFQbFlWMjJGaEJEVGxkQ1VqZDg4M3c3cnVadjFzaDI3dHJzR3p1MzNPV3J3elJXRlpmUTNhdmFGYWV3bVhQbWdIYmZpazI4bkFOWDVtSE1ldl85TGxXTQ?oc=5",
+      "title": "TF Cornerstone Spends $225M on Bushwick Warehouse - The Real Deal",
+      "content_html": "TF Cornerstone Spends $225M on Bushwick Warehouse The Real Deal",
+      "content_text": "TF Cornerstone Spends $225M on Bushwick Warehouse The Real Deal",
+      "summary": "TF Cornerstone Spends $225M on Bushwick Warehouse The Real Deal",
+      "date_published": "2026-12-28T16:13:00.000Z",
+      "date_modified": "2026-12-29T12:36:08.902Z",
+      "image": "https://picsum.photos/seed/kz6die/640/360",
+      "author": {
+        "name": "Google News Real Deal Industrial"
+      },
+      "_source": {
+        "name": "Google News Real Deal Industrial",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMimAFBVV95cUxPb19fTExwVDJjdXJOdmxOQWZuekpMUVd4R290NFdQcVpUUDdxX3FVQ1BGR1F6TGR5WlNrZ244VFdBWEFQbFlWMjJGaEJEVGxkQ1VqZDg4M3c3cnVadjFzaDI3dHJzR3p1MzNPV3J3elJXRlpmUTNhdmFGYWV3bVhQbWdIYmZpazI4bkFOWDVtSE1ldl85TGxXTQ?oc=5",
+        "feedName": "Google News Real Deal Industrial"
       },
       "category": "transactions",
       "tags": [
@@ -115,15 +190,15 @@
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
       "_classificationReason": "TXN_DEAL_SIGNAL",
-      "_tier": "B",
-      "_woodmontApprove": true,
-      "_woodmontReason": "Warehouse acquisition in Orlando, FL meets transaction threshold and region (Rule: transaction criteria)",
-      "_woodmontConfidence": 95,
+      "_tier": "D",
+      "_woodmontApprove": false,
+      "_woodmontReason": "Wrong region – Bushwick is in New York, not NJ/PA/FL (Rule 9)",
+      "_woodmontConfidence": 100,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-28T23:23:24.052Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:37:59.655Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": true,
+      "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
     },
     {
@@ -211,7 +286,7 @@
       "summary": "Data center opponents named The Times-Tribune’s newsmakers of the year Scranton Times-Tribune",
       "date_published": "2026-12-27T10:02:06.000Z",
       "date_modified": "2026-12-28T12:39:50.766Z",
-      "image": "https://picsum.photos/seed/taur9f/640/360",
+      "image": "https://www.thetimes-tribune.com/wp-content/uploads/2026/12/STT-L-NEWSMAKERS-1227-02.jpg?w=2000&#038;h=1335",
       "author": {
         "name": "Google News Pennsylvania municipal hearings"
       },
@@ -355,6 +430,45 @@
       "_woodmontDateValidation": null
     },
     {
+      "id": "df585ffea1d56bfeb48d342e2ee77e40f1f0284d",
+      "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOYWZ6WUFpZHNqbzRDWm1HcTY4S2VPNnNNekNiNjB1V3ZVcl9KZEZJVkRqUmFfUTFtd3FpYnZvWDV6X184OTRwR3F6WkI1M0NZcms2cW1JTFdFZ3FPdEozN2dNX0p5Tlhpb3hvRUR5U1RtclpyMHpsOVpZWnRpbGlxSmNDb195U3RJak1PWWJ1YlltUnZLXzFKWUpRb18?oc=5",
+      "title": "Springdale Borough weighs 200-foot setbacks and noise caps for data centers and gas power plants - The Business Journals",
+      "content_html": "Springdale Borough weighs 200-foot setbacks and noise caps for data centers and gas power plants The Business Journals",
+      "content_text": "Springdale Borough weighs 200-foot setbacks and noise caps for data centers and gas power plants The Business Journals",
+      "summary": "Springdale Borough weighs 200-foot setbacks and noise caps for data centers and gas power plants The Business Journals",
+      "date_published": "2026-12-25T21:00:00.000Z",
+      "date_modified": "2026-12-29T12:36:31.297Z",
+      "image": "https://picsum.photos/seed/vtnjds/640/360",
+      "author": {
+        "name": "Google News Pennsylvania municipal hearings"
+      },
+      "_source": {
+        "name": "Google News Pennsylvania municipal hearings",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMinAFBVV95cUxOYWZ6WUFpZHNqbzRDWm1HcTY4S2VPNnNNekNiNjB1V3ZVcl9KZEZJVkRqUmFfUTFtd3FpYnZvWDV6X184OTRwR3F6WkI1M0NZcms2cW1JTFdFZ3FPdEozN2dNX0p5Tlhpb3hvRUR5U1RtclpyMHpsOVpZWnRpbGlxSmNDb195U3RJak1PWWJ1YlltUnZLXzFKWUpRb18?oc=5",
+        "feedName": "Google News Pennsylvania municipal hearings"
+      },
+      "category": "relevant",
+      "tags": [
+        "Relevant — Market Trends & Real Estate News",
+        "news.google.com",
+        "PA"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "RELEVANT_CRE_SIGNAL",
+      "_tier": "B",
+      "_woodmontApprove": false,
+      "_woodmontReason": "Anti-DC framing – article about data center setbacks and noise caps (Rule 3)",
+      "_woodmontConfidence": 100,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-12-16-v5",
+      "_woodmontClassifiedAt": "2026-12-29T12:37:59.655Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": false,
+      "_woodmontDateValidation": null
+    },
+    {
       "id": "7c319fb58e652cf55cc8feb3fdf2288689513c55",
       "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOWmd4N3ZtbjZGYTYtYkVqdXVPTlhxVjdpTmEtdFhSaHNTQlNoNDJzbTcwY1pNeWtvSi1mZFRsN1k3TkE3cFRHMjVsRHZmb3NUSjhpWTRuaXN5TTloR3RCOWVBVHdWekROYTR1bGtFYjlDbXFuR2IxVnlWRnl2cUxkckVDcldreFlKRnBPSXdGbEtiMW1KaHNhZHplNzljaEtxaDJvUVptbHp5SUZ1OTFpSGJHWVFielh4SFQtcFF6Z2JqOTdydjBHV2RyYWI?oc=5",
       "title": "🚚 Doral FL Supply Chain Jobs – Multiple Warehouse & Logistics Roles - NewsBreak: Local News & Alerts",
@@ -363,32 +477,31 @@
       "summary": "🚚 Doral FL Supply Chain Jobs – Multiple Warehouse & Logistics Roles NewsBreak: Local News & Alerts",
       "date_published": "2026-12-25T14:25:00.000Z",
       "date_modified": "2026-12-28T23:21:10.518Z",
-      "image": "https://picsum.photos/seed/4lkefs/640/360",
+      "image": "https://img.particlenews.com/img/id/3oyZOz_1IPuevFM00",
       "author": {
         "name": "Doral Medley FL Industrial"
       },
       "_source": {
-        "name": "Doral Medley FL Industrial",
+        "name": "news.google.com",
         "website": "news.google.com",
         "url": "https://news.google.com/rss/articles/CBMizAFBVV95cUxOWmd4N3ZtbjZGYTYtYkVqdXVPTlhxVjdpTmEtdFhSaHNTQlNoNDJzbTcwY1pNeWtvSi1mZFRsN1k3TkE3cFRHMjVsRHZmb3NUSjhpWTRuaXN5TTloR3RCOWVBVHdWekROYTR1bGtFYjlDbXFuR2IxVnlWRnl2cUxkckVDcldreFlKRnBPSXdGbEtiMW1KaHNhZHplNzljaEtxaDJvUVptbHp5SUZ1OTFpSGJHWVFielh4SFQtcFF6Z2JqOTdydjBHV2RyYWI?oc=5",
-        "feedName": "Doral Medley FL Industrial"
+        "feedName": "news.google.com"
       },
       "category": "relevant",
       "tags": [
         "Relevant — Market Trends & Real Estate News",
-        "news.google.com",
-        "FL"
+        "news.google.com"
       ],
       "_predictedPublish": false,
       "_predictedReason": "FAILED_PUBLISH_FILTER",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
-      "_tier": "A",
+      "_tier": "C",
       "_woodmontApprove": false,
-      "_woodmontReason": "Job listing for warehouse roles, not a transaction or market report (Rule 13: listing aggregator)",
-      "_woodmontConfidence": 90,
+      "_woodmontReason": "Job posting for supply chain roles is not a transaction or personnel story (Rule: Wrong asset class)",
+      "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-28T23:23:24.052Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
@@ -820,7 +933,7 @@
       "summary": "Prologis dominates SoFla industrial sales of 2026 with $352M acquisition The Real Deal",
       "date_published": "2026-12-23T14:00:00.000Z",
       "date_modified": "2026-12-23T19:35:38.622Z",
-      "image": "https://picsum.photos/seed/g3sg2i/640/360",
+      "image": "https://static.therealdeal.com/wp-content/uploads/2026/12/MIA_PriciestIndustrialSales.jpg",
       "author": {
         "name": "Google News FL Industrial"
       },
@@ -1048,7 +1161,7 @@
       "summary": "Redfearn, DRA Advisors drop $31M on massive Delray Beach industrial site The Real Deal",
       "date_published": "2026-12-22T22:30:00.000Z",
       "date_modified": "2026-12-23T12:35:50.212Z",
-      "image": "https://picsum.photos/seed/pp3u2d/640/360",
+      "image": "https://static.therealdeal.com/wp-content/uploads/2026/12/Redfearn-DRA-Advisors-Pay-31-Million-for-Industrial-Site.jpg",
       "author": {
         "name": "Google News Real Deal Industrial"
       },
@@ -1341,6 +1454,45 @@
       "_woodmontClassifiedAt": "2026-12-28T12:34:20.797Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": false,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "a0ff6d0f7f42778a29d8303d6f52aedb79d3091c",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1DUUpKbEZfY1NmZ2l3QkpqVllUWTFCckp1YklfNTBfM3gxckZTRmNheUxQUktKV0hMRmpSZFgzVE1vRUJxNm83LWZuMEd2dVhvSVdmTHZZRTNUUWNLWkd1RW4xQXpndm03bWFOcUdvSGtyNzFoaFpnaQ?oc=5",
+      "title": "1000 N South Rd, Scranton, PA 18504 - Industrial for Lease - LoopNet",
+      "content_html": "1000 N South Rd, Scranton, PA 18504 - Industrial for Lease LoopNet",
+      "content_text": "1000 N South Rd, Scranton, PA 18504 - Industrial for Lease LoopNet",
+      "summary": "1000 N South Rd, Scranton, PA 18504 - Industrial for Lease LoopNet",
+      "date_published": "2026-12-22T08:00:00.000Z",
+      "date_modified": "2026-12-29T12:36:22.402Z",
+      "image": "https://picsum.photos/seed/lz9e9a/640/360",
+      "author": {
+        "name": "Google News LoopNet NJ/PA/FL"
+      },
+      "_source": {
+        "name": "Google News LoopNet NJ/PA/FL",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE1DUUpKbEZfY1NmZ2l3QkpqVllUWTFCckp1YklfNTBfM3gxckZTRmNheUxQUktKV0hMRmpSZFgzVE1vRUJxNm83LWZuMEd2dVhvSVdmTHZZRTNUUWNLWkd1RW4xQXpndm03bWFOcUdvSGtyNzFoaFpnaQ?oc=5",
+        "feedName": "Google News LoopNet NJ/PA/FL"
+      },
+      "category": "availabilities",
+      "tags": [
+        "Availabilities — Properties for Sale or Lease",
+        "news.google.com",
+        "US"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "AVAIL_LOOPNET_LISTING",
+      "_tier": "C",
+      "_woodmontApprove": null,
+      "_woodmontReason": null,
+      "_woodmontConfidence": null,
+      "_woodmontClassifier": null,
+      "_woodmontRubricVersion": null,
+      "_woodmontClassifiedAt": null,
+      "_woodmontModel": null,
+      "_woodmontModelApprove": null,
       "_woodmontDateValidation": null
     },
     {
@@ -2025,6 +2177,45 @@
       "_woodmontClassifiedAt": "2026-12-28T12:43:58.715Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "a6e70143ec8c2c9aa43d79584d686ce6f551082e",
+      "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9wNHA3alFsUkMwZTBFc3dTenVPX1FCME9wdENUSTZERnpFbGpHUjF3WU0zUWhlNkM1NC00NHp6TkNUZXRseDJBNFYwaFE4dEZiQXJxWUlSU1JvZG1FdVdYZmxNWjBDSkROeXNLa3lVY3dyTWlRT3FGYQ?oc=5",
+      "title": "1000 S 2nd St, Plainfield, NJ 07063 - Industrial for Lease - LoopNet",
+      "content_html": "1000 S 2nd St, Plainfield, NJ 07063 - Industrial for Lease LoopNet",
+      "content_text": "1000 S 2nd St, Plainfield, NJ 07063 - Industrial for Lease LoopNet",
+      "summary": "1000 S 2nd St, Plainfield, NJ 07063 - Industrial for Lease LoopNet",
+      "date_published": "2026-12-21T08:00:00.000Z",
+      "date_modified": "2026-12-29T12:36:22.411Z",
+      "image": "https://picsum.photos/seed/9359lj/640/360",
+      "author": {
+        "name": "Google News LoopNet NJ/PA/FL"
+      },
+      "_source": {
+        "name": "Google News LoopNet NJ/PA/FL",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMieEFVX3lxTE9wNHA3alFsUkMwZTBFc3dTenVPX1FCME9wdENUSTZERnpFbGpHUjF3WU0zUWhlNkM1NC00NHp6TkNUZXRseDJBNFYwaFE4dEZiQXJxWUlSU1JvZG1FdVdYZmxNWjBDSkROeXNLa3lVY3dyTWlRT3FGYQ?oc=5",
+        "feedName": "Google News LoopNet NJ/PA/FL"
+      },
+      "category": "availabilities",
+      "tags": [
+        "Availabilities — Properties for Sale or Lease",
+        "news.google.com",
+        "US"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "AVAIL_LOOPNET_LISTING",
+      "_tier": "C",
+      "_woodmontApprove": null,
+      "_woodmontReason": null,
+      "_woodmontConfidence": null,
+      "_woodmontClassifier": null,
+      "_woodmontRubricVersion": null,
+      "_woodmontClassifiedAt": null,
+      "_woodmontModel": null,
+      "_woodmontModelApprove": null,
       "_woodmontDateValidation": null
     },
     {
@@ -4228,8 +4419,8 @@
         "Availabilities — Properties for Sale or Lease",
         "news.google.com"
       ],
-      "_predictedPublish": true,
-      "_predictedReason": "WOULD_PUBLISH",
+      "_predictedPublish": false,
+      "_predictedReason": "CAP_OVERFLOW",
       "_classificationReason": "AVAIL_TITLE_LEASE_SALE",
       "_tier": "C",
       "_woodmontApprove": true,
@@ -5646,6 +5837,45 @@
       "_woodmontClassifiedAt": "2026-12-28T23:18:01.495Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "b3c5b824a553b3e8ae77ab8aaedff2a9f4a39c59",
+      "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5HVER1ckNpV29UVTNWUEtfZFZtS3NoenBwMk54WUJaWUcybVZWVk0tdGtEN0c1X1NlLU9jdy0wOUVHRVlnR2VZLTFLRGxybFo4Z3dldU00blRFU3lVaTdmMWpVVmdTZEtmVnRIMEdzUF9WdndBMUhuYmtlWUdXZHM?oc=5",
+      "title": "825 Lehigh Ave, Union Township, NJ 07083 - Industrial for Lease - LoopNet",
+      "content_html": "825 Lehigh Ave, Union Township, NJ 07083 - Industrial for Lease LoopNet",
+      "content_text": "825 Lehigh Ave, Union Township, NJ 07083 - Industrial for Lease LoopNet",
+      "summary": "825 Lehigh Ave, Union Township, NJ 07083 - Industrial for Lease LoopNet",
+      "date_published": "2026-12-14T08:00:00.000Z",
+      "date_modified": "2026-12-29T12:36:22.408Z",
+      "image": "https://picsum.photos/seed/rr6ey6/640/360",
+      "author": {
+        "name": "Google News LoopNet NJ/PA/FL"
+      },
+      "_source": {
+        "name": "Google News LoopNet NJ/PA/FL",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMif0FVX3lxTE5HVER1ckNpV29UVTNWUEtfZFZtS3NoenBwMk54WUJaWUcybVZWVk0tdGtEN0c1X1NlLU9jdy0wOUVHRVlnR2VZLTFLRGxybFo4Z3dldU00blRFU3lVaTdmMWpVVmdTZEtmVnRIMEdzUF9WdndBMUhuYmtlWUdXZHM?oc=5",
+        "feedName": "Google News LoopNet NJ/PA/FL"
+      },
+      "category": "availabilities",
+      "tags": [
+        "Availabilities — Properties for Sale or Lease",
+        "news.google.com",
+        "US"
+      ],
+      "_predictedPublish": false,
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
+      "_classificationReason": "AVAIL_LOOPNET_LISTING",
+      "_tier": "C",
+      "_woodmontApprove": null,
+      "_woodmontReason": null,
+      "_woodmontConfidence": null,
+      "_woodmontClassifier": null,
+      "_woodmontRubricVersion": null,
+      "_woodmontClassifiedAt": null,
+      "_woodmontModel": null,
+      "_woodmontModelApprove": null,
       "_woodmontDateValidation": null
     },
     {
@@ -8076,6 +8306,45 @@
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
       "_woodmontClassifiedAt": "2026-12-28T23:19:23.390Z",
+      "_woodmontModel": "openai/gpt-oss-20b",
+      "_woodmontModelApprove": true,
+      "_woodmontDateValidation": null
+    },
+    {
+      "id": "dad3e5475cdb222d6bc0f1e0c95495559d9990bf",
+      "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNRUxRN01lQ2ZYVnU3a1FIdFpCSHdLRGxjSWNCZ2FxMlFqaUtsZ283MHIzWjh4MmV3UHlSblkta2lsUTJXNkJQWTJTNDZtMUQ5eGNvQkNvY3o1TlJVWmV2RWhUdUJQWGt1SnRONm1qLTk5MVNCVDR2N1BFVmo5LUJ4cDlRTzQ5UEdUUTVCQUVZcW1taXdETUI4M2Q2bmhQVERq?oc=5",
+      "title": "Colliers International hired to market building momentum at Hazelwood Green - Pittsburgh Business Times - The Business Journals",
+      "content_html": "Colliers International hired to market building momentum at Hazelwood Green - Pittsburgh Business Times The Business Journals",
+      "content_text": "Colliers International hired to market building momentum at Hazelwood Green - Pittsburgh Business Times The Business Journals",
+      "summary": "Colliers International hired to market building momentum at Hazelwood Green - Pittsburgh Business Times The Business Journals",
+      "date_published": "2026-12-08T08:00:00.000Z",
+      "date_modified": "2026-12-29T12:36:20.031Z",
+      "image": "https://picsum.photos/seed/ulccl6/640/360",
+      "author": {
+        "name": "Google News Pittsburgh CRE"
+      },
+      "_source": {
+        "name": "Google News Pittsburgh CRE",
+        "website": "news.google.com",
+        "url": "https://news.google.com/rss/articles/CBMioAFBVV95cUxNRUxRN01lQ2ZYVnU3a1FIdFpCSHdLRGxjSWNCZ2FxMlFqaUtsZ283MHIzWjh4MmV3UHlSblkta2lsUTJXNkJQWTJTNDZtMUQ5eGNvQkNvY3o1TlJVWmV2RWhUdUJQWGt1SnRONm1qLTk5MVNCVDR2N1BFVmo5LUJ4cDlRTzQ5UEdUUTVCQUVZcW1taXdETUI4M2Q2bmhQVERq?oc=5",
+        "feedName": "Google News Pittsburgh CRE"
+      },
+      "category": "people",
+      "tags": [
+        "People News — Personnel Moves in CRE",
+        "news.google.com",
+        "PA"
+      ],
+      "_predictedPublish": true,
+      "_predictedReason": "WOULD_PUBLISH",
+      "_classificationReason": "PEOPLE_TITLE_SIGNAL",
+      "_tier": "B",
+      "_woodmontApprove": true,
+      "_woodmontReason": "Personnel hire at a CRE brokerage in Pittsburgh, PA, within target region (Rule: People news in industrial CRE)",
+      "_woodmontConfidence": 95,
+      "_woodmontClassifier": "groq",
+      "_woodmontRubricVersion": "2026-12-16-v5",
+      "_woodmontClassifiedAt": "2026-12-29T12:37:59.655Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -10807,11 +11076,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "$83.3M loan for warehouse portfolio in Broward County, FL, transaction threshold met (Rule: APPROVE criteria all met)",
+      "_woodmontReason": "$83.3M loan for warehouse portfolio in FL meets transaction threshold (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:02.045Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -10845,11 +11114,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "Completion of Miami industrial facility, transaction in FL, meets threshold (Rule: APPROVE criteria all met)",
-      "_woodmontConfidence": 95,
+      "_woodmontReason": "Completion of Miami industrial facility in FL qualifies as transaction (Rule: APPROVE criteria all met)",
+      "_woodmontConfidence": 90,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:02.045Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -10879,17 +11148,17 @@
         "news.google.com"
       ],
       "_predictedPublish": false,
-      "_predictedReason": "CAP_OVERFLOW",
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": true,
-      "_woodmontReason": "Data center risk discussion with bullish stance, not anti-development framing (Rule: APPROVE criteria all met)",
-      "_woodmontConfidence": 90,
+      "_woodmontApprove": false,
+      "_woodmontReason": "Data center coverage not within industrial real estate focus (Rule: Wrong asset class)",
+      "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:02.045Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": true,
+      "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
     },
     {
@@ -10993,17 +11262,17 @@
         "costar.com"
       ],
       "_predictedPublish": false,
-      "_predictedReason": "CAP_OVERFLOW",
+      "_predictedReason": "FAILED_PUBLISH_FILTER",
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
-      "_woodmontApprove": true,
-      "_woodmontReason": "Neutral data center growth macro coverage, no anti-development framing (Rule 3)",
+      "_woodmontApprove": false,
+      "_woodmontReason": "Data center growth article outside industrial real estate scope (Rule: Wrong asset class)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
-      "_woodmontModelApprove": true,
+      "_woodmontModelApprove": false,
       "_woodmontDateValidation": null
     },
     {
@@ -11377,11 +11646,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "$55.9M sale of 248k SF warehouse in FL meets transaction threshold (Rule 2)",
+      "_woodmontReason": "$55.9M sale of Amazon warehouse in FL meets transaction threshold (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -11415,11 +11684,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "Acquisition of PA warehouse and IOS facility meets transaction threshold (Rule 2)",
+      "_woodmontReason": "Acquisition of Pennsylvania warehouse and IOS facility meets transaction threshold (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:11.522Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -11453,11 +11722,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "Regulatory zoning decision for NJ warehouses, relevant regional market (Rule 9)",
-      "_woodmontConfidence": 90,
+      "_woodmontReason": "Industrial zoning decision in NJ, meets regional and industrial criteria (Rule: APPROVE criteria all met)",
+      "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:47.483Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -11491,11 +11760,11 @@
       "_classificationReason": "TXN_DEAL_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "$51.3M industrial development in FL meets transaction threshold (Rule 2)",
+      "_woodmontReason": "$51.3M industrial development in FL, transaction above $10M threshold (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:47.483Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -11529,11 +11798,11 @@
       "_classificationReason": "RELEVANT_CRE_SIGNAL",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "Personnel hire at industrial developer Holt Lunsford, within scope (Rule 5)",
+      "_woodmontReason": "Personnel move at industrial brokerage Holt Lunsford, qualifies as CRE personnel (Rule: APPROVE criteria all met)",
       "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-24T12:37:32.417Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:47.483Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
@@ -11605,11 +11874,11 @@
       "_classificationReason": "TXN_SF_IN_TITLE",
       "_tier": "C",
       "_woodmontApprove": true,
-      "_woodmontReason": "46,000 SF flex warehouse project in NJ is a relevant industrial development (Rule: APPROVE criteria all met)",
-      "_woodmontConfidence": 90,
+      "_woodmontReason": "46,000‑SF flex warehouse project in NJ, qualifies as Relevant industrial deal below threshold (Rule: APPROVE criteria all met)",
+      "_woodmontConfidence": 95,
       "_woodmontClassifier": "groq",
       "_woodmontRubricVersion": "2026-12-16-v5",
-      "_woodmontClassifiedAt": "2026-12-23T19:40:25.054Z",
+      "_woodmontClassifiedAt": "2026-12-29T12:34:47.483Z",
       "_woodmontModel": "openai/gpt-oss-20b",
       "_woodmontModelApprove": true,
       "_woodmontDateValidation": null
