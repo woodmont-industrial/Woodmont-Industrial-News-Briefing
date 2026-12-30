@@ -1,18 +1,18 @@
 {
-  "runId": "2026-12-29-1315",
-  "generatedAt": "2026-12-29T13:15:40.591Z",
+  "runId": "2026-12-30-1315",
+  "generatedAt": "2026-12-30T13:15:32.428Z",
   "isFriday": false,
   "sections": {
     "relevant": {
-      "loaded": 321,
-      "inWindow": 2,
-      "regionPass": 2,
+      "loaded": 334,
+      "inWindow": 5,
+      "regionPass": 5,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 3,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 2,
-      "supplyCandidates": 91,
+      "selected": 3,
+      "supplyCandidates": 92,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 0,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -36,12 +36,12 @@
         "STALE_OUTSIDE_WINDOW": 0,
         "EXCLUDED_BY_LIST": 0,
         "CATEGORY_MISMATCH": 0,
-        "WOODMONT_RUBRIC_REJECT": 1
+        "WOODMONT_RUBRIC_REJECT": 2
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
-        "tier2_48h_72h": 1,
+        "tier1_24h": 2,
+        "tier2_48h_72h": 0,
         "tier3_30d_deep": 1,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
@@ -50,15 +50,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "transactions": {
-      "loaded": 321,
-      "inWindow": 1,
-      "regionPass": 0,
+      "loaded": 334,
+      "inWindow": 2,
+      "regionPass": 1,
       "industrialPass": 0,
-      "sectionPass": 0,
+      "sectionPass": 1,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 0,
-      "supplyCandidates": 4,
+      "selected": 1,
+      "supplyCandidates": 5,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -85,7 +85,7 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 0,
+        "tier1_24h": 1,
         "tier2_48h_72h": 0,
         "tier3_30d_deep": 0,
         "tier4_reserve": 0,
@@ -95,8 +95,8 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "availabilities": {
-      "loaded": 321,
-      "inWindow": 1,
+      "loaded": 334,
+      "inWindow": 3,
       "regionPass": 0,
       "industrialPass": 0,
       "sectionPass": 0,
@@ -105,7 +105,7 @@
       "selected": 0,
       "supplyCandidates": 71,
       "rejectionReasons": {
-        "NO_TARGET_REGION_EVIDENCE": 1,
+        "NO_TARGET_REGION_EVIDENCE": 3,
         "EXCLUDED_NON_TARGET_REGION": 0,
         "REGION_CONFLICT_WEAK_TARGET": 0,
         "SOURCE_NOT_APPROVED": 0,
@@ -140,15 +140,15 @@
       "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     },
     "people": {
-      "loaded": 321,
-      "inWindow": 2,
-      "regionPass": 1,
+      "loaded": 334,
+      "inWindow": 1,
+      "regionPass": 0,
       "industrialPass": 0,
-      "sectionPass": 1,
+      "sectionPass": 0,
       "dedupRemoved": 0,
       "stalePruned": 0,
-      "selected": 2,
-      "supplyCandidates": 3,
+      "selected": 0,
+      "supplyCandidates": 0,
       "rejectionReasons": {
         "NO_TARGET_REGION_EVIDENCE": 1,
         "EXCLUDED_NON_TARGET_REGION": 0,
@@ -175,14 +175,14 @@
       },
       "nearMisses": [],
       "tierFill": {
-        "tier1_24h": 1,
+        "tier1_24h": 0,
         "tier2_48h_72h": 0,
-        "tier3_30d_deep": 1,
+        "tier3_30d_deep": 0,
         "tier4_reserve": 0,
         "tier5_manual_include": 0
       },
-      "underfilled": false,
-      "underfillReason": null
+      "underfilled": true,
+      "underfillReason": "SECTION_UNDERFILLED_QUALITY_PROTECTED"
     }
   },
   "perFeedBySection": {
@@ -190,17 +190,17 @@
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
-      "selected": 3,
+      "selected": 2,
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 2,
-        "transactions": 0,
+        "relevant": 1,
+        "transactions": 1,
         "availabilities": 0,
-        "people": 1
+        "people": 0
       }
     },
-    "Google News Pittsburgh CRE": {
+    "bisnow.com": {
       "fetched": 0,
       "candidates": 0,
       "passedFinalGate": 0,
@@ -208,10 +208,24 @@
       "duplicates": 0,
       "rejections": {},
       "bySection": {
-        "relevant": 0,
+        "relevant": 1,
         "transactions": 0,
         "availabilities": 0,
-        "people": 1
+        "people": 0
+      }
+    },
+    "commercialsearch.com": {
+      "fetched": 0,
+      "candidates": 0,
+      "passedFinalGate": 0,
+      "selected": 1,
+      "duplicates": 0,
+      "rejections": {},
+      "bySection": {
+        "relevant": 1,
+        "transactions": 0,
+        "availabilities": 0,
+        "people": 0
       }
     }
   },
@@ -224,32 +238,32 @@
   },
   "quality": {
     "scoringVersion": "2026-12-01-section-depth-v1",
-    "score": 64,
-    "outOf10": 6.4,
+    "score": 69,
+    "outOf10": 6.9,
     "grade": "D",
     "itemCount": 4,
-    "operationalScore": 64,
+    "operationalScore": 69,
     "operationalGrade": "D",
-    "editorialQualityScore": 64,
+    "editorialQualityScore": 69,
     "editorialGrade": "D",
-    "coverageSupplyScore": 33,
+    "coverageSupplyScore": 28,
     "supplyStatus": {
       "relevant": "FILLED",
-      "transactions": "QUALITY_REJECTED",
+      "transactions": "FILLED",
       "availabilities": "QUALITY_REJECTED",
-      "people": "FILLED"
+      "people": "QUALITY_REJECTED"
     },
     "sectionsFilled": 2,
     "sectionSupplyCondition": "PARTIAL",
     "breakdown": {
-      "coverage": 10,
-      "freshness": 17.8,
+      "coverage": 11.5,
+      "freshness": 21.9,
       "regional": 18.8,
       "relevanceIntegrity": 20
     },
     "age": {
-      "fresh": 2,
-      "deep": 2,
+      "fresh": 3,
+      "deep": 1,
       "reserve": 0
     },
     "delivery": {
@@ -264,18 +278,18 @@
     },
     "penalties": [
       {
-        "type": "weak_item",
+        "type": "thin_edition",
         "points": 3,
-        "detail": "Borderline / off-topic: \"NAI Hanson’s Avanzato, Todd promoted to executiv\""
+        "detail": "Only 4 stories shipped (under 5); capped at 69"
       }
     ],
     "notes": [
-      "Empty — fresh supply rejected by section gates (quality): transactions, availabilities",
+      "Empty — fresh supply rejected by section gates (quality): availabilities, people",
       "Thin edition: 4 stories across 2 of 4 sections"
     ],
     "feedCoverage": {
       "status": "ok",
-      "successfulSources": 201,
+      "successfulSources": 200,
       "enabledSources": 201
     }
   },
@@ -287,13 +301,25 @@
       "mixedComparison": 0
     },
     "peopleRescued": 0,
-    "crossDayPoolRepeatsSuppressed": 107,
+    "crossDayPoolRepeatsSuppressed": 110,
     "audit": [
+      {
+        "id": "9a6c740267f7ce9575164d99943c2d2b074c8373",
+        "title": "NAI Hanson’s Avanzato, Todd promoted to executive managing director - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
       {
         "id": "87537c77d38db5bc5f1bab1a6f13d2472a34707b",
         "title": "News | Wholesale tire distributor acquires Orlando-area warehouse for expansion - CoStar",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_signature"
+      },
+      {
+        "id": "c5076e3af52da987463ebb04278db92c61f205a3",
+        "title": "Led by data centers, Dauphin County saw multimillion-dollar property sales in 2026 - PennLive.com",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
       },
       {
         "id": "4f1f2c3cd7938edfe51fdd87d962605f13bb6b42",
@@ -514,6 +540,12 @@
       {
         "id": "1952c852c5f9004a8b7ae8e081dc3aecea0401d9",
         "title": "Bhattacharjee joins Savills’ Rutherford-based team as senior managing director, industrial - Real Estate NJ",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
+        "id": "6c0329407bbf9fe10ce699d44d25be7f10502a54",
+        "title": "A new gas pipeline could be coming to Florida. Is it for data centers? - Orlando Sentinel",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       },
@@ -788,6 +820,12 @@
         "reason": "sent_id"
       },
       {
+        "id": "dad3e5475cdb222d6bc0f1e0c95495559d9990bf",
+        "title": "Colliers International hired to market building momentum at Hazelwood Green - Pittsburgh Business Times - The Business J",
+        "kind": "cross_day_pool_repeat_suppressed",
+        "reason": "sent_id"
+      },
+      {
         "id": "0ff0762434174491ad1eb82a9f7efcdb4ddbf6f9",
         "title": "The 'Missing Middle' Of The Data Center Industry Is Poised For A Comeback",
         "kind": "cross_day_pool_repeat_suppressed",
@@ -862,30 +900,6 @@
       {
         "id": "1677aefd2d473d63b296e3e8b6cbc3408e2a8265",
         "title": "Cushman & Wakefield arranges sale of shallow-bay industrial properties in Englewood and Carlstadt - ROI-NJ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "86567933fa4bf145f7482afb2853c49940e85d94",
-        "title": "News | Center Capital Partners acquires land in Jacksonville for industrial outdoor storage - CoStar",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_id"
-      },
-      {
-        "id": "5d24708d1434d617b2e4b0650ce03049bcbab0ce",
-        "title": "East Coast Warehouse & Distribution Acquires Assets of P. Judge & Sons Trucking and Port Elizabeth Terminal & Warehouse ",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_signature"
-      },
-      {
-        "id": "a16551520d2f89fff8971d8c20476dbdec650acd",
-        "title": "1740 Route 34, Wall Township, NJ 07719 - Industrial for Lease - LoopNet",
-        "kind": "cross_day_pool_repeat_suppressed",
-        "reason": "sent_title"
-      },
-      {
-        "id": "836cc28ac6fa816ccbf245254d8298838bb4d668",
-        "title": "NorthBridge Lands $83.3M Loan for Broward County Warehouse Portfolio - Connect CRE",
         "kind": "cross_day_pool_repeat_suppressed",
         "reason": "sent_id"
       }
