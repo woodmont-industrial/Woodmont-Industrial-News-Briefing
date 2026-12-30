@@ -1,3 +1,4 @@
+import { statedDealFloor } from '../shared/transaction-floor.js';
 import { leaseEvidence, publisherCorrections } from '../shared/publisher-corrections.js';
 import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
@@ -452,7 +453,12 @@ export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: D
     if ((article.category === 'transactions' || (article as any)._routedFromTransactions)
         && (article as any)._woodmontApprove === false) {
         const reason = String((article as any)._woodmontReason || '');
-        if (DEAL_SIZE_REASON_RE.test(reason) && !EDITORIAL_REASON_RE.test(reason) && hasRegionalDealEvidence(article)) {
+        // Some reviewers append the rule number to a pure missing-metric
+        // verdict. Only waive it for an explicit industrial property purchase
+        // or lease. Keep compound editorial and geography rejections binding.
+        const missingMetric = /^(?:insufficient |missing |no )?(?:transaction |deal )?(?:size(?:\/dollar)?|price|square footage|dollar amount)(?: info(?:rmation)?)?(?: not (?:provided|disclosed|stated)| undisclosed| missing| to meet (?:the )?threshold)(?:\s*\(Rule 5\))?[.]?$/i.test(reason.trim())
+            && STRONG_INDUSTRIAL_ASSET_RE.test(article.title) && isCompletedHeadlineDeal(article.title);
+        if ((missingMetric || (DEAL_SIZE_REASON_RE.test(reason) && !EDITORIAL_REASON_RE.test(reason))) && hasRegionalDealEvidence(article)) {
             if (diag) diag.recordReject('relevant', 'RUBRIC_SIZE_ONLY_BYPASS');
             return true;
         }
@@ -524,11 +530,14 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
             if (diag) diag.recordReject('transactions', 'SECTION_RULE_FAILED');
             return false;
         }
-        // Project approvals/zoning are ALWAYS relevant (no threshold needed)
+        const floor = statedDealFloor(article.title || '');
+        if (floor === 'below') {
+            if (diag) diag.recordReject('transactions', 'BELOW_DEAL_THRESHOLD');
+            return false;
+        }
+        if (floor === 'above' && hasRegionalDealEvidence(article)) return true;
         if (containsAny(text, APPROVAL_KEYWORDS)) return true;
-        // Transaction must clear the deal-size floor stated in the newsletter footer
-        // (≥50K SF or ≥$10M). Previously a TRANSACTION_ACTION_WORDS match alone bypassed
-        // this — that's how a $3.5M Metuchen sale slipped through on 2026-04-30.
+        // Preserve the existing handling of undisclosed and mixed deals.
         const hasAction = containsAny(text, TRANSACTION_ACTION_WORDS);
         const threshold = meetsDealThreshold(text);
         const meetsThreshold = threshold.meetsSF || threshold.meetsDollar;
@@ -548,6 +557,7 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
 function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     const title = article.title || '';
     const text = getText(article);
+    if (/\b(?:(?:might|could|may|would|expected to)\s+(?:buy|sell|acquire|lease|sign|purchase|pay)|considering|in talks|rumou?red|seeking|reportedly plans)\b/i.test(title)) return false;
     if (PENDING_DEAL_RE.test(title) || DATA_CENTER_CONVERSION_RE.test(title) || isConstructionAnnouncement(article)) return false;
     if (isMarketingListingEvent(title, { headline: true }) || isMarketingListingEvent(text)) return false;
     if (!isTargetRegion(article) || isPolitical(text)) return false;
@@ -564,6 +574,9 @@ function hasRegionalDealEvidence(article: NormalizedItem): boolean {
     if (isWoodmontSubject(title) && /\b(?:leases?|tenants?|acquires?|buys|sells|sold|lands?|signs?|inks?|secures?|completes?)\b/i.test(title)) return true;
     if (MIXED_LEASE.test(title) && /\b(?:secures?|signs?|executes?|inks?|completes?)\b/i.test(title)) return true;
     return isCompletedHeadlineDeal(title)
+        || /\b(?:leases|subleases|preleases)\s+(?:an? )?\d[\d,.]*\s*k?[ -]*(?:sf|sq\.?\s*ft\.?|square[- ]feet)\b/i.test(title)
+        || /\b(?:signs?|signed|inks?|inked|executes?|executed|secures?|secured|renews?|renewed)\s+(?:a |an )?(?:[\d,.]+\s*k?[ -]*(?:sf|sq\.?\s*ft\.?|square[- ]feet)\s+)(?:new |industrial |warehouse |logistics ){0,2}(?:lease|sublease|renewal)\b/i.test(title)
+        || /\b(?:pays?|paid)\s+\$[\d,.]+\s*(?:m|million|k)?\s+for\b.{0,70}\b(?:lease|warehouse|industrial (?:property|building|site))\b/i.test(title)
         || PROPERTY_ADDITION_RE.test(title)
         || /\b(?:lands?|secures?|obtains?)\b.{0,65}\b(?:loan|financing)\b/i.test(title)
         || /\b(?:facilitates?|brokers?|arranges?)\s+(?:a\s+)?new\s+(?:industrial\s+)?lease\b/i.test(title)
@@ -1560,6 +1573,7 @@ export type FinalGateBlock =
     | 'no target region, not trusted source, not macro'
     | 'LoopNet non-target'
     | 'routine emergency incident'
+    | 'below transaction floor'
     | 'job ad';
 
 // Routine emergency response: the headline is the incident (a leak, fire, injuries) and says
@@ -1587,6 +1601,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (section === 'Transactions' && statedDealFloor(a.title || '') === 'below') return 'below transaction floor';
     if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
     const url = (a.link || (a as any).url || '').toLowerCase();
