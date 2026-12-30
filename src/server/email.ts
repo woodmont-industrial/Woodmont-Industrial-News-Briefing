@@ -25,7 +25,7 @@ import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from
 import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, computeNewsletterScore, writeQualityHistory, writeDailyLogicImpact, Section, resetLogicImpact, recordPeopleRescued, recordCrossDayPoolRepeatSuppressed } from './newsletter-diagnostics.js';
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
-import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
+import { belowSaleFloor, passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
@@ -1286,7 +1286,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         .filter((a: any) => !excludedIds.has(a.id));
                     console.log(`📊 ${day}: ${dayArticles.length} articles${excludedIds.size > 0 ? ` (after excluded-IDs filter)` : ''}`);
                     for (const a of dayArticles) {
-                        if (isNonStoryArtifact(a.title || '')) continue;
+                        if (belowSaleFloor(a) || isNonStoryArtifact(a.title || '')) continue;
                         const item = {
                             id: a.id,
                             title: a.title,

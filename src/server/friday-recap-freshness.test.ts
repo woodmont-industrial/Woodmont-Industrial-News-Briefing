@@ -45,9 +45,9 @@ try {
             const story = (id: string, title: string, category: string, description: string, published: string) =>
                 ({ id, title, category, description, link: `https://re-nj.com/${id}`, source: 'Example Publication',
                     pubDate: published, date_published: published, _woodmontApprove: true }) as unknown as NormalizedItem;
-            // Sub-threshold regional sale, two days old: routed from Transactions into Relevant.
-            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse for $6M', 'transactions',
-                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey for $6 million.', hoursAgo(46));
+            // Undisclosed regional lease, two days old: routed from Transactions into Relevant.
+            const routed = story('routed-deal', 'Example Owner inks two leases in Jupiter, Florida industrial park', 'transactions',
+                'Example Owner leased industrial warehouse space in Jupiter, Florida.', hoursAgo(46));
             fs.mkdirSync(path.join(scratch, 'preferences'));
             fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
             fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([routed])));
@@ -80,7 +80,7 @@ try {
             const result = JSON.parse(fs.readFileSync(output, 'utf8'));
             assert.equal(result.networkRequests, 0);
 
-            assert.ok(result.stages['routed-deal']?.includes('dealRouting'), 'the sub-threshold deal is routed into Relevant');
+            assert.ok(result.stages['routed-deal']?.includes('dealRouting'), 'the unpriced deal is routed into Relevant');
             assert.ok(result.renderedIds.includes('routed-deal'));
             assert.equal(result.age.fresh + result.age.deep + result.age.reserve, result.articleCount,
                 'freshness is graded on exactly the stories that render');

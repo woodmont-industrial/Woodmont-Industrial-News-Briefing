@@ -15,7 +15,7 @@ import { isCompletedHeadlineDeal, isConstructionAnnouncement, newsletterCategory
 import { isOppositionLedDataCenterHeadline, isServiceCompanyAcquisition, isNonStoryArtifact, isCompanyRecognitionHeadline } from '../shared/editorial-headline.js';
 import { hasNewsletterTargetRegion, newsletterTargetCount, newsletterTargetMatches, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty, newsletterFactFields } from '../shared/newsletter-facts.js';
-import { meetsDealThreshold, getDealScore } from '../shared/deal-threshold.js';
+import { meetsDealThreshold, getDealScore, TRANSACTION_MIN_USD } from '../shared/deal-threshold.js';
 import { dealEventFromTitleKey, sameStoryHeadlines, type DealEvent } from '../shared/url-utils.js';
 import type { DiagnosticContext, Section } from './newsletter-diagnostics.js';
 import { normTitle, titlesSimilar, recordNearDuplicateSuppressed } from './newsletter-diagnostics.js';
@@ -443,8 +443,26 @@ function isCorporateFunding(title: string): boolean {
         && !/\b(?:construction loan|project financing|refinanc(?:e|ing)|mortgage)\b/i.test(title);
 }
 
+// A completed sale cannot use a different section to escape a disclosed shortfall.
+// Preserve leases, listings and truly undisclosed amounts under their existing rules.
+export function belowSaleFloor(a: NormalizedItem): boolean {
+    const title = a.title || '';
+    const link = a.link || (a as any).url || '';
+    // This publisher's headline carries neither figure. The deed and property
+    // records in the article establish $4.35M and 32,857 SF.
+    if (/^https:\/\/(?:www\.)?jaxdailyrecord\.com\/news\/2026\/dec\/29\/west-jacksonville-freight-facility-sold\/?(?:[?#]|$)/i.test(link)) return true;
+    if (PENDING_DEAL_RE.test(title) || /\b(?:for sale|sale[- ]leaseback financing|listed for|asking price)\b/i.test(title)) return false;
+    if (!/\b(?:buys?|bought|sells?|sold|acquires?|acquired|purchases?|purchased|acquisition|sale|changes? hands|changed hands|snaps? up|picks? up|nabbed|nabs|trades? for)\b/i.test(title)) return false;
+    const text = getText(a) + ' ' + ((a as any).content_text || '');
+    const deal = meetsDealThreshold(text);
+    if (deal.meetsSF || deal.meetsDollar || /\$[\d,.]+\s*(?:billion|bn|b)\b/i.test(text)) return false;
+    const dollars = text.match(/\$([1-9]\d{0,2}(?:,\d{3}){1,3}|\d{5,})(?![\d,])/);
+    if (dollars && Number(dollars[1].replace(/,/g, '')) >= TRANSACTION_MIN_USD) return false;
+    return deal.priceMillion !== null || deal.sizeSF !== null || !!dollars;
+}
+
 export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: DiagnosticContext): boolean {
-    if (generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
+    if (belowSaleFloor(article) || generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
         || dcVerdictOf(article) === 'reject-oor') {
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
         return false;
@@ -1204,7 +1222,7 @@ export function prepareNewsletterReservePool(reserve: {
     for (const [category, pool] of Object.entries(reserve.sections || {})) {
         if (!(category in sections) || !Array.isArray(pool)) continue;
         for (const article of mapFeedItemsToArticles(pool.map(a => ({ ...a, category: a.category || category })))) {
-            if (isNonStoryArtifact(article.title || '')) continue;
+            if (belowSaleFloor(article) || isNonStoryArtifact(article.title || '')) continue;
             const destination = (article.category || category) as Section;
             if (destination in sections) sections[destination].push(article);
         }
@@ -1265,7 +1283,7 @@ export function loadArticlesFromFeed(): { articles: NormalizedItem[]; feedPath: 
         if (removed > 0) console.log(`🚫 Excluded ${removed} article(s) from user exclude list`);
     }
 
-    return { articles, feedPath, docsDir };
+    return { articles: articles.filter(a => !belowSaleFloor(a)), feedPath, docsDir };
 }
 
 /**
@@ -1587,6 +1605,7 @@ export const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rat
 
 export type FinalGateSection = 'Relevant' | 'Transactions' | 'Availabilities' | 'People';
 export type FinalGateBlock =
+    | 'below sale floor'
     | 'non-story'
     | 'DC out-of-region project'
     | 'DC exception outside Relevant'
@@ -1622,6 +1641,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (belowSaleFloor(a)) return 'below sale floor';
     if (section === 'People' && isFirmAssignment(a.title || '')) return 'non-story';
     if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
