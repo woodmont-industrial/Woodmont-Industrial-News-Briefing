@@ -84,10 +84,12 @@ async function main() {
             'approved and unknown verdicts still pass the existing deterministic checks');
     }
     const deal = article('local-deal', { category: 'transactions',
-        title: 'Example Tenant buys industrial warehouse in Edison, New Jersey for $4M' });
+        title: 'Example Tenant buys industrial warehouse in Edison, New Jersey for $10M' });
     assert.equal(isRoutableRegionalDeal(deal), false, 'router cannot revive an AI-rejected deal');
     assert.equal(isRoutableRegionalDeal({ ...deal, _woodmontApprove: true } as any), true,
-        'a genuine small local deal remains routable when approved');
+        'a qualifying local deal remains routable when approved');
+    assert.equal(isRoutableRegionalDeal({ ...deal, title:deal.title.replace('$10M','$4M'), _woodmontApprove:true } as any), false,
+        'AI approval cannot override the sale floor');
     const people = article('person', { category: 'people',
         title: 'Jane Doe joins Example Brokerage in New Jersey as vice president of industrial acquisitions' });
     const availability = article('listing', { category: 'availabilities',
