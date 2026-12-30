@@ -56,7 +56,7 @@ export const isUndatedInventory = (item: any): boolean => item?._undatedInventor
 /** At most one listing, re-verified within a day, not featured before, newest broker listing first. */
 export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, titleKeys: Iterable<string>, now = Date.now()): NormalizedItem | null {
     let data: BrokerInventory;
-    try { data = JSON.parse(fs.readFileSync(path.join(docsDir, BROKER_INVENTORY_FILE), 'utf8')); } catch { return null; }
+    try { data = JSON.parse(fs.readFileSync(path.join(docsDir, BROKER_INVENTORY_FILE), 'utf8')); } catch { return checkedOffer(ids, [...titleKeys], now); }
     const keys = [...titleKeys];
     for (const l of Array.isArray(data?.listings) ? data.listings : []) {
         const age = now - Date.parse(l?.verifiedAt);
@@ -65,6 +65,27 @@ export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, tit
         if (!Number.isSafeInteger(l.availableSF) || l.availableSF <= inventoryFloor(l.county)) continue;
         if (alreadyFeatured(l, ids, keys)) continue;
         return brokerListingItem(l);
+    }
+    return checkedOffer(ids, keys, now);
+}
+
+// Manually checked on the public detail page. Never renew from a build timestamp.
+// The broker's stated available area differs from the warehouse-only area.
+const checkedOffers: (BrokerListing & { broker: string })[] = [{
+    id: 'cbre-us-smpl-215783', broker: 'CBRE',
+    address: '1289 Rahway Avenue', city: 'Woodbridge Township', county: 'Middlesex', state: 'NJ',
+    availableSF: 1215238, offer: 'lease',
+    url: 'https://www.cbre.com/properties/properties-for-lease/industrial/details/US-SMPL-215783/avenel-distribution-center-1289-rahway-avenue-woodbridge-township-nj-07001',
+    firstSeenAt: '2026-12-30T19:10:00Z', verifiedAt: '2026-12-30T19:10:00Z',
+}];
+
+function checkedOffer(ids: ReadonlySet<string>, keys: string[], now: number): NormalizedItem | null {
+    for (const offer of checkedOffers) {
+        const age = now - Date.parse(offer.verifiedAt);
+        if (!(age >= 0 && age <= DAY && offer.availableSF > inventoryFloor(offer.county))) continue;
+        if (alreadyFeatured(offer, ids, keys) || keys.some(key =>
+            /\b1289 rahway (ave|avenue)\b|\bavenel distribution center\b/i.test(words(key)))) continue;
+        return { ...brokerListingItem(offer), source: offer.broker };
     }
     return null;
 }

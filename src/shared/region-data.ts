@@ -738,6 +738,7 @@ export const EXCLUDE_FROM_PEOPLE = [
 // 2026-05-13. The remaining quality filters (hasGeographicFailure,
 // INTERNATIONAL_EXCLUDE, countRegionMatches) still run against the article text.
 export const APPROVED_DOMAINS = [
+    'patch.com', 'avisonyoung.us',
     'teamresourcesinc.com', // broker inventory, verified per listing (2026-12-24)
     'bisnow.com', 'globest.com', 'costar.com', 'reuters.com', 'apnews.com',
     'bloomberg.com', 'wsj.com', 'cbre.com', 'jll.com', 'cushwake.com', 'colliers.com',

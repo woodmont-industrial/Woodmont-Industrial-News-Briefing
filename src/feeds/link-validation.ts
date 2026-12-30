@@ -7,6 +7,7 @@ import { NormalizedItem } from '../types/index.js';
 
 // Allowed domains for URL validation - includes all mandatory sources
 export const allowedDomains = [
+    'patch.com', 'avisonyoung.us',
     // MANDATORY SOURCES (Boss's Priority List)
     "re-nj.com", "commercialsearch.com", "commercialcafe.com",
     "wsj.com", "dowjones.com", "bisnow.com", "globest.com", "feedblitz.com",
