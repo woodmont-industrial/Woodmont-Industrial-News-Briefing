@@ -16,7 +16,7 @@ on:
   workflow_dispatch:
     inputs:
       force_send:
-        description: 'Bypass dedup guard'
+        description: 'Override timing and history only. Cannot bypass a reserved delivery.'
         required: false
         type: boolean
         default: false
@@ -323,6 +323,7 @@ jobs:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY_2 }}
           # Lets the quality scorer tell a human-dispatched send (automation failed,
           # -5) apart from a scheduled/auto-recovered one (timing penalty only).
+          AUTOMATIC_RECOVERY: ${{ inputs.require_fresh_build }}
           TRIGGER_EVENT: ${{ github.event_name }}
         run: |
           echo "📧 Sending newsletter..."

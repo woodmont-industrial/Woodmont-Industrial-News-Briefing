@@ -47,13 +47,13 @@ async function simulate(opts: { googleFeeds: number; otherFeeds?: number; reply:
     const fetchOne = async (feed: { name: string; url: string }): Promise<FetchResult> => {
         const meta = { feed: feed.name, fetchedRaw: 0, kept: 0, filteredOut: 0, durationMs: 0 };
         const host = gatedHost(feed.url);
-        if (!host) { otherRequests++; return { status: 'ok', articles: [], meta }; }
+        if (!host) { otherRequests++; return { status: 'ok', articles: [], meta: { ...meta, fetchedRaw: 1 } }; }
         const decision = await backoff.acquire(host);
         if (!decision.ok) return { status: 'error', articles: [], error: { type: 'host_backoff', message: decision.reason || '' }, meta };
         const reply = opts.reply(clock.now());
         hostRequests.push({ t: clock.now(), status: reply.status });
         backoff.report(host, reply.status, { probe: decision.probe, retryAfterMs: parseRetryAfter(reply.retryAfter, clock.now()) });
-        if (reply.status === 200) return { status: 'ok', articles: [], meta };
+        if (reply.status === 200) return { status: 'ok', articles: [], meta: { ...meta, fetchedRaw: 1 } };
         return { status: 'error', articles: [], error: { type: 'throttled', message: `HTTP ${reply.status}`, httpStatus: reply.status }, meta };
     };
     const run = await fetchInBatchesWithHostRetry(feeds, fetchOne, {
@@ -271,6 +271,10 @@ assert.equal(gatedHost('https://www.re-nj.com/feed'), null, 'other publishers ke
         ...Array.from({ length: failed }, (_, i) => ({ status: 'error' as const, articles: [], error: { type: 'throttled', message: 'HTTP 503', httpStatus: 503 }, meta: { feed: `f${i}`, fetchedRaw: 0, kept: 0, filteredOut: 0, durationMs: 0 } })),
     ];
     const url = () => 'https://news.google.com/rss/search?q=x';
+    assert.equal(summarizeFeedCoverage([], url).status, 'degraded');
+    const empty = mk(2, 0);
+    for (const result of empty) result.meta.fetchedRaw = 0;
+    assert.equal(summarizeFeedCoverage(empty, url).status, 'degraded');
     assert.equal(summarizeFeedCoverage(mk(100, 100), url).status, 'ok', 'exactly half failing is not degraded');
     assert.equal(summarizeFeedCoverage(mk(99, 101), url).status, 'degraded', 'more than half failing is degraded');
 

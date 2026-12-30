@@ -59,7 +59,9 @@ export function summarizeFeedCoverage(
         const key = `${hostOf(urlOf(r.meta.feed))} ${statusLabel(r)}`;
         failuresByHostStatus[key] = (failuresByHostStatus[key] || 0) + 1;
     }
-    const degraded = enabledSources > 0 && failedSources > enabledSources / 2;
+    const noRawArticles = !results.some(r => r.status === 'ok' && r.meta.fetchedRaw > 0);
+    if (noRawArticles) failuresByHostStatus['no raw articles'] = 1;
+    const degraded = noRawArticles || failedSources > enabledSources / 2;
     return {
         status: degraded ? 'degraded' : 'ok',
         label: degraded ? DEGRADED_COVERAGE_LABEL : null,

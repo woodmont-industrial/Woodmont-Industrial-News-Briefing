@@ -6,6 +6,7 @@ import { buildBriefing } from './newsletter.js';
 import { buildGothBriefing } from './newsletter-goth.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 import { generateDescriptions, createDescriptionBudget } from '../filter/description-generator.js';
+import { reserveEdition, isManualSend, describeSupply } from './delivery-reservation.js';
 import { RELEVANT_KEYWORDS, INTERNATIONAL_EXCLUDE, EXCLUDE_NON_INDUSTRIAL, OUT_OF_MARKET_KEYWORDS, isStrictlyIndustrial, isWoodmontSubject } from '../shared/region-data.js';
 import { cleanArticleUrl, extractDealSignature, extractDealSignatures, extractCrossDayDedupSignatures, extractEntityDealKey, entityKeysSameDeal, extractCounterpartyDealKey, counterpartyKeysSameDeal, type CounterpartyDealKey, dealEventClass, extractSubjectFacilityKey, subjectFacilityKeysSameStory, subjectFacilitySignature, dealEventFromTitleKey, dealEventsSameDeal, confirmedSignature } from '../shared/url-utils.js';
 import {
@@ -94,7 +95,7 @@ function loadScoringWeights(): ScoringWeights {
 // EMAIL SENDING - Power Automate Webhook (Primary) or SMTP (Fallback)
 // =============================================================================
 
-async function sendViaWebhook(to: string[], subject: string, html: string): Promise<boolean> {
+async function sendViaWebhook(to: string[], subject: string, html: string, editionId?: string): Promise<boolean> {
     const webhookUrl = process.env.WEBHOOK_URL;
     if (!webhookUrl) {
         console.log('⚠️ WEBHOOK_URL not configured');
@@ -110,12 +111,15 @@ async function sendViaWebhook(to: string[], subject: string, html: string): Prom
             to: to.join(', '),
             subject: subject,
             body: html,
+            editionId,
             apiKey: process.env.WEBHOOK_SECRET || ''
         };
 
         const response = await fetch(webhookUrl, {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
+            signal: AbortSignal.timeout(45000),
+            redirect: 'error',
             body: JSON.stringify(payload)
         });
 
@@ -124,12 +128,11 @@ async function sendViaWebhook(to: string[], subject: string, html: string): Prom
             return true;
         } else {
             console.error('❌ Webhook failed with status:', response.status);
-            const errorText = await response.text();
-            console.error('   Response:', errorText);
+
             return false;
         }
     } catch (error) {
-        console.error('❌ Failed to call webhook:', error);
+        console.error('Webhook acceptance unknown. Check relay history before retry.');
         return false;
     }
 }
@@ -162,7 +165,7 @@ async function sendViaSMTP(to: string[], subject: string, html: string): Promise
     }
 }
 
-export async function sendEmail(to: string[], subject: string, html: string): Promise<boolean> {
+export async function sendEmail(to: string[], subject: string, html: string, editionId?: string): Promise<boolean> {
     // DRY_RUN: the replay harness sets this so a past send can be re-run deterministically
     // with NOTHING actually delivered. Returns success so the rest of the pipeline (archive,
     // sent-articles write to the temp docsDir) proceeds exactly as it would live.
@@ -177,9 +180,10 @@ export async function sendEmail(to: string[], subject: string, html: string): Pr
 
     if (process.env.WEBHOOK_URL) {
         console.log('📌 Using Power Automate Webhook (corporate O365)');
-        const webhookSuccess = await sendViaWebhook(to, subject, html);
-        if (webhookSuccess) return true;
-        console.log('⚠️ Webhook failed, trying SMTP fallback...');
+        // Never start a second transport after a possibly accepted request.
+        const accepted = await sendViaWebhook(to, subject, html, editionId);
+        if (!accepted) console.error('::error::Delivery unconfirmed. SMTP retry suppressed. Reconcile relay history.');
+        return accepted;
     }
 
     if (process.env.SMTP_HOST) {
@@ -1858,7 +1862,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     sigOf: (it: any) => extractCrossDayDedupSignatures(it.title || '', it.description || (it as any).summary || ''),
                     recentSigs,
                     confirmedRepeat: (it, sig) => confirmedSignature(sig, it.title || '', sentSigTitleKeys.get(sig)),
-                    timing: { lateMinutes, manual: triggerEvent === 'workflow_dispatch' },
+                    timing: { lateMinutes, manual: isManualSend(triggerEvent, process.env.AUTOMATIC_RECOVERY) },
                     // Reuse the routing region verdict so the scorer's region-leak agrees with the gate
                     // that admitted the item — a buyer-HQ token in a correctly-routed in-region deal is
                     // not a leak (Rule C, 2026-08-03).
@@ -1881,7 +1885,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             // "Supply Rich — clean" for a 2-story send.
             const ed = quality.edition;
             const editionStr = ed ? ` | Edition ${ed.stories} stories, ${ed.sectionsFilled}/4 sections${ed.thin ? ' (THIN)' : ''}` : '';
-            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade})${editionStr}${coverageStr} | 30-day supply ${quality.supply}${penaltyStr}`);
+            console.log(`📊 Content ${quality.score}/100 (${quality.grade}) | Delivery ${quality.delivery.score}/100 (${quality.delivery.grade})${editionStr}${coverageStr} | ${describeSupply(quality.supply, quality.age)}${penaltyStr}`);
             writeQualityHistory(docsDir, new Date().toISOString().split('T')[0], diag.toJSON().runId, quality);
         } catch (e) {
             console.warn('⚠️ Quality score failed:', (e as Error).message);
@@ -1917,7 +1921,17 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             : `Woodmont Industrial Partners — Daily Industrial News Briefing`;
 
         console.log(`📤 Sending Work newsletter to ${recipients.length} recipient(s)...`);
-        const success = await sendEmail(recipients, subject, html);
+        const editionDay = new Intl.DateTimeFormat('sv-SE', { timeZone:'America/New_York' }).format(now);
+        if (process.env.GITHUB_ACTIONS === 'true' && process.env.DRY_RUN !== '1') {
+            if (process.env.GITHUB_REF !== 'refs/heads/main') throw Error('Delivery requires main');
+            if (!process.env.WEBHOOK_URL && !process.env.SMTP_HOST) throw Error('No configured transport');
+            try { reserveEdition(editionDay); }
+            catch {
+                console.error('::error::Delivery reservation unavailable. Check the relay before recovery.');
+                return false;
+            }
+        }
+        const success = await sendEmail(recipients, subject, html, 'industrial-' + editionDay);
         if (success) {
             // Save sent article IDs + their deal signatures to prevent repeats in future
             // newsletters. The signatures enable cross-day fuzzy dedup so the same deal
