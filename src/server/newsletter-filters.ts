@@ -1560,7 +1560,41 @@ export type FinalGateBlock =
     | 'no target region, not trusted source, not macro'
     | 'LoopNet non-target'
     | 'routine emergency incident'
-    | 'job ad';
+    | 'job ad'
+    | 'below every deal threshold';
+
+// Jacob's smallest thresholds in any market (2026-09-30 spec): a sale must exceed $10M and a lease
+// must exceed 15,000 SF. A headline that states a smaller figure of the RIGHT kind fails everywhere,
+// so no section ships it (2026-12-17: a $1M Jacksonville purchase shipped in Relevant).
+//
+// Decide sale or lease first. A sale is judged only on its price and a lease only on its space: a
+// $14M sale of a 12,000 SF building and an 80,000 SF lease in a $5M deal both qualify. A missing or
+// ambiguous figure never blocks, so undisclosed-price sales keep their existing rules. The higher
+// market tiers wait for Jacob's county lists.
+const SALE_VERB_RE = /\b(?:acquires?|acquired|acquisition of|buys?|bought|purchases?|purchased|sells?|sold|sale of|sale[- ]leaseback|pays?|paid)\b/i;
+const LEASE_VERB_RE = /\b(?:pre-?leases?|pre-?leased|leases?|leased|subleases?|subleased|renews?|renewal|takes)\b/i;
+const FINANCING_RE = /\b(?:loans?|financ\w*|refinanc\w*|refi|debt|mortgage|recapitaliz\w*)\b/i;
+const NOT_CLOSED_RE = /\b(?:for (?:sale|lease)|seeks?|seeking|asks?|asking|lists?|listed|proposed|plans?)\b/i;
+export function isBelowDealFloor(title: string): boolean {
+    const core = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
+    if (isWoodmontSubject(title) || FINANCING_RE.test(core) || NOT_CLOSED_RE.test(core)) return false;
+    const only = (values: number[]): number | null => new Set(values).size === 1 ? values[0] : null;
+    // A sale verb decides first: "sells fully leased warehouse" is a sale.
+    if (SALE_VERB_RE.test(core)) {
+        const price = only([...core.matchAll(/\$\s*(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|thousand|m|mm|million|b|billion)?\b/gi)].map(m => {
+            const unit = (m[2] || '').toLowerCase();
+            return Number(m[1].replace(/,/g, '')) * (/^b/.test(unit) ? 1e9 : /^m/.test(unit) ? 1e6 : unit ? 1e3 : 1);
+        }));
+        // Bare small numbers ("$12 per SF", "$185/SF") are rates, not prices.
+        return price !== null && price >= 100000 && price <= 10_000_000;
+    }
+    if (LEASE_VERB_RE.test(core)) {
+        const space = only([...core.matchAll(/(\d{1,3}(?:,\d{3})+|\d+(?:\.\d+)?)\s*(k|m|million)?[\s-]*(?:sf|sq\.?\s*ft|square[\s-]*f(?:ee|oo)t)\b/gi)].map(m =>
+            Number(m[1].replace(/,/g, '')) * (/^k/i.test(m[2] || '') ? 1e3 : m[2] ? 1e6 : 1)));
+        return space !== null && space > 0 && space <= 15000;
+    }
+    return false;
+}
 
 // Routine emergency response: the headline is the incident (a leak, fire, injuries) and says
 // nothing about the property's ownership, use, size, value or future. 12/4 fresh-build replay:
@@ -1600,6 +1634,7 @@ export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSectio
     if (isJobAd(a.title || '') && !isRegionalCrePersonnelMove(a)) return 'job ad';
     if (!isStrictlyIndustrial(text) && !isWoodmontSubject(a.title || '')
         && !(section === 'People' && isRegionalCrePersonnelMove(a))) return 'not industrial';
+    if ((section === 'Relevant' || section === 'Transactions') && isBelowDealFloor(a.title || '')) return 'below every deal threshold';
 
     const hasTargetRegion = isTargetRegion(a);
     const isTrustedSource = trustedSources.has(source) ||
