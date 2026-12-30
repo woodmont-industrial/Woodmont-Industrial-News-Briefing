@@ -19,9 +19,9 @@ type Offer = { key:string; sf:number; url:string; verifiedAt:string };
 
 // Same public map as the brokerage's "show all" view. Only public exclusive
 // cards can nominate a detail page. Never follow URLs supplied by the feed.
-const MAP = 'https://teamresourcesinc.com/getpropertyT.asp?pp=1000&ofs=0&aid=0&sqlo=0&sqhi=0&splo=0&sphi=0&whlo=0&whhi=0&oslo=0&oshi=0&acresl=0&acresh=0&rail=0&frz=0&crane=0&loadDI=0&loadTB=0&rail=0&chmin=0&region=&tt=&county=&cat=&county=&city=&zip=&street=&so=0&idlist=&stat=&otmdate1=&otmdate2=&otmbyus=0';
+export const BROKER_MAP = 'https://teamresourcesinc.com/getpropertyT.asp?pp=1000&ofs=0&aid=0&sqlo=0&sqhi=0&splo=0&sphi=0&whlo=0&whhi=0&oslo=0&oshi=0&acresl=0&acresh=0&rail=0&frz=0&crane=0&loadDI=0&loadTB=0&rail=0&chmin=0&region=&tt=&county=&cat=&county=&city=&zip=&street=&so=0&idlist=&stat=&otmdate1=&otmdate2=&otmbyus=0';
 async function brokerOffers(keys:Set<string>, load:(url:string)=>Promise<string>, now:number) {
-    const data = JSON.parse(await load(MAP));
+    const data = JSON.parse(await load(BROKER_MAP));
     if (!Array.isArray(data.site)) throw Error('unknown broker map');
     const matches = data.site.filter(r => r?.status === 'E' && /^\d{1,9}$/.test(r.id)
         && keys.has(address(r.address+', '+r.city+', '+r.state+' '+r.zip)));
@@ -42,10 +42,10 @@ async function brokerOffers(keys:Set<string>, load:(url:string)=>Promise<string>
     return offers;
 }
 
-async function publicPage(url:string) {
+export async function publicPage(url:string) {
     const response = await fetch(url,{redirect:'error', signal:AbortSignal.timeout(8500),
-        headers:{'User-Agent':'Woodmont-Industrial-News-Briefing/1.0','Accept':url === MAP ? 'application/json' : 'text/html'}});
-    if (!response.ok || !response.headers.get('content-type')?.includes(url === MAP ? 'application/json' : 'text/html') || !response.body) {
+        headers:{'User-Agent':'Woodmont-Industrial-News-Briefing/1.0','Accept':url === BROKER_MAP ? 'application/json' : 'text/html'}});
+    if (!response.ok || !response.headers.get('content-type')?.includes(url === BROKER_MAP ? 'application/json' : 'text/html') || !response.body) {
         await response.body?.cancel();
         throw Error('broker unavailable');
     }

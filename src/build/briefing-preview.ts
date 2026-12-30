@@ -77,7 +77,7 @@ export function previewBuild(items:NormalizedItem[], docs:string, pages:Pages, n
     try {
         fs.mkdirSync(input);
         for (const file of ['newsletter-archive','sent-articles.json','preferences/reserve-pool.json',
-            'included-articles.json','excluded-articles.json','weekly-top-articles.json','listing-evidence.json',
+            'included-articles.json','excluded-articles.json','weekly-top-articles.json','listing-evidence.json','broker-inventory.json',
             'scoring-weights.json','build-receipt.json']) {
             const source = path.join(docs,file);
             if (fs.existsSync(source)) fs.cpSync(source,path.join(input,file),{recursive:true});
