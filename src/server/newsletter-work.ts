@@ -177,6 +177,9 @@ export function buildWorkBriefing(
         // Escape RSS-derived text BEFORE injecting into the HTML span/template.
         const titleSafe = escapeHtml(title);
         let displayText = titleSafe;
+        // Avoid turning a comma-separated promotion into an ambiguous single name.
+        const ambiguousPromotion = /\b([A-Z][\w'-]+,\s+[A-Z][\w'-]+)\s+(?:promoted|elevated|appointed)\b/.exec(title);
+        if (ambiguousPromotion && description.includes(ambiguousPromotion[1])) description = '';
         if (description && description.length > 20) {
             const comparable = (text: string): string => text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
             const publisherText = comparable(getPublisherName(item) || sourceName);

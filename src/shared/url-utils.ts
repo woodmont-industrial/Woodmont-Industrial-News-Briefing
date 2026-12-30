@@ -758,7 +758,10 @@ const facilityType = (match: string) => /cold/i.test(match) ? 'cold-storage' : /
  * stories about the same company in different towns or of different sizes.
  */
 export function extractSubjectFacilityKey(title: string, description?: string): SubjectFacilityKey | null {
-    const words = title.replace(/\s+[-–—|]\s+[^-–—|]+$/, '').split(/\s+/);
+    // A wire label is shared by unrelated companies. Generic descriptions are not identities.
+    const headline = title.replace(/^\s*(?:breaking\s+)?news\s*\|\s*/i, '');
+    if (/^(?:wholesale\s+\w+\s+distributor|(?:central|south|north|west|east)\s+\w+\s+investor)\b/i.test(headline)) return null;
+    const words = headline.replace(/\s+[-–—|]\s+[^-–—|]+$/, '').split(/\s+/);
     const subject: string[] = [];
     for (const word of words) {
         const clean = word.replace(/[^A-Za-z&'.-]/g, '');
