@@ -2430,5 +2430,38 @@
     "timeout": 30000,
     "tier": "B",
     "enabled": true
+  },
+  {
+    "name": "Google News South Florida CRE-sources industrial",
+    "region": "FL",
+    "source": "CRE-sources",
+    "type": "industrial-news",
+    "url": "https://news.google.com/rss/search?q=site%3Acre-sources.com%20(industrial%20OR%20warehouse%20OR%20logistics)%20when%3A30d&hl=en-US&gl=US&ceid=US:en",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true,
+    "_note": "Independent regional trade publisher. Discovery only; preserve publication/event dates and final eligibility."
+  },
+  {
+    "name": "Google News Central Florida CRE-sources industrial",
+    "region": "FL",
+    "source": "CRE-sources",
+    "type": "industrial-news",
+    "url": "https://news.google.com/rss/search?q=site%3Acentralflorida.cre-sources.com%20(industrial%20OR%20warehouse%20OR%20logistics)%20when%3A30d&hl=en-US&gl=US&ceid=US:en",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true,
+    "_note": "Regional industrial reporting; narrow search to avoid evergreen search results."
+  },
+  {
+    "name": "Google News Avison Young regional industrial announcements",
+    "region": "US",
+    "source": "Avison Young",
+    "type": "industrial-news",
+    "url": "https://news.google.com/rss/search?q=site%3Aavisonyoung.us%20(industrial%20OR%20warehouse%20OR%20logistics)%20(%22South%20Florida%22%20OR%20Miami%20OR%20%22Fort%20Lauderdale%22%20OR%20%22New%20Jersey%22%20OR%20Pennsylvania%20OR%20Philadelphia%20OR%20%22Lehigh%20Valley%22)%20when%3A30d&hl=en-US&gl=US&ceid=US:en",
+    "timeout": 30000,
+    "tier": "B",
+    "enabled": true,
+    "_note": "Direct brokerage announcement discovery; People stays eligible for up to 30 days. Other sections retain their existing gates."
   }
 ]

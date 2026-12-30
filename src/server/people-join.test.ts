@@ -62,6 +62,18 @@ expectPaths('role then name then joins',
     'Sample Brokers managing director Jane Doe joins New Jersey industrial brokerage',
     'Jane Doe will lead industrial warehouse brokerage in New Jersey.', ALL);
 
+// Brokerage appointment announcements often use the noun "appointment of", not
+// the verb "appoints". Keep the explicitly named person, not a firm's assignment.
+expectPaths('named industrial brokerage appointment expressed as a noun',
+    'Example Advisory bolsters industrial platform in South Florida with appointment of Jane Doe as Principal',
+    '', ALL);
+expectPaths('organisation appointed to a marketing assignment is not a personnel move',
+    'New Jersey industrial owner confirms appointment of Example Realty as exclusive leasing broker',
+    '', NONE);
+expectPaths('named appointment must not gain post-backfill geographic eligibility',
+    'Example Advisory bolsters industrial platform with appointment of Jane Doe as Principal',
+    '', { F: true, R: true, Q: false });
+
 // ---- Corporate "joins": never People, on any path (all in NJ so region is not what blocks Q) ----
 expectPaths('company joins an industry initiative (body says "joined")',
     "Examplecorp joins tech firms' push to standardize New Jersey data center development",

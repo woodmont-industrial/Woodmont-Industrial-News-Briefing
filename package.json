@@ -14,6 +14,7 @@
     "validate:cm-watchlist-privacy": "node scripts/validate-capital-markets-privacy.mjs",
     "build-reserve-pool": "npx tsx src/build/build-reserve-pool.ts",
     "dev": "npx tsx rssfeed.ts",
+    "test:coverage-audit": "node scripts/audit-coverage-gaps.test.mjs",
     "test:newsletter-diagnostics": "npx tsx src/server/newsletter-diagnostics.test.ts",
     "test:capital-markets": "node tests/capital-markets/run-all.mjs && node --import tsx src/server/capital-markets-delivery.test.ts && node --import tsx src/server/capital-markets-competitor-sources.test.ts"
   },
