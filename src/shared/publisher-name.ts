@@ -24,6 +24,9 @@ export const PUBLISHER_DOMAIN_MAP: Record<string, string> = {
     'realestatenjmag.com': 'Real Estate NJ Magazine',
     'njspotlightnews.org': 'NJ Spotlight News',
     'nj.com': 'NJ.com',
+    'saddlebacknj.com': 'Saddleback Real Estate Developers',
+    'teamresourcesinc.com': 'Team Resources',
+    'cre-sources.com': 'CRE-sources',
     // PA trade publications
     'lvb.com': 'Lehigh Valley Business',
     'philly.com': 'Philly.com',
@@ -125,6 +128,14 @@ export function getPublisherName(article: PublisherInput | null | undefined): st
     // 2. Direct-source domain map
     const sourceField = (article._source?.name || article._source?.website || (article as any).source || '').toLowerCase();
     const url = ((article as any).url || article.link || '').toLowerCase();
+    // Match the URL host before legacy free-text detection: saddlebacknj.com
+    // is not NJ.com, and a path containing another domain is not its publisher.
+    try {
+        const host = new URL(url).hostname.toLowerCase();
+        for (const [domain, display] of Object.entries(PUBLISHER_DOMAIN_MAP)) {
+            if (host === domain || host.endsWith('.' + domain)) return display;
+        }
+    } catch { /* legacy inputs may have no URL */ }
     const haystack = sourceField + ' ' + url;
     for (const [domain, display] of Object.entries(PUBLISHER_DOMAIN_MAP)) {
         if (haystack.includes(domain)) return display;

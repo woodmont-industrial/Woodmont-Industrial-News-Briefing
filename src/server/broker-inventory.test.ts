@@ -7,6 +7,7 @@ import { refreshBrokerInventory, verifyDetail, parseOwnerCards, verifyOwnerDetai
 import { alreadyFeatured, brokerListingItem, inventoryFloor, isUndatedInventory, pickBrokerListing, type BrokerListing } from '../shared/broker-inventory.js';
 import { applyAvailabilityFilter, finalGateBlockReason, isTargetRegion, normalizeTitleKey, hasGeographicFailure } from './newsletter-filters.js';
 import { computeNewsletterScore, DiagnosticContext } from './newsletter-diagnostics.js';
+import { getPublisherName } from '../shared/publisher-name.js';
 import { buildWorkBriefing } from './newsletter-work.js';
 
 const now = Date.parse('2026-12-28T12:40:00Z');
@@ -102,6 +103,7 @@ async function main() {
             const listing = pickBrokerListing(ownerDir,new Set(),[],now);
             assert.ok(listing && isUndatedInventory(listing));
             assert.equal(listing!.source,'Saddleback Real Estate Developers');
+            assert.equal(getPublisherName(listing),'Saddleback Real Estate Developers');
             assert.match(listing!.title,/Approx\. 32,500 SF/);
             assert.equal(applyAvailabilityFilter([listing!]).length,1);
             assert.equal(finalGateBlockReason(listing!,'Availabilities',new Set()),null);
