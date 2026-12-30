@@ -1,4 +1,6 @@
 import { NormalizedItem, FeedConfig, FeedType } from '../types/index.js';
+import { qualifiesForPeopleRescue } from '../server/newsletter-filters.js';
+import { hasNewsletterTargetRegion } from '../shared/newsletter-geography.js';
 import { classifyArticleWithRules, classificationLink, hasExclusion } from './rule-engine.js';
 import {
     INDUSTRIAL_KEYWORDS, CRE_INTENT_KEYWORDS, PROPERTY_SIGNALS,
@@ -276,6 +278,23 @@ export async function classifyArticle(
       source?: string,
       feedType?: FeedType
     ): Promise<{ isRelevant: boolean; category: string; score: number; tier?: 'A' | 'B' | 'C' }> {
+      // The direct publisher feed is intentionally scoped to People for now.
+      // Recent publication can describe an old deal; do not start admitting
+      // its transactions until original deal-date extraction is verified.
+      if (source === 'CRE-sources South Florida industrial appointments') {
+          let direct = false;
+          try {
+              const u = new URL(link);
+              direct = u.protocol === 'https:' && (u.hostname === 'cre-sources.com' || u.hostname === 'www.cre-sources.com');
+          } catch { /* reject invalid sources */ }
+          const article = { title, description, link, source, category: 'people', regions: [] } as NormalizedItem;
+          if (direct && /\bindustrial\b/i.test(title)
+              && hasNewsletterTargetRegion(title + ' ' + description)
+              && qualifiesForPeopleRescue(article)) {
+              return { isRelevant: true, category: 'people', score: 8, tier: 'A' };
+          }
+          return { isRelevant: false, category: 'not relevant', score: 0, tier: 'C' };
+      }
       try {
               // Try using the new lightweight rule engine
               return await classifyArticleWithRules(title, description, link, source, feedType);

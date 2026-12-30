@@ -63,6 +63,7 @@ export type FeedConfig = {
     timeout?: number;
     headers?: Record<string, string>;
     enabled?: boolean;
+    publicOnly?: boolean; // no alternate headers, redirects or browser fallback on denial
 };
 
 // RSS Parser types for raw feed items
