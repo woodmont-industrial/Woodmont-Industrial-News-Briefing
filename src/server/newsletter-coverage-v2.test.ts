@@ -248,7 +248,21 @@ try {
                 assert.ok(rerun.sections.relevant.includes('routed'),JSON.stringify(rerun.sections));
                 assert.equal(rerun.renderedIds.includes('older'),keepOlder,JSON.stringify(rerun.sections));
                 assert.equal(rerun.articleCount,6);
+                for (const [key, ids] of Object.entries(rerun.sections))
+                    assert.equal(rerun.selectionAudit.sections[key].rendered, (ids as string[]).length);
             }
+            // A prior archive in scratch must never masquerade as today's empty send.
+            fs.writeFileSync(path.join(scratch,'feed.json'),JSON.stringify(generateJSONFeed([])));
+            const sent = path.join(scratch,'sent-articles.json');
+            fs.writeFileSync(sent, JSON.stringify({sent:[]}));
+            const next = path.join(scratch,'next.json');
+            execFileSync(process.execPath,['--import','tsx','scripts/replay-editorial-email.ts',scratch,output,now,'-',next],{stdio:'pipe'});
+            const empty = JSON.parse(fs.readFileSync(output,'utf8'));
+            assert.equal(empty.status,'SKIPPED_NO_ELIGIBLE_CONTENT');
+            assert.equal(empty.articleCount,0);
+            assert.equal(empty.score,null);
+            assert.equal(empty.networkRequests,0);
+            assert.deepEqual(fs.readFileSync(next),fs.readFileSync(sent));
         } finally {
             fs.rmSync(scratch, { recursive: true, force: true });
         }
@@ -368,4 +382,24 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
     }
     assert.ok(!rewordedReport(another.replace('Example', 'Other'), '', opening));
     assert.ok(!rewordedReport(another.replace('opens', 'expands'), '', opening));
+}
+
+import { captureSelection } from './selection-audit.js';
+{
+    const a = item('Woodmont signs warehouse lease in Edison, NJ - Real Estate NJ',
+        { category: 'transactions', pubDate: daysAgo(1).toISOString(), _woodmontApprove: true });
+    const none = { relevant: [], transactions: [], availabilities: [], people: [] };
+    const check = (row = a, unsent = [row], recent = [row], eligible = [row], printed: NormalizedItem[] = []) =>
+        captureSelection([row], unsent, recent, { ...none, transactions: eligible })(
+            { ...none, relevant: printed }, new Set(['re-nj.com']));
+    assert.equal(check().omissions.length, 1);
+    assert.equal(check().sections.transactions.eligibleUnselected, 1);
+    assert.equal(check(a, []).sections.transactions.previouslySent, 1);
+    for (const result of [check(a, []), check(a,[a],[]), check(a,[a],[a],[]),
+        check(a,[a],[a],[a],[{...a,id:'syndication',link:'https://re-nj.com/same'}]),
+        check({...a,link:'https://re-nj.com.example.com/lease'}),
+        check({...a,pubDate:daysAgo(-1).toISOString()}),
+        check({...a,title:'Woodmont completes apartments in Edison, NJ'}),
+        check({...a,title:'Example acquires warehouse near Woodmont in Edison, NJ'})])
+        assert.deepEqual(result.omissions, []);
 }

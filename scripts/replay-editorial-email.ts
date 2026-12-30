@@ -45,6 +45,21 @@ async function main() {
         const { sendDailyNewsletterWork } = await moduleAt('src/server/email.ts');
         const tracer = new SendTracer(); setActiveTracer(tracer);
         assert.equal(await sendDailyNewsletterWork(), true, 'the real pipeline must produce a dry-run archive');
+        const skip = tracer.all().find((t: any) => t.id === '__EMPTY__')?.events
+            .find((e: any) => e.stage === 'SKIPPED_NO_ELIGIBLE_CONTENT');
+        if (skip) {
+            assert.equal(requests, 0);
+            assert.ok(!tracer.all().some((t: any) => t.events.some((e: any) => e.stage === 'presentBeforeHTML')));
+            const audit = JSON.parse(skip.detail);
+            fs.mkdirSync(path.dirname(path.resolve(output)), { recursive: true });
+            fs.writeFileSync(output, JSON.stringify({ frozenNowUtc: asOf, dryRun: true, networkRequests: requests,
+                status: skip.stage, selectionAudit: audit, articleCount: 0, score: null, editorialScore: null,
+                sections: { relevant: [], transactions: [], availabilities: [], people: [] },
+                renderedIds: [], weekInReviewIds: [], stages: {} }, null, 2) + '\n');
+            if (nextSentState) fs.copyFileSync(sentState, nextSentState);
+            log('PASS: no eligible content; no archive expected, zero network requests');
+            return;
+        }
         const html = fs.readFileSync(path.join(scratch, 'newsletter-archive/latest.html'), 'utf8');
         const metadata = JSON.parse(fs.readFileSync(path.join(scratch, 'newsletter-archive/latest.json'), 'utf8'));
         const diagnostics = JSON.parse(fs.readFileSync(path.join(scratch, 'diagnostics/latest.json'), 'utf8'));
@@ -66,7 +81,7 @@ async function main() {
         const rendered = picked.filter((trace: any) => sectionHtml(trace.category).includes(escapeHtml(trace.title)));
         const weekly = traces.filter((trace: any) => trace.events.some((event: any) => event.stage === 'weekInReview'));
         const result = { frozenNowUtc: asOf, dryRun: true, networkRequests: requests,
-            articleCount: metadata.articleCount, score: metadata.score,
+            selectionAudit: diagnostics.selectionAudit, articleCount: metadata.articleCount, score: metadata.score,
             editorialScore: diagnostics.quality?.editorialQualityScore, age: diagnostics.quality?.age, sections,
             renderedIds: rendered.map((trace: any) => trace.id).sort(),
             weekInReviewIds: weekly.map((trace: any) => trace.id).sort(),
