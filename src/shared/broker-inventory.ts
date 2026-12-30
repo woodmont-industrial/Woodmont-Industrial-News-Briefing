@@ -79,8 +79,13 @@ const checkedOffers: (BrokerListing & { broker: string })[] = [{
     firstSeenAt: '2026-12-30T19:10:00Z', verifiedAt: '2026-12-30T19:10:00Z',
 }];
 
-export function checkedOffer(ids: ReadonlySet<string>, keys: string[], now = Date.now()): NormalizedItem | null {
+export function checkedOffer(dir: string, ids: ReadonlySet<string>, keys: string[], now = Date.now()): NormalizedItem | null {
+    // Verification belongs to the input snapshot. Unrelated replays have no evidence.
+    let evidence: Record<string, string>;
+    try { evidence = JSON.parse(fs.readFileSync(path.join(dir, 'checked-offers.json'), 'utf8')); }
+    catch { return null; }
     for (const offer of checkedOffers) {
+        if (evidence?.[offer.id] !== offer.verifiedAt) continue;
         const age = now - Date.parse(offer.verifiedAt);
         if (!(age >= 0 && age <= DAY && offer.availableSF > inventoryFloor(offer.county))) continue;
         if (alreadyFeatured(offer, ids, keys) || keys.some(key =>

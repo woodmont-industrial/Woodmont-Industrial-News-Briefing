@@ -1755,7 +1755,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         if (!availabilities.length && relevant.length + transactions.length + people.length > 0) {
             const ignored = loadExcludedArticles(docsDir);
             const unavailable = new Set([...sentArticleIds, ...ignored.ids]);
-            const listing = pickBrokerListing(docsDir, unavailable, sentTitleKeys) ?? checkedOffer(unavailable, [...sentTitleKeys]);
+            const listing = pickBrokerListing(docsDir, unavailable, sentTitleKeys) ?? checkedOffer(docsDir, unavailable, [...sentTitleKeys]);
             if (listing && !ignored.urls.has((listing.link || '').toLowerCase())) {
                 availabilities = [listing];
                 console.log(`🏭 Broker inventory added to Availabilities: "${listing.title}"`);

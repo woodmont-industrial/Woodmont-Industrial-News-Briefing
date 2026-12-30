@@ -17,8 +17,9 @@ for (const other of [{...sale, pubDate:'2026-12-20'}, {...sale, title:sale.title
     {...sale, description:'A different price was reported.'}]) assert.equal(publisherCorrections(other), other);
 {
     const pick = (now: number, ids: string[] = [], keys: string[] = []) =>
-        checkedOffer(new Set(ids), keys, now);
+        checkedOffer('docs', new Set(ids), keys, now);
     const listing = pick(time);
+    assert.equal(checkedOffer('missing-snapshot', new Set(), [], time), null);
     assert.ok(listing && listing.source === 'CBRE' && listing.pubDate === '');
     assert.equal(pick(time, [listing.id]), null);
     assert.equal(pick(time, [], ['Warehouse at 1289 Rahway Ave in Avenel']), null);
