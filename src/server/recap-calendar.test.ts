@@ -1,0 +1,15 @@
+import assert from 'node:assert/strict';
+import { recapCalendar } from './recap-calendar.js';
+const day = (d: string, extra?: string[]) => recapCalendar(new Date(d+'T13:15Z'), extra);
+for (const d of ['2026-12-18','2026-12-24','2026-12-31','2027-12-30','2026-07-02','2026-11-27']) assert.ok(day(d).recap,d);
+for (const d of ['2026-12-25','2026-12-28','2027-01-01','2027-12-31','2026-12-19']) assert.ok(!day(d).recap,d);
+assert.deepEqual(day('2026-12-31').prior, ['2026-12-28','2026-12-29','2026-12-30']);
+assert.ok(day('2026-11-25',['2026-11-27']).recap);
+assert.ok(recapCalendar(new Date('2027-01-01T02:00Z')).recap);
+import { recapRows } from './recap-calendar.js';
+assert.deepEqual(recapRows(['suppressed'], {sentToRelay:true,recapItems:['reserve']}), ['reserve']);
+assert.deepEqual(recapRows(['suppressed'], {sentToRelay:false,recapItems:['reserve']}), []);
+assert.deepEqual(recapRows(['accepted'], {sentToRelay:true}), ['accepted']);
+import { isNonStoryArtifact } from '../shared/editorial-headline.js';
+assert.ok(isNonStoryArtifact('Regional Development Corporation Latest News - The Business Journals'));
+assert.ok(!isNonStoryArtifact('Latest News on the Edison warehouse lease'));

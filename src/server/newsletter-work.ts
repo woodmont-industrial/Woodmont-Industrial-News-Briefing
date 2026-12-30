@@ -56,7 +56,7 @@ export function buildWorkBriefing(
         month: 'long',
         day: 'numeric'
     });
-    const isFriday = today.getDay() === 5;
+    const recapDay = !!weekInReview?.length;
 
     const { dashboardUrl, logoUrl, archiveUrl } = newsletterWebSettings();
 
@@ -240,9 +240,9 @@ export function buildWorkBriefing(
         return `<ul style="margin: 10px 0 20px 0; padding-left: 25px; list-style-type: disc;">${bullets.join('')}</ul>`;
     };
 
-    // Week-in-Review section (Fridays only)
+    // Week-in-Review section (last scheduled weekday)
     let weekInReviewHtml = '';
-    if (isFriday && weekInReview && weekInReview.length > 0) {
+    if (recapDay && weekInReview && weekInReview.length > 0) {
         const top5 = weekInReview.slice(0, 5);
         weekInReviewHtml = `
         <!-- Week-in-Review -->
@@ -253,7 +253,7 @@ export function buildWorkBriefing(
         `;
     }
 
-    const headerTitle = isFriday
+    const headerTitle = recapDay
         ? 'Woodmont Industrial Partners — Weekly Industrial News Briefing'
         : 'Woodmont Industrial Partners — Daily Industrial News Briefing';
 

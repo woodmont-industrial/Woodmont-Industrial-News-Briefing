@@ -60,7 +60,7 @@ export function isPropertyIncidentHeadline(title: string): boolean {
 }
 
 export function isNonStoryArtifact(title: string): boolean {
-    return isPropertyCatalogHeadline(title) || isNonPropertyStockHeadline(title) || isTradePolicyOperationsHeadline(title)
+    return /\bLatest News\s*(?:[-–—|]\s*(?:The )?Business Journals)?\s*$/i.test(title) || isPropertyCatalogHeadline(title) || isNonPropertyStockHeadline(title) || isTradePolicyOperationsHeadline(title)
         || isTechnologyCommentaryHeadline(title) || isPropertyIncidentHeadline(title);
 }
 
