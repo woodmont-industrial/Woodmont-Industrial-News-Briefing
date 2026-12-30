@@ -56,7 +56,7 @@ export const isUndatedInventory = (item: any): boolean => item?._undatedInventor
 /** At most one listing, re-verified within a day, not featured before, newest broker listing first. */
 export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, titleKeys: Iterable<string>, now = Date.now()): NormalizedItem | null {
     let data: BrokerInventory;
-    try { data = JSON.parse(fs.readFileSync(path.join(docsDir, BROKER_INVENTORY_FILE), 'utf8')); } catch { return checkedOffer(ids, [...titleKeys], now); }
+    try { data = JSON.parse(fs.readFileSync(path.join(docsDir, BROKER_INVENTORY_FILE), 'utf8')); } catch { return null; }
     const keys = [...titleKeys];
     for (const l of Array.isArray(data?.listings) ? data.listings : []) {
         const age = now - Date.parse(l?.verifiedAt);
@@ -66,7 +66,7 @@ export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, tit
         if (alreadyFeatured(l, ids, keys)) continue;
         return brokerListingItem(l);
     }
-    return checkedOffer(ids, keys, now);
+    return null;
 }
 
 // Manually checked on the public detail page. Never renew from a build timestamp.
@@ -79,7 +79,7 @@ const checkedOffers: (BrokerListing & { broker: string })[] = [{
     firstSeenAt: '2026-12-30T19:10:00Z', verifiedAt: '2026-12-30T19:10:00Z',
 }];
 
-function checkedOffer(ids: ReadonlySet<string>, keys: string[], now: number): NormalizedItem | null {
+export function checkedOffer(ids: ReadonlySet<string>, keys: string[], now = Date.now()): NormalizedItem | null {
     for (const offer of checkedOffers) {
         const age = now - Date.parse(offer.verifiedAt);
         if (!(age >= 0 && age <= DAY && offer.availableSF > inventoryFloor(offer.county))) continue;

@@ -29,7 +29,7 @@ import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSec
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
-import { isUndatedInventory, pickBrokerListing } from '../shared/broker-inventory.js';
+import { isUndatedInventory, checkedOffer, pickBrokerListing } from '../shared/broker-inventory.js';
 import { WORK_NEWSLETTER_LIMITS } from '../shared/newsletter-limits.js';
 
 /** Sent-state signatures: deal metrics plus the occupier subject key, written and checked alike */
@@ -1754,7 +1754,8 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         // edition on its own.
         if (!availabilities.length && relevant.length + transactions.length + people.length > 0) {
             const ignored = loadExcludedArticles(docsDir);
-            const listing = pickBrokerListing(docsDir, new Set([...sentArticleIds, ...ignored.ids]), sentTitleKeys);
+            const unavailable = new Set([...sentArticleIds, ...ignored.ids]);
+            const listing = pickBrokerListing(docsDir, unavailable, sentTitleKeys) ?? checkedOffer(unavailable, [...sentTitleKeys]);
             if (listing && !ignored.urls.has((listing.link || '').toLowerCase())) {
                 availabilities = [listing];
                 console.log(`🏭 Broker inventory added to Availabilities: "${listing.title}"`);
