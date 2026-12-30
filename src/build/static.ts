@@ -1,3 +1,4 @@
+import { reviewedNews } from './reviewed-news.js';
 import { publisherCorrections } from '../shared/publisher-corrections.js';
 /**
  * Static RSS build module for GitHub Pages
@@ -683,6 +684,7 @@ export async function buildStaticRSS(): Promise<void> {
         };
 
         // Apply URL validity filter first
+        if (process.env.SKIP_RSS !== 'true') allItems.push(...reviewedNews(allItems));
         const urlFilteredItems = allItems.filter(item => {
             if (!item.link || !item.title) return false;
             if (shouldRejectUrl(item.link)) return false;

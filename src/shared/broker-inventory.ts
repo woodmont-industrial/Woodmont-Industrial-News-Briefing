@@ -68,3 +68,29 @@ export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, tit
     }
     return null;
 }
+
+// Manually checked on the public detail page. Never renew from a build timestamp.
+// The broker's stated available area differs from the warehouse-only area.
+const checkedOffers: (BrokerListing & { broker: string })[] = [{
+    id: 'cbre-us-smpl-215783', broker: 'CBRE',
+    address: '1289 Rahway Avenue', city: 'Woodbridge Township', county: 'Middlesex', state: 'NJ',
+    availableSF: 1215238, offer: 'lease',
+    url: 'https://www.cbre.com/properties/properties-for-lease/industrial/details/US-SMPL-215783/avenel-distribution-center-1289-rahway-avenue-woodbridge-township-nj-07001',
+    firstSeenAt: '2026-12-30T19:10:00Z', verifiedAt: '2026-12-30T19:10:00Z',
+}];
+
+export function checkedOffer(dir: string, ids: ReadonlySet<string>, keys: string[], now = Date.now()): NormalizedItem | null {
+    // Verification belongs to the input snapshot. Unrelated replays have no evidence.
+    let evidence: Record<string, string>;
+    try { evidence = JSON.parse(fs.readFileSync(path.join(dir, 'checked-offers.json'), 'utf8')); }
+    catch { return null; }
+    for (const offer of checkedOffers) {
+        if (evidence?.[offer.id] !== offer.verifiedAt) continue;
+        const age = now - Date.parse(offer.verifiedAt);
+        if (!(age >= 0 && age <= DAY && offer.availableSF > inventoryFloor(offer.county))) continue;
+        if (alreadyFeatured(offer, ids, keys) || keys.some(key =>
+            /\b1289 rahway (ave|avenue)\b|\bavenel distribution center\b/i.test(words(key)))) continue;
+        return { ...brokerListingItem(offer), source: offer.broker };
+    }
+    return null;
+}

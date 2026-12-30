@@ -5,6 +5,12 @@ import type { NormalizedItem } from '../types/index.js';
 type Correction = { title: string; publisher: string; url: string; publishedOn?: string; date?: string; context?: string };
 const corrections: Correction[] = [
     {
+        title: 'News - Wholesale tire distributor acquires Orlando-area warehouse for expansion',
+        publisher: 'CoStar', publishedOn: '2026-12-28',
+        context: "Lucy's Tire acquired a warehouse in Groveland, Florida for $16.27 million.",
+        url: 'https://www.costar.com/article/553497098/wholesale-tire-distributor-acquires-orlando-area-warehouse-for-expansion',
+    },
+    {
         title: 'News - E-commerce fulfillment provider takes full-building lease at New Jersey industrial park',
         publisher: 'CoStar', publishedOn: '2026-12-16',
         context: 'Elogistek leased the entire 737,620 SF industrial building at 1005 W. Middlesex Ave. in Port Reading, New Jersey.',
