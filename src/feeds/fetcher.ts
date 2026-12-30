@@ -50,6 +50,7 @@ function needsSimpleRSSHeaders(url: string): boolean {
 }
 
 function getHeadersForFeed(feed: FeedConfig): Record<string, string> {
+    if (feed.publicOnly) return { "User-Agent": "Woodmont-Industrial-News-Briefing/1.0 RSS reader", "Accept": "application/rss+xml, application/xml, text/xml" };
     const baseUrl = new URL(feed.url);
     const origin = baseUrl.origin;
 
@@ -453,7 +454,7 @@ async function fetchRSSFeedImproved(feed: FeedConfig, backoff: HostBackoff): Pro
                 timeout,
                 signal: deadlineSignal,
                 headers,
-                maxRedirects: 5,
+                maxRedirects: feed.publicOnly ? 0 : 5,
                 validateStatus: () => true, // Don't throw on any status
                 responseType: 'text'
             });
@@ -501,6 +502,17 @@ async function fetchRSSFeedImproved(feed: FeedConfig, backoff: HostBackoff): Pro
             }
 
             // Handle HTTP errors
+            // Public-only feeds never retry a denied/redirected request with
+            // another identity or browser. Keep saved articles and show the failure.
+            if (feed.publicOnly && (response.status < 200 || response.status >= 300)) {
+                const oldArticles = Array.from(itemStore.values()).filter(i => i.source === feed.name);
+                markFeedBlocked(feed.url, 'Public feed returned HTTP ' + response.status);
+                return {
+                    status: 'error', articles: oldArticles,
+                    error: { type: 'blocked', message: 'Public feed HTTP ' + response.status, httpStatus: response.status },
+                    meta: { feed: feed.name, fetchedRaw: 0, kept: oldArticles.length, filteredOut: 0, durationMs: Date.now() - start }
+                };
+            }
             // An explicit refusal from a gated host must not start requests outside the gate.
             if (gateHost && response.status === 403) {
                 return {
@@ -706,7 +718,12 @@ async function fetchRSSFeedImproved(feed: FeedConfig, backoff: HostBackoff): Pro
                 } catch { websiteDomain = ''; }
                 
                 // Robust date parsing - check multiple fields and formats
-                const parsedDate = parseArticleDate(item.isoDate, item.pubDate, item.published, item.date);
+                const explicitDate = [item.isoDate, item.pubDate, item.published, item.date].find(value =>
+                    typeof value === 'string' && Number.isFinite(Date.parse(value)) && Date.parse(value) <= Date.now()
+                    && new Date(value).getUTCFullYear() >= 2000);
+                if (feed.publicOnly && !explicitDate) continue;
+                const parsedDate = feed.publicOnly ? new Date(explicitDate!).toISOString()
+                    : parseArticleDate(item.isoDate, item.pubDate, item.published, item.date);
 
                 // Debug: log first item's description fields for each feed
                 if (items.length === 0) {

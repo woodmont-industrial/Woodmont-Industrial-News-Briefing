@@ -34,7 +34,7 @@ export const allowedDomains = [
 
     // Additional regional sources
     "roi-nj.com", "philadelphiabusinessjournal.com", "floridatrend.com",
-    "southfloridabusinessjournal.com"
+    "southfloridabusinessjournal.com", "cre-sources.com"
 ];
 
 export function isAllowedLink(link: string): boolean {

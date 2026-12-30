@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import { classifyArticle } from '../filter/classifier.js';
+import { isAllowedLink } from '../feeds/link-validation.js';
+import { buildIndustrialDrop } from '../build/industrial-gate.js';
 import { applyPeopleFilter, reCategorizeRelevantAsPeople, qualifiesForPeopleRescue, isPersonnelJoin } from './newsletter-filters.js';
 
 // =============================================================================
@@ -62,6 +65,51 @@ expectPaths('role then name then joins',
     'Sample Brokers managing director Jane Doe joins New Jersey industrial brokerage',
     'Jane Doe will lead industrial warehouse brokerage in New Jersey.', ALL);
 
+// Brokerage appointment announcements often use the noun "appointment of", not
+// the verb "appoints". Keep the explicitly named person, not a firm's assignment.
+expectPaths('named industrial brokerage appointment expressed as a noun',
+    'Example Advisory bolsters industrial platform in South Florida with appointment of Jane Doe as Principal',
+    '', ALL);
+expectPaths('organisation appointed to a marketing assignment is not a personnel move',
+    'New Jersey industrial owner confirms appointment of Example Realty as exclusive leasing broker',
+    '', NONE);
+expectPaths('named appointment must not gain post-backfill geographic eligibility',
+    'Example Advisory bolsters industrial platform with appointment of Jane Doe as Principal',
+    '', { F: true, R: true, Q: false });
+
+// Exact Google News headline. Geography cannot be manufactured from the publisher name.
+const CRE_PROXY = 'Avison Young Adds Milopoulos, Baena to Industrial TeamI - CRE-sources';
+assert.equal(qualifiesForPeopleRescue(item(CRE_PROXY, '', 'relevant')), false);
+expectPaths('abbreviated names with verified regional article evidence', CRE_PROXY,
+    'The appointments are for South Florida industrial brokerage in Miami and Fort Lauderdale.', ALL);
+assert.equal(qualifiesForPeopleRescue(item(CRE_PROXY, 'The new team works in Dallas, Texas.', 'relevant')), false);
+
+// Original publisher RSS carries a stronger headline with the location and hiring action.
+const CRE_DIRECT = 'Avison Young Expands South Florida Industrial Team With Three Key Hires';
+const directUrl = 'https://cre-sources.com/avison-young-expands-south-florida-industrial-team-with-three-key-hires/';
+const sourceName = 'CRE-sources South Florida industrial appointments';
+const desc = 'Two incoming brokers completed significant sales in 2025, with industrial leasing and investment sales experience.';
+expectPaths('publisher direct RSS headline', CRE_DIRECT, desc, ALL);
+assert.ok(isAllowedLink(directUrl));
+async function verifyPublisherRouting() {
+    const direct = await classifyArticle(CRE_DIRECT, desc, directUrl, sourceName, 'industrial-news');
+    assert.equal(direct.category, 'people'); assert.equal(direct.tier, 'A');
+    assert.equal(buildIndustrialDrop({...item(CRE_DIRECT, desc, 'people'), link:directUrl,url:directUrl,source:sourceName},(CRE_DIRECT+' '+desc).toUpperCase()), null);
+    for(const title of [
+        'Avison Young adds Miami industrial warehouse to its portfolio',
+        'Berger Lands Leasing Assignment at Lighthouse Industrial Park',
+        'Cushman & Wakefield Adds CBRE Veterans to Retail Team',
+        'Avison Young Expands Dallas Industrial Team With Three Key Hires',
+        'Aviation Company Inks 56,000-SF Warehouse Lease In Medley',
+        'Data Center Sector Tenant Inks 198,000-SF Miami Gardens Industrial Lease',
+    ]) {
+        assert.equal((await classifyArticle(title,'',directUrl,sourceName,'industrial-news')).tier,'C',title);
+    }
+    assert.equal((await classifyArticle(CRE_DIRECT,desc,'https://example.invalid/article',sourceName,'industrial-news')).tier,'C');
+    console.log('PASS direct publisher routing and geographic/asset/mandate/older-deal controls.');
+
+}
+
 // ---- Corporate "joins": never People, on any path (all in NJ so region is not what blocks Q) ----
 expectPaths('company joins an industry initiative (body says "joined")',
     "Examplecorp joins tech firms' push to standardize New Jersey data center development",
@@ -110,4 +158,4 @@ const helper: Array<[string, boolean]> = [
 for (const [t, want] of helper) { assert.equal(isPersonnelJoin(t), want, `isPersonnelJoin: ${t}`); pass++; }
 console.log(`✓ isPersonnelJoin: ${helper.length} title cases`);
 
-console.log(`\nAll people-join tests passed (${pass} checks).`);
+verifyPublisherRouting().then(() => console.log(`\nAll people-join tests passed (${pass} checks).`)).catch(error => { console.error(error); process.exitCode = 1; });

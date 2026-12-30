@@ -2430,5 +2430,17 @@
     "timeout": 30000,
     "tier": "B",
     "enabled": true
+  },
+{
+    "name": "CRE-sources South Florida industrial appointments",
+    "region": "US",
+    "source": "CRE-sources",
+    "type": "industrial-news",
+    "url": "https://cre-sources.com/feed/",
+    "timeout": 15000,
+    "publicOnly": true,
+    "tier": "B",
+    "enabled": true,
+    "_note": "Verified publisher RSS. Initially personnel-only; exact article geography and personnel evidence required, not feed region. Older deals need verified event dates before expanding."
   }
 ]

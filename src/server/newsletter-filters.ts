@@ -691,10 +691,39 @@ export function isPersonnelJoin(title: string): boolean {
     return JOINS_AS_PARTNER_RE.test(title) && isPersonalName(joiner);
 }
 
+// Confirm explicit industrial personnel moves without mistaking a property or a
+// brokerage assignment for a new hire. Geography is checked separately.
+function isNamedPersonnelAppointment(title: string): boolean {
+    const match = /\bappointment\s+of\s+([A-Z][A-Za-z.'’-]+(?:\s+[A-Z][A-Za-z.'’-]+){1,2})\s+as\s+(?:(?:a|an|the)\s+)?(?:(?:senior|executive)\s+)?(?:principal|vice[- ]president|managing director|executive director|director|CEO|CFO|COO|VP|president|managing partner|senior partner)\b/i.exec(title);
+    return !!match && isPersonalName(match[1]) && !hasNewsletterTargetRegion(match[1])
+        && !hasExplicitNonTargetCity(match[1]);
+}
+
+// A brokerage may announce a group rather than put one person's full name
+// in its headline. Require explicit hiring grammar or two surname tokens.
+function isBrokerageTeamHire(title: string): boolean {
+    const core = title.replace(/\s[-–—|]\s[^\n]+$/, '');
+    const firm = new RegExp('^(?:' + CRE_FIRMS + ')\\b', 'i').exec(core);
+    if (!firm) return false;
+    const rest = core.slice(firm[0].length);
+    if (/\b(?:retail|office|multifamily|residential|hospitality|assignment|mandate)\b/i.test(rest)) return false;
+    if (/^\s+expands?\b.{0,70}\bindustrial\s+(?:brokerage\s+)?team\s+with\s+(?:(?:two|three|four|five|six|seven|eight|nine|ten|\d+)\s+)?(?:key\s+|new\s+)?hires\b/i.test(rest)) return true;
+    const added = /^\s+adds?\s+([A-Z][a-z'’.-]{2,}),\s*([A-Z][a-z'’.-]{2,})\s+to\s+(?:its\s+)?industrial\s+(?:brokerage\s+)?team(?:I)?$/i.exec(rest);
+    if (!added) return false;
+    return added.slice(1).every(name => /^[A-Z][a-z'’.-]{2,}$/.test(name)
+        && !NON_PERSON_JOINER_RE.test(name) && !NOT_A_PERSON_RE.test(name)
+        && !CRE_FIRM_NAME_RE.test(name) && !/^(?:retail|office|flex|leasing|sales|space|land|service|brokerage|team|resources)$/i.test(name)
+        && !hasNewsletterTargetRegion(name) && !hasExplicitNonTargetCity(name));
+}
+
+function isPersonnelMoveTitle(title: string): boolean {
+    return isPersonnelJoin(title) || isNamedPersonnelAppointment(title) || isBrokerageTeamHire(title);
+}
+
 // A real person/role signal: an explicit title-level personnel verb, or a role/title keyword.
 function hasPersonRoleSignal(article: NormalizedItem): boolean {
     const titleUpper = (article.title || '').toUpperCase();
-    if (/\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES|RECRUITS|ELEVATES?|ELEVATED)\b/.test(titleUpper) || isPersonnelJoin(article.title || '')) return true;
+    if (/\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES|RECRUITS|ELEVATES?|ELEVATED)\b/.test(titleUpper) || isPersonnelMoveTitle(article.title || '')) return true;
     return containsAny(getText(article), PERSON_ROLE_KEYWORDS);
 }
 
@@ -702,7 +731,7 @@ function hasPersonRoleSignal(article: NormalizedItem): boolean {
 // person/role signal is also present. `actionList` is the caller's action vocabulary.
 function hasGatedPeopleAction(article: NormalizedItem, actionList: string[]): boolean {
     const text = getText(article);
-    if (isPersonnelJoin(article.title || '')) return true;
+    if (isPersonnelMoveTitle(article.title || '')) return true;
     if (containsAny(text, actionList.filter(k => !PEOPLE_ACTION_AMBIGUOUS.includes(k)))) return true;
     const ambiguous = actionList.filter(k => PEOPLE_ACTION_AMBIGUOUS.includes(k));
     return ambiguous.length > 0 && containsAny(text, ambiguous) && hasPersonRoleSignal(article);
@@ -749,7 +778,7 @@ export function isRegionalCrePersonnelMove(article: NormalizedItem): boolean {
     const appointment = /\b(?:taps|hires|appoints|names)\s+([A-Z][a-z'’-]+)\s+as\s+(?:senior |executive )?(?:vice president|director|president|CEO|COO|CFO|VP)\b/.exec(title);
     const locationText = appointment ? title.replace(appointment[0], ' ') : title;
     const named = (!!appointment && !NOT_A_PERSON_RE.test(appointment[1]) && !CRE_FIRM_NAME_RE.test(appointment[1])
-        && hasNewsletterTargetRegion(article.description || '') && !hasExplicitNonTargetCity(article.description || '')) || isPersonnelJoin(title) || isPerson(mover) || isPerson(hired);
+        && hasNewsletterTargetRegion(article.description || '') && !hasExplicitNonTargetCity(article.description || '')) || isPersonnelMoveTitle(title) || isPerson(mover) || isPerson(hired);
     if (!named) return false;
     // A roundup that also covers another market is not a regional move.
     if (hasExplicitNonTargetCity(locationText) || countRegionMatches(locationText.toUpperCase())[1] > 0) return false;
@@ -780,7 +809,7 @@ export function applyPeopleFilter(items: NormalizedItem[], diag?: DiagnosticCont
         // If title OR body has strong people signal, allow even if body mentions transactions
         const titleUpper = (article.title || '').toUpperCase();
         const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper)
-            || isPersonnelJoin(article.title || '') || titleUpper.startsWith('PEOPLE:') || titleUpper.startsWith('PEOPLE |');
+            || isPersonnelMoveTitle(article.title || '') || titleUpper.startsWith('PEOPLE:') || titleUpper.startsWith('PEOPLE |');
         const bodyHasPeopleAction = containsAny(text, ['hired', 'appointed', 'promoted', 'named', 'elevated', 'tapped']);
         // If it's primarily a transaction (and neither title nor body indicate people), skip
         if (!titleHasPeopleSignal && !bodyHasPeopleAction && containsAny(text, TRANSACTION_ACTION_WORDS)) {
@@ -837,7 +866,7 @@ export function reCategorizeRelevantAsPeople(
         const isPeoplePuff = containsAny(text, ['milestone', 'anniversary', 'retirement', 'retiring', 'marks milestone']);
         // Title-level people signal — very strong indicator
         const titleUpper = (article.title || '').toUpperCase();
-        const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelJoin(article.title || '');
+        const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelMoveTitle(article.title || '');
         // An ACTION signal is now NECESSARY (2026-07-24), not just 2-of-3. Role + industrial
         // ALONE used to rescue "Greek Real Estate Partners Expands Bucks County …" — a company
         // whose NAME contains "Partners" (matched PERSON_ROLE_KEYWORDS) with a warehouse project,
@@ -855,7 +884,7 @@ export function reCategorizeRelevantAsPeople(
         const text = getText(article);
         // If it's a transaction AND doesn't have title-level people signal, keep in relevant
         const titleUpper = (article.title || '').toUpperCase();
-        const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelJoin(article.title || '');
+        const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelMoveTitle(article.title || '');
         if (!titleHasPeopleSignal && containsAny(text, TRANSACTION_ACTION_WORDS)) {
             keptRelevant.push(article);
             continue;
@@ -871,7 +900,7 @@ export function reCategorizeRelevantAsPeople(
     if (transactions) {
         for (const article of transactions) {
             const titleUpper = (article.title || '').toUpperCase();
-            const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelJoin(article.title || '');
+            const titleHasPeopleSignal = /\b(HIRED|APPOINTED|PROMOTED|NAMED|TAPS|WELCOMES|HIRES|APPOINTS|PROMOTES|NAMES)\b/.test(titleUpper) || isPersonnelMoveTitle(article.title || '');
             if (titleHasPeopleSignal && rescueArticle(article)) {
                 movedToPeople.push(article);
             } else {
@@ -913,7 +942,7 @@ export const PEOPLE_TITLE_ACTION = /\b(hires?|hired|appoints?|appointed|promotes
  */
 export function qualifiesForPeopleRescue(article: NormalizedItem): boolean {
     const title = article.title || '';
-    if (!PEOPLE_TITLE_ACTION.test(title) && !isPersonnelJoin(title)) return false;
+    if (!PEOPLE_TITLE_ACTION.test(title) && !isPersonnelMoveTitle(title)) return false;
     if (!isTargetRegion(article)) return false;
     return applyPeopleFilter([article]).length > 0;
 }

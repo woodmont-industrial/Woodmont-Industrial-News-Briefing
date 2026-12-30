@@ -753,7 +753,7 @@ export const APPROVED_DOMAINS = [
     'naikeystone.com', 'naiplatform.com', 'prologis.com', 'retaildive.com',
     'prnewswire.com', 'globenewswire.com', 'businesswire.com',
     'joc.com', 'loopnet.com', 'propertyshark.com', 'commercialsearch.com',
-    'news.google.com'
+    'cre-sources.com', 'news.google.com'
 ];
 
 // Regional sources — always include articles from these
