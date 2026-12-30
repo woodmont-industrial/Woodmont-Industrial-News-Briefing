@@ -15,7 +15,7 @@ import { isCompletedHeadlineDeal, isConstructionAnnouncement, newsletterCategory
 import { isOppositionLedDataCenterHeadline, isServiceCompanyAcquisition, isNonStoryArtifact, isCompanyRecognitionHeadline } from '../shared/editorial-headline.js';
 import { hasNewsletterTargetRegion, newsletterTargetCount, newsletterTargetMatches, hasExplicitNonTargetCity } from '../shared/newsletter-geography.js';
 import { hasVerifiedTargetProperty, newsletterFactFields } from '../shared/newsletter-facts.js';
-import { meetsDealThreshold, getDealScore, TRANSACTION_MIN_USD } from '../shared/deal-threshold.js';
+import { meetsDealThreshold, getDealScore } from '../shared/deal-threshold.js';
 import { dealEventFromTitleKey, sameStoryHeadlines, type DealEvent } from '../shared/url-utils.js';
 import type { DiagnosticContext, Section } from './newsletter-diagnostics.js';
 import { normTitle, titlesSimilar, recordNearDuplicateSuppressed } from './newsletter-diagnostics.js';
@@ -372,11 +372,25 @@ const PENDING_DEAL_RE = /\b(?:(?:to|will|plans to|agrees to|in talks to|seeks to
 const DATA_CENTER_CONVERSION_RE = /\b(?:to (?:become|build|convert)|for (?:an? )?|into (?:an? )?)\s*(?:new\s+)?data\s*cent(?:er|re)\b/i;
 const PROPERTY_ADDITION_RE = /\badds?\s+(?:an?\s+)?(?:fully\s+occupied\s+)?\d[\d,.]*\s*(?:sf|sq\.?(?:\s*ft\.?)?|square\s+feet)\s+(?:industrial\s+building|warehouses?)\b/i;
 const EDITORIAL_REASON_RE = /\b(?:Rule\s*(?:4|5|7|9|13)\b|wrong asset|asset class|listing|aggregator|personnel|hire|excluded|office|retail|residential|multifamily|apartment|political|opinion|data cent|not (?:an? )?industrial|industrial focus|location\b)/i;
+// The lower price floor applies to sales only.
+function saleHeadline(article: NormalizedItem): boolean {
+    const title = article.title || '';
+    if (PENDING_DEAL_RE.test(title) || isConstructionAnnouncement(article) ||
+        /\b(?:for sale|for lease|asking price|loan|refinancing|mortgage|leases?|leased)\b/i.test(title)) return false;
+    return /\b(?:buys?|bought|sells?|sold|acquires?|acquired|purchases?|purchased|acquisition|sale|changes? hands|changed hands|snaps? up|picks? up|nabbed|nabs|trades? for)\b/i.test(title);
+}
+
+export function qualifyingSale(article: NormalizedItem): boolean {
+    if (!saleHeadline(article)) return false;
+    const deal = meetsDealThreshold(getText(article), true);
+    return deal.meetsSF || deal.meetsDollar;
+}
+
 export function isSizeOnlyRubricRejection(article: NormalizedItem): boolean {
     if ((article as any)._woodmontApprove !== false) return false;
     const reason = String((article as any)._woodmontReason || '');
     if (!SIZE_OR_AGE_REASON_RE.test(reason) || EDITORIAL_REASON_RE.test(reason)) return false;
-    const deal = meetsDealThreshold(getText(article));
+    const deal = meetsDealThreshold(getText(article), saleHeadline(article));
     if (deal.sizeSF === null && deal.priceMillion === null) return false;
     return isTargetRegion(article) && !hasGeographicFailure(article).fails;
 }
@@ -443,26 +457,8 @@ function isCorporateFunding(title: string): boolean {
         && !/\b(?:construction loan|project financing|refinanc(?:e|ing)|mortgage)\b/i.test(title);
 }
 
-// A completed sale cannot use a different section to escape a disclosed shortfall.
-// Preserve leases, listings and truly undisclosed amounts under their existing rules.
-export function belowSaleFloor(a: NormalizedItem): boolean {
-    const title = a.title || '';
-    const link = a.link || (a as any).url || '';
-    // This publisher's headline carries neither figure. The deed and property
-    // records in the article establish $4.35M and 32,857 SF.
-    if (/^https:\/\/(?:www\.)?jaxdailyrecord\.com\/news\/2026\/dec\/29\/west-jacksonville-freight-facility-sold\/?(?:[?#]|$)/i.test(link)) return true;
-    if (PENDING_DEAL_RE.test(title) || /\b(?:for sale|sale[- ]leaseback financing|listed for|asking price)\b/i.test(title)) return false;
-    if (!/\b(?:buys?|bought|sells?|sold|acquires?|acquired|purchases?|purchased|acquisition|sale|changes? hands|changed hands|snaps? up|picks? up|nabbed|nabs|trades? for)\b/i.test(title)) return false;
-    const text = getText(a) + ' ' + ((a as any).content_text || '');
-    const deal = meetsDealThreshold(text);
-    if (deal.meetsSF || deal.meetsDollar || /\$[\d,.]+\s*(?:billion|bn|b)\b/i.test(text)) return false;
-    const dollars = text.match(/\$([1-9]\d{0,2}(?:,\d{3}){1,3}|\d{5,})(?![\d,])/);
-    if (dollars && Number(dollars[1].replace(/,/g, '')) >= TRANSACTION_MIN_USD) return false;
-    return deal.priceMillion !== null || deal.sizeSF !== null || !!dollars;
-}
-
 export function passesRelevantEditorialVerdict(article: NormalizedItem, diag?: DiagnosticContext): boolean {
-    if (belowSaleFloor(article) || generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
+    if (generalFinanceInterview(article) || isCorporateFunding(article.title || '') || isNonStoryArtifact(article.title || '') || isOppositionLedDataCenterHeadline(article.title || '') || isServiceCompanyAcquisition(article)
         || dcVerdictOf(article) === 'reject-oor') {
         if (diag) diag.recordReject('relevant', 'SECTION_RULE_FAILED');
         return false;
@@ -544,11 +540,11 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
         }
         // Project approvals/zoning are ALWAYS relevant (no threshold needed)
         if (containsAny(text, APPROVAL_KEYWORDS)) return true;
-        // Transaction must clear the deal-size floor stated in the newsletter footer
+        // Sales clear $4M or 50K SF. Other transactions keep their prior floor
         // (≥50K SF or ≥$10M). Previously a TRANSACTION_ACTION_WORDS match alone bypassed
         // this — that's how a $3.5M Metuchen sale slipped through on 2026-04-30.
         const hasAction = containsAny(text, TRANSACTION_ACTION_WORDS);
-        const threshold = meetsDealThreshold(text);
+        const threshold = meetsDealThreshold(text, saleHeadline(article));
         const meetsThreshold = threshold.meetsSF || threshold.meetsDollar;
         if (meetsThreshold) return true;
         // Below threshold but action-worded: only allow if SF is at least half the floor
@@ -1209,6 +1205,8 @@ export function mapFeedItemsToArticles(feedItems: any[]): NormalizedItem[] {
         source: a._source?.name || a.source || '',
         publisher: a._source?.website || a.publisher || '',
     })).map(publisherCorrections).map(leaseEvidence).map(item => {
+        if (item.category === 'relevant' && qualifyingSale(item) && isCompletedHeadlineDeal(item.title)
+            && newsletterCategory({ ...item, category: 'transactions' }) === 'transactions') item.category = 'transactions';
         const location = publisherLocation(item);
         return location ? { ...item, description: location } : item;
     });
@@ -1222,7 +1220,7 @@ export function prepareNewsletterReservePool(reserve: {
     for (const [category, pool] of Object.entries(reserve.sections || {})) {
         if (!(category in sections) || !Array.isArray(pool)) continue;
         for (const article of mapFeedItemsToArticles(pool.map(a => ({ ...a, category: a.category || category })))) {
-            if (belowSaleFloor(article) || isNonStoryArtifact(article.title || '')) continue;
+            if (isNonStoryArtifact(article.title || '')) continue;
             const destination = (article.category || category) as Section;
             if (destination in sections) sections[destination].push(article);
         }
@@ -1283,7 +1281,7 @@ export function loadArticlesFromFeed(): { articles: NormalizedItem[]; feedPath: 
         if (removed > 0) console.log(`🚫 Excluded ${removed} article(s) from user exclude list`);
     }
 
-    return { articles: articles.filter(a => !belowSaleFloor(a)), feedPath, docsDir };
+    return { articles, feedPath, docsDir };
 }
 
 /**
@@ -1605,7 +1603,6 @@ export const NATIONAL_MACRO_PATTERN = /\b(interest rates?|cap rates?|vacancy rat
 
 export type FinalGateSection = 'Relevant' | 'Transactions' | 'Availabilities' | 'People';
 export type FinalGateBlock =
-    | 'below sale floor'
     | 'non-story'
     | 'DC out-of-region project'
     | 'DC exception outside Relevant'
@@ -1641,7 +1638,6 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
-    if (belowSaleFloor(a)) return 'below sale floor';
     if (section === 'People' && isFirmAssignment(a.title || '')) return 'non-story';
     if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;

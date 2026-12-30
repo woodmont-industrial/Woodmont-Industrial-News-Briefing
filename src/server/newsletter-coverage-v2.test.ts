@@ -333,7 +333,7 @@ import { reCategorizeRelevantAsPeople } from './newsletter-filters.js';
     assert.equal(buildIndustrialDrop(owner, (owner.title + ' ' + owner.description).toUpperCase()), null);
     assert.equal(reCategorizeRelevantAsPeople([owner], []).relevant.length, 1);
     const sale = item('United Brothers Development CEO acquires Southside warehouse for $1M - The Business Journals', {category:'transactions'});
-    assert.equal(isRoutableRegionalDeal(publisherCorrections(sale)), false);
+    assert.ok(isRoutableRegionalDeal(publisherCorrections(sale)));
     assert.equal(publisherCorrections({...sale, link:'https://example.com/'}).description, undefined);
     const stale = item('New Sanford Advanced Manufacturing Logistics Center Fully Leased on Day One - Orlando Economic Partnership', {pubDate:'2026-12-11'});
     assert.equal(publisherCorrections(stale).pubDate, '2026-05-06');

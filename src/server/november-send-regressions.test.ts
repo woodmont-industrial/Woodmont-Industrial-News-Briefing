@@ -118,7 +118,7 @@ assert.equal(isTargetRegion(arkansas), false, 'Jacksonville, AR is not Florida')
 assert.equal(isTargetRegion(mapFeedItemsToArticles([item('Industrial For Lease — 100 Example Blvd, Jacksonville, FL 32218 - Colliers', 'availabilities')])[0]), true);
 
 // Smaller deals in our markets. The rubric's retired 100K SF / $25M floor rejected these
-// October-November deals on size alone; the code's own floor (50K SF or $10M) decides instead.
+// October-November deals on size alone; the code's own floor (50K SF or $4M for sales) decides instead.
 const rejected = (title: string, reason: string, category = 'transactions') =>
     mapFeedItemsToArticles([{ ...item(title, category), _woodmontApprove: false, _woodmontReason: reason }])[0];
 for (const [title, reason] of [
@@ -148,8 +148,8 @@ for (const [title, reason] of [
         'Facility size 58,000 SF is below the 100,000 SF threshold for transactions (Rule: Deal threshold not met)'],
 ]) assert.equal(isSizeOnlyRubricRejection(rejected(title, reason)), false, title);
 assert.equal(applyTransactionFilter([rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
-    'Transaction below threshold: 30,000 sq. ft. and $4 million, does not meet the $25M or 100K SF minimum')]).length, 0,
-    'the code floor still applies after the size-only rejection is set aside');
+    'Transaction below threshold: 30,000 sq. ft. and $4 million, does not meet the $25M or 100K SF minimum')]).length, 1,
+    'a $4M sale qualifies despite a size-only rejection');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Signs 82,000-Square-Foot Industrial Lease in Avenel, New Jersey',
     'Lease size 82,000 SF is below the 100,000 SF threshold for transactions (Rule: Deal threshold)', 'relevant')), false,
     'the exception is Transactions only; Relevant still honours every rejection');
@@ -158,14 +158,14 @@ assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Enters Pennsy
     'Transaction below threshold ($5M < $10M) violates transaction size rule')), false,
     'the Relevant size-only bypass needs a named industrial asset');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
-    'Transaction below threshold ($4M < $10M) violates transaction size rule')), false,
-    'a small local warehouse sale cannot escape into Relevant');
+    'Transaction below threshold ($4M < $10M) violates transaction size rule')), true,
+    'a small local warehouse sale still reaches Relevant');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example Investor sells 43,000 SF commercial flex building in Edison, NJ for $6 million',
-    'Transaction below threshold ($6M < $10M) violates transaction size rule')), false,
-    'a small commercial flex sale cannot escape into Relevant');
+    'Transaction below threshold ($6M < $10M) violates transaction size rule')), true,
+    'a small commercial flex sale still reaches Relevant');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT buys 18,000 sq. ft. Carlstadt facility for $5 million',
-    'Transaction below threshold ($5M < $10M) violates transaction size rule')), false,
-    'a small facility purchase in our market cannot escape into Relevant');
+    'Transaction below threshold ($5M < $10M) violates transaction size rule')), true,
+    'a small facility purchase in our market still reaches Relevant');
 
 // Repeat detection handles re-reported deals; editorial age opinions must not impose
 // a second cutoff inside the send's existing publication windows.

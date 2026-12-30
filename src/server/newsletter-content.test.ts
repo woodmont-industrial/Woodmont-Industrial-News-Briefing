@@ -64,26 +64,16 @@ for (const title of [
     assert.equal(applyStrictFilter([a], RELEVANT_KEYWORDS, 'Relevant').length, 1, title);
 }
 
-const smallSale = item('small-sale', 'Example Buyer buys 39,000 SF Mahwah, NJ industrial building for $7 million', {
-    _woodmontApprove: false, _woodmontReason: 'Transaction below thresholds: 39,000 SF and $7M, fails Rule 1 transaction size requirement',
+const smallSale = item('small-sale', 'Example Buyer buys 39,000 SF Mahwah, NJ industrial building for $3 million', {
+    _woodmontApprove: false, _woodmontReason: 'Transaction below thresholds: 39,000 SF and $3M, fails Rule 1 transaction size requirement',
 });
 const twoLeases = item('two-leases', 'Example Owner inks two leases in Jupiter, Florida industrial park', {
     _woodmontApprove: false, _woodmontReason: 'Transaction size not disclosed; cannot confirm ≥$10M or ≥50K SF threshold',
 });
 const delivery = item('delivery', 'Example Builder completes $51.3 million industrial development in Hialeah, Florida');
-assert.equal(isRoutableRegionalDeal(smallSale), false);
-assert.ok(isRoutableRegionalDeal(twoLeases), 'regional lease routing remains independent');
 for (const a of [smallSale, twoLeases]) {
+    assert.ok(isRoutableRegionalDeal(a), 'a confirmed local deal survives a size-only editorial verdict');
     assert.equal(applyTransactionFilter([a]).length, 0, 'the Transactions floor still applies');
-}
-for (const section of ['Relevant','Transactions','People','Availabilities'] as const) {
-    for (const title of ['West Jacksonville freight facility sold','Jacksonville warehouse sells for $4,350,000']) {
-        const sale = item('small', title, { description: 'The 32,857-square-foot logistics facility sold for $4.35 million in Jacksonville, Florida.' });
-        assert.equal(finalGateBlockReason(sale, section, new Set()), 'below sale floor');
-    }
-}
-for (const title of ['Example buys Edison NJ warehouse for $10M', 'Example buys 50,000 SF Edison NJ warehouse for $4M']) {
-    assert.notEqual(finalGateBlockReason(item('boundary', title), 'Transactions', new Set()), 'below sale floor');
 }
 assert.equal(isRoutableRegionalDeal({ ...smallSale, _woodmontReason: 'Wrong asset class and below transaction threshold' } as NormalizedItem), false);
 assert.equal(isRoutableRegionalDeal(item('pending', 'Example Buyer to acquire an industrial warehouse in Edison, New Jersey')), false);
@@ -114,7 +104,7 @@ try {
         for (const a of reserve) (sections[a.category || 'relevant'] ||= []).push({ ...a, url: a.link, date_published: a.pubDate });
         fs.writeFileSync(path.join(scratch, 'preferences/reserve-pool.json'), JSON.stringify({ sections }));
         fs.writeFileSync(path.join(scratch, 'weekly-top-articles.json'), JSON.stringify({ week: { '2026-10-29':
-            [...artifacts, nationalDc, smallSale].map(a => ({ ...a, category: a.id === 'index' ? 'availabilities' : 'relevant' })) } }));
+            [...artifacts, nationalDc].map(a => ({ ...a, category: a.id === 'index' ? 'availabilities' : 'relevant' })) } }));
         const output = path.join(scratch, 'result.json');
         execFileSync(process.execPath, ['--import', 'tsx', 'scripts/replay-editorial-email.ts', scratch, output, '2026-10-30T12:00:20Z'],
             { cwd: process.cwd(), env: { PATH: process.env.PATH, TZ: 'America/New_York' }, stdio: 'pipe' });
@@ -123,14 +113,20 @@ try {
     const control = item('good-market', 'Industrial warehouse demand strengthens in New Jersey', { category: 'relevant' });
     const nationalDc = item('national-dc', 'Example REIT and Example Cloud form $5B data center joint venture', { category: 'relevant' });
     const completion = item('near-completion', 'Example Builder nears completion of 216,000 SF cold storage project in Bethlehem, Pennsylvania');
-    const smallDealReplay = replay([smallSale, twoLeases, delivery]);
-    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, twoLeases.id].sort());
-    assert.deepEqual(smallDealReplay.sections.transactions, []);
-    const approvedSmall = { ...smallSale, _woodmontApprove: true };
-    for (const result of [smallDealReplay, replay([control, approvedSmall]), replay([control], [approvedSmall]), replay([control], [], [approvedSmall])]) {
-        assert.ok(!Object.values(result.sections).flat().includes(smallSale.id));
-        assert.ok(!result.weekInReviewIds.includes(smallSale.id));
+    for (const [amount, area, expected] of [
+        ['$3,999,999', '49,999', 'relevant'], ['$4,000,000', '32,857', 'transactions'],
+        ['$4.35 million', '32,857', 'transactions'], ['$3M', '50,000', 'transactions'],
+    ] as const) {
+        const candidate = item('sale-boundary', 'West Jacksonville freight facility sold', {
+            description: 'A ' + area + ' SF logistics warehouse in Jacksonville, Florida sold for ' + amount + '.',
+        });
+        const result = replay([control, candidate]);
+        assert.ok(result.sections[expected].includes(candidate.id), amount + ' ' + area);
+        assert.equal(Object.values(result.sections).flat().filter(id => id === candidate.id).length, 1);
     }
+    const smallDealReplay = replay([smallSale, twoLeases, delivery]);
+    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, smallSale.id, twoLeases.id].sort());
+    assert.deepEqual(smallDealReplay.sections.transactions, []);
     for (const route of ['feed', 'manual', 'reserve']) {
         const result = route === 'feed' ? replay([control, nationalDc, completion])
             : route === 'manual' ? replay([control], [nationalDc, completion]) : replay([control], [], [nationalDc, completion]);
@@ -156,7 +152,7 @@ try {
             link: 'https://www.globest.com/synthetic-national-venture', source: 'globest.com',
             description: 'Both firms bring years of experience in industrial real estate.',
         }),
-        item('reserve-below-floor', 'Example Buyer buys an Edison NJ warehouse for $4M'),
+        item('reserve-below-floor', 'Example Buyer buys an Edison NJ warehouse for $3.99M'),
         item('reserve-ai-rejected', 'Example Buyer buys an Edison NJ warehouse for $30M', { _woodmontApprove: false }),
         item('reserve-regional-control', 'Example Buyer buys a Carteret NJ warehouse for $31M', {
             pubDate: '2026-10-20T10:00:00Z',
