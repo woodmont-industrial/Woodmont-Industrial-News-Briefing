@@ -1560,7 +1560,27 @@ export type FinalGateBlock =
     | 'no target region, not trusted source, not macro'
     | 'LoopNet non-target'
     | 'routine emergency incident'
-    | 'job ad';
+    | 'job ad'
+    | 'below every deal threshold';
+
+// Jacob's smallest thresholds in any market (2026-09-30 spec): a target-market sale must
+// exceed $10M and a target-market lease must exceed 15K SF. A deal headline that states a
+// smaller price, or a building of 15K SF or less, fails everywhere, so no section ships it,
+// whichever path brought it in (2026-12-17: a $1M Jacksonville warehouse purchase shipped in
+// Relevant via sub-threshold deal routing). Deals with no stated price or size, financings,
+// and Woodmont's own deals are unaffected.
+export function isBelowEveryDealThreshold(title: string): boolean {
+    const core = title.replace(/\s+[-–—|]\s+[^-–—|]*$/, '');
+    const isDeal = isCompletedHeadlineDeal(core) || /\b(?:leases|subleases|renews|takes)\b.{0,80}\b(?:sf|sq\.?\s*ft|square[ -]f(?:oo|ee)t)\b/i.test(core);
+    if (!isDeal || isWoodmontSubject(title)) return false;
+    const price = core.match(/\$\s*(\d+(?:\.\d+)?)\s*(k|thousand|m|million)\b/i);
+    const plainPrice = core.match(/\$\s*(\d{1,3}(?:,\d{3}){1,2})(?![\d,]|\s*(?:k|thousand|m|million|b|billion)\b)/i);
+    const millions = price ? parseFloat(price[1]) * (/^(?:k|thousand)$/i.test(price[2]) ? 0.001 : 1)
+        : plainPrice ? Number(plainPrice[1].replace(/,/g, '')) / 1e6 : null;
+    if (millions !== null && millions < 10 && !/\b(?:loans?|financ\w*|refinanc\w*|debt|mortgage)\b/i.test(core)) return true;
+    const size = meetsDealThreshold(core).sizeSF;
+    return size !== null && size > 0 && size <= 15000;
+}
 
 // Routine emergency response: the headline is the incident (a leak, fire, injuries) and says
 // nothing about the property's ownership, use, size, value or future. 12/4 fresh-build replay:
@@ -1600,6 +1620,7 @@ export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSectio
     if (isJobAd(a.title || '') && !isRegionalCrePersonnelMove(a)) return 'job ad';
     if (!isStrictlyIndustrial(text) && !isWoodmontSubject(a.title || '')
         && !(section === 'People' && isRegionalCrePersonnelMove(a))) return 'not industrial';
+    if ((section === 'Relevant' || section === 'Transactions') && isBelowEveryDealThreshold(a.title || '')) return 'below every deal threshold';
 
     const hasTargetRegion = isTargetRegion(a);
     const isTrustedSource = trustedSources.has(source) ||
