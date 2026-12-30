@@ -91,21 +91,24 @@ const sourceName = 'CRE-sources South Florida industrial appointments';
 const desc = 'Two incoming brokers completed significant sales in 2025, with industrial leasing and investment sales experience.';
 expectPaths('publisher direct RSS headline', CRE_DIRECT, desc, ALL);
 assert.ok(isAllowedLink(directUrl));
-const direct = await classifyArticle(CRE_DIRECT, desc, directUrl, sourceName, 'industrial-news');
-assert.equal(direct.category, 'people'); assert.equal(direct.tier, 'A');
-assert.equal(buildIndustrialDrop({...item(CRE_DIRECT, desc, 'people'), link:directUrl,url:directUrl,source:sourceName},(CRE_DIRECT+' '+desc).toUpperCase()), null);
-for(const title of [
-    'Avison Young adds Miami industrial warehouse to its portfolio',
-    'Berger Lands Leasing Assignment at Lighthouse Industrial Park',
-    'Cushman & Wakefield Adds CBRE Veterans to Retail Team',
-    'Avison Young Expands Dallas Industrial Team With Three Key Hires',
-    'Aviation Company Inks 56,000-SF Warehouse Lease In Medley',
-    'Data Center Sector Tenant Inks 198,000-SF Miami Gardens Industrial Lease',
-]) {
-    assert.equal((await classifyArticle(title,'',directUrl,sourceName,'industrial-news')).tier,'C',title);
+async function verifyPublisherRouting() {
+    const direct = await classifyArticle(CRE_DIRECT, desc, directUrl, sourceName, 'industrial-news');
+    assert.equal(direct.category, 'people'); assert.equal(direct.tier, 'A');
+    assert.equal(buildIndustrialDrop({...item(CRE_DIRECT, desc, 'people'), link:directUrl,url:directUrl,source:sourceName},(CRE_DIRECT+' '+desc).toUpperCase()), null);
+    for(const title of [
+        'Avison Young adds Miami industrial warehouse to its portfolio',
+        'Berger Lands Leasing Assignment at Lighthouse Industrial Park',
+        'Cushman & Wakefield Adds CBRE Veterans to Retail Team',
+        'Avison Young Expands Dallas Industrial Team With Three Key Hires',
+        'Aviation Company Inks 56,000-SF Warehouse Lease In Medley',
+        'Data Center Sector Tenant Inks 198,000-SF Miami Gardens Industrial Lease',
+    ]) {
+        assert.equal((await classifyArticle(title,'',directUrl,sourceName,'industrial-news')).tier,'C',title);
+    }
+    assert.equal((await classifyArticle(CRE_DIRECT,desc,'https://example.invalid/article',sourceName,'industrial-news')).tier,'C');
+    console.log('PASS direct publisher routing and geographic/asset/mandate/older-deal controls.');
+
 }
-assert.equal((await classifyArticle(CRE_DIRECT,desc,'https://example.invalid/article',sourceName,'industrial-news')).tier,'C');
-console.log('PASS direct publisher routing and geographic/asset/mandate/older-deal controls.');
 
 // ---- Corporate "joins": never People, on any path (all in NJ so region is not what blocks Q) ----
 expectPaths('company joins an industry initiative (body says "joined")',
@@ -155,4 +158,4 @@ const helper: Array<[string, boolean]> = [
 for (const [t, want] of helper) { assert.equal(isPersonnelJoin(t), want, `isPersonnelJoin: ${t}`); pass++; }
 console.log(`✓ isPersonnelJoin: ${helper.length} title cases`);
 
-console.log(`\nAll people-join tests passed (${pass} checks).`);
+verifyPublisherRouting().then(() => console.log(`\nAll people-join tests passed (${pass} checks).`)).catch(error => { console.error(error); process.exitCode = 1; });
