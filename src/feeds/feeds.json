@@ -2442,5 +2442,35 @@
     "tier": "B",
     "enabled": true,
     "_note": "Verified publisher RSS. Initially personnel-only; exact article geography and personnel evidence required, not feed region. Older deals need verified event dates before expanding."
+  },
+  {
+    "name": "Google News NJ municipal warehouse plans",
+    "url": "https://news.google.com/rss/search?q=site%3Apatch.com%2Fnew-jersey%2F%20%28warehouse%20OR%20warehouses%29%20%28approval%20OR%20approved%20OR%20proposed%20OR%20planned%20OR%20zoning%29%20when%3A14d&hl=en-US&gl=US&ceid=US:en",
+    "region": "NJ",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 15000,
+    "tier": "B",
+    "enabled": true
+  },
+  {
+    "name": "Google News Florida industrial property reports",
+    "url": "https://news.google.com/rss/search?q=site%3Ajaxdailyrecord.com%20%28warehouse%20OR%20%22heavy%20industrial%22%20OR%20%22freight%20facility%22%20OR%20%22distribution%20center%22%29%20when%3A14d&hl=en-US&gl=US&ceid=US:en",
+    "region": "FL",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 15000,
+    "tier": "B",
+    "enabled": true
+  },
+  {
+    "name": "Google News Regional industrial appointments",
+    "url": "https://news.google.com/rss/search?q=site%3Aavisonyoung.us%2Fw%2F%20industrial%20%28principal%20OR%20joins%20OR%20hires%20OR%20appointed%29%20%28%22New%20Jersey%22%20OR%20Pennsylvania%20OR%20Florida%29%20when%3A14d&hl=en-US&gl=US&ceid=US:en",
+    "region": "US",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 15000,
+    "tier": "B",
+    "enabled": true
   }
 ]

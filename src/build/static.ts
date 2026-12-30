@@ -1,3 +1,4 @@
+import { discoverNews } from '../shared/discovery.js';
 import { reviewedNews } from './reviewed-news.js';
 import { publisherCorrections } from '../shared/publisher-corrections.js';
 /**
@@ -684,7 +685,12 @@ export async function buildStaticRSS(): Promise<void> {
         };
 
         // Apply URL validity filter first
-        if (process.env.SKIP_RSS !== 'true') allItems.push(...reviewedNews(allItems));
+        if (process.env.SKIP_RSS !== 'true') {
+            const found = discoverNews(DOCS_DIR, allItems);
+            log('info', 'Supplemental discovery before editorial review', { candidates: found.length });
+            allItems.push(...found);
+            allItems.push(...reviewedNews(allItems));
+        }
         const urlFilteredItems = allItems.filter(item => {
             if (!item.link || !item.title) return false;
             if (shouldRejectUrl(item.link)) return false;

@@ -1,3 +1,4 @@
+import { discoverOffers } from './discovery.js';
 /**
  * Directly sourced broker inventory (2026-12-24). Availabilities was empty in 24 of 30 sends:
  * LoopNet headlines rarely state a size, so they cannot clear the lease floor.
@@ -81,6 +82,11 @@ const checkedOffers: (BrokerListing & { broker: string })[] = [{
 
 export function checkedOffer(dir: string, ids: ReadonlySet<string>, keys: string[], now = Date.now()): NormalizedItem | null {
     // Verification belongs to the input snapshot. Unrelated replays have no evidence.
+    for (const offer of discoverOffers(dir, now)) {
+        if (offer.availableSF <= inventoryFloor(offer.county) || alreadyFeatured(offer, ids, keys)) continue;
+        if (keys.some(key => words(key).includes(words(offer.address)) || (offer.id === 'cbre-us-smpl-215783' && words(key).includes('avenel distribution center')))) continue;
+        return { ...brokerListingItem(offer), source: "CBRE" };
+    }
     let evidence: Record<string, string>;
     try { evidence = JSON.parse(fs.readFileSync(path.join(dir, 'checked-offers.json'), 'utf8')); }
     catch { return null; }
