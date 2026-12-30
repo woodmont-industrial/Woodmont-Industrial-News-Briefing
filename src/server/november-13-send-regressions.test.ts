@@ -39,7 +39,7 @@ for (const title of ['Jane Doe named president of Example Logistics, a New Jerse
 // November 17: a building fire is a local incident, not property news
 assert.equal(relevantPasses('3-alarm fire damages manufacturing facility in Morris County; no injuries reported - WRNJ Radio'), false);
 assert.equal(relevantPasses('Warehouse fire forces evacuation in Edison, New Jersey'), false);
-for (const title of ['Fire-damaged Edison warehouse sells for $8 million to Example Buyer',
+for (const title of ['Fire-damaged Edison warehouse sells for $18 million to Example Buyer',
     'Example Developer plans to rebuild fire-destroyed warehouse in Kearny, New Jersey',
     'Fire protection firm leases 50,000 SF warehouse in Edison, New Jersey',
     'Example REIT acquires Morris County manufacturing facility for $30 million']) {

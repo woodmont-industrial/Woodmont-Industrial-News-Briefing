@@ -45,9 +45,9 @@ try {
             const story = (id: string, title: string, category: string, description: string, published: string) =>
                 ({ id, title, category, description, link: `https://re-nj.com/${id}`, source: 'Example Publication',
                     pubDate: published, date_published: published, _woodmontApprove: true }) as unknown as NormalizedItem;
-            // Sub-threshold regional sale, two days old: routed from Transactions into Relevant.
-            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse for $6M', 'transactions',
-                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey for $6 million.', hoursAgo(46));
+            // Regional financing, two days old: routed from Transactions into Relevant.
+            const routed = story('routed-deal', 'Example Owner secures financing for an Edison, New Jersey warehouse', 'transactions',
+                'The industrial warehouse loan closed this week.', hoursAgo(46));
             fs.mkdirSync(path.join(scratch, 'preferences'));
             fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
             fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([routed])));
@@ -62,10 +62,10 @@ try {
                     weekly('lease-a', 'Example Tenant leases 300,000 SF warehouse in Carteret, New Jersey - Publisher One', 'transactions', hoursAgo(100)),
                 ],
                 '2026-12-02': [
-                    weekly('sale-vague', 'Example Logistics sells industrial facility to Example Compute for data center in Pennsylvania - Publisher Two', 'transactions', hoursAgo(150)),
+                    weekly('sale-vague', 'Example Logistics sells industrial facility to Example Compute for $163M in Lehigh Valley, Pennsylvania - Publisher Two', 'transactions', hoursAgo(150)),
                     weekly('loan-b', 'Example Lender provides $83M loan for Broward County warehouse portfolio - Publisher One', 'transactions', hoursAgo(60)),
                     // A second, distinct deal between the same seller and buyer.
-                    weekly('pair-second-deal', 'Example Logistics sells Orlando warehouse to Example Compute for $40M - Publisher One', 'transactions', hoursAgo(55)),
+                    weekly('pair-second-deal', 'Example Logistics sells Orlando warehouse to Example Compute for $140M - Publisher One', 'transactions', hoursAgo(55)),
                 ],
                 '2026-12-03': [
                     // An old backfill story that rode along in Thursday's send.
@@ -80,7 +80,7 @@ try {
             const result = JSON.parse(fs.readFileSync(output, 'utf8'));
             assert.equal(result.networkRequests, 0);
 
-            assert.ok(result.stages['routed-deal']?.includes('dealRouting'), 'the sub-threshold deal is routed into Relevant');
+            assert.ok(result.stages['routed-deal']?.includes('dealRouting'), 'the financing is routed into Relevant');
             assert.ok(result.renderedIds.includes('routed-deal'));
             assert.equal(result.age.fresh + result.age.deep + result.age.reserve, result.articleCount,
                 'freshness is graded on exactly the stories that render');

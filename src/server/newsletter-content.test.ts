@@ -32,7 +32,7 @@ for (const extra of [{}, { description: 'A former owner sold a different warehou
     assert.equal(isRoutableRegionalDeal(a), false, 'a rejected listing cannot escape into Relevant');
 }
 for (const title of [
-    'Example Buyer acquires a 120,000 SF warehouse in Edison NJ; other space is for lease',
+    'Example Buyer acquires a 120,000 SF warehouse in Edison NJ for $21M; other space is for lease',
     'Example Tenant leased a 120,000 SF warehouse in Edison NJ',
     'Example Owner sells a warehouse in Edison NJ for $30M',
 ]) {
@@ -72,7 +72,7 @@ const twoLeases = item('two-leases', 'Example Owner inks two leases in Jupiter, 
 });
 const delivery = item('delivery', 'Example Builder completes $51.3 million industrial development in Hialeah, Florida');
 for (const a of [smallSale, twoLeases]) {
-    assert.ok(isRoutableRegionalDeal(a), 'a confirmed local deal survives a size-only editorial verdict');
+    assert.equal(isRoutableRegionalDeal(a), a === twoLeases, 'undisclosed terms are distinct from a confirmed below-floor sale');
     assert.equal(applyTransactionFilter([a]).length, 0, 'the Transactions floor still applies');
 }
 assert.equal(isRoutableRegionalDeal({ ...smallSale, _woodmontReason: 'Wrong asset class and below transaction threshold' } as NormalizedItem), false);
@@ -114,7 +114,7 @@ try {
     const nationalDc = item('national-dc', 'Example REIT and Example Cloud form $5B data center joint venture', { category: 'relevant' });
     const completion = item('near-completion', 'Example Builder nears completion of 216,000 SF cold storage project in Bethlehem, Pennsylvania');
     const smallDealReplay = replay([smallSale, twoLeases, delivery]);
-    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id, smallSale.id, twoLeases.id].sort());
+    assert.deepEqual(smallDealReplay.sections.relevant, [delivery.id,twoLeases.id].sort());
     assert.deepEqual(smallDealReplay.sections.transactions, []);
     for (const route of ['feed', 'manual', 'reserve']) {
         const result = route === 'feed' ? replay([control, nationalDc, completion])
@@ -175,3 +175,29 @@ try {
 } finally {
     fs.rmSync(scratch, { recursive: true, force: true });
 }
+
+// Sale consideration and leased area cannot substitute for one another.
+import { clearsMarketFloor } from '../shared/market-floor.js';
+for (const [place, usd, sf] of [['Edison NJ',10,15000], ['Allentown PA',10,15000],
+    ['Broward County FL',10,15000], ['Philadelphia PA',100,100000],
+    ['Jacksonville FL',500,250000]] as const) {
+    for (const over of [false,true]) {
+        const sale = item('sale', 'Example buys 800,000 SF warehouse in '+place+' for $'+(usd+Number(over))+'M');
+        const lease = item('lease','Example leases '+(sf+Number(over))+' SF warehouse in '+place);
+        for (const a of [sale,lease]) {
+            assert.equal(clearsMarketFloor(a),over,a.title);
+            if (!over) {
+                assert.equal(isRoutableRegionalDeal(a),false);
+                assert.equal(applyTransactionFilter([a]).length,0);
+                for (const section of ['Transactions','Relevant'] as const)
+                    assert.ok(finalGateBlockReason(a,section,new Set()),a.title);
+            }
+        }
+    }
+}
+for (const place of ['Branchburg','Jersey City']) {
+    assert.equal(clearsMarketFloor(item('local','Investor buys warehouse in '+place+' for $12.5M - Real Estate NJ')),true);
+}
+assert.equal(clearsMarketFloor(item('small','Owner sells 8,800 SF Passaic NJ warehouse')),false);
+assert.equal(clearsMarketFloor(item('unknown','Owner sells warehouse in Edison NJ'),true),false);
+assert.equal(clearsMarketFloor(item('roundup','Owner completes leases totaling 93,000 SF in Edison NJ')),false);

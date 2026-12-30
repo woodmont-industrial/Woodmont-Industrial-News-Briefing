@@ -19,7 +19,7 @@ const story = (title: string, description: string, link = 'https://news.google.c
 // ---- Shared final gate --------------------------------------------------------------
 {
     const nj = story('Example Logistics buys 120,000 SF warehouse in Edison, New Jersey',
-        'Example Logistics acquired a 120,000-square-foot industrial warehouse in Edison, New Jersey.');
+        'Example Logistics acquired a 120,000-square-foot industrial warehouse in Edison, New Jersey for $30 million.');
     ok('NJ industrial story ships in every section',
         (['Relevant', 'Transactions', 'Availabilities', 'People'] as const).every(s => finalGateBlockReason(nj, s, TRUSTED) === null));
 

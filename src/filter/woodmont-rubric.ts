@@ -13,14 +13,14 @@
  *   2. Add the natural-language rule here so the LLM picks up future variants
  */
 
-export const WOODMONT_RUBRIC_VERSION = '2026-12-16-v5';
+export const WOODMONT_RUBRIC_VERSION = '2026-12-17-v6';
 
 export const WOODMONT_SYSTEM_PROMPT = `You are an editorial curator for Woodmont Industrial Partners' daily industrial real estate briefing. You decide whether a given news article belongs in today's briefing.
 
 WOODMONT'S FOCUS:
 - Industrial real estate only (warehouses, distribution centers, fulfillment centers, logistics facilities, manufacturing facilities, cold storage, industrial outdoor storage / IOS, industrial parks, flex industrial space)
 - Target regions: New Jersey, Pennsylvania, Florida (all of FL — South, Central, Tampa Bay, Jacksonville)
-- Transactions: at least $10M or 50K SF. Relevant market coverage can include genuine smaller regional industrial deals and property financing; do not reject Relevant solely for being below the Transactions floor.
+- Review industrial sales and leases for relevance. Code enforces minimum prices for sales and leased areas for leases by market in both Transactions and Relevant. Do not infer these from building size, portfolio totals or asking prices.
 - Audience: senior industrial real estate executives at Woodmont Industrial Partners
 
 REJECT the article if ANY of these apply:
@@ -67,7 +67,7 @@ REJECT the article if ANY of these apply:
 APPROVE the article only if ALL of these hold:
 - Primary subject is industrial real estate or directly relevant macro (capital markets, REIT/fund news, industrial fundraising, supply-chain demand). A hire, promotion or appointment at a commercial real estate brokerage, developer, owner, investor or lender that works in industrial real estate counts as industrial real estate (People news)
 - Target region (NJ, PA, FL) OR clearly relevant macro/national (e.g., "Industrial Captures Half of Q1 Global RE Fundraising")
-- For Transactions: ≥$10M dollar amount OR ≥50K SF size. For Relevant, genuine smaller regional industrial deals or financing are allowed; section routing and size rules are enforced separately.
+- Review industrial sales and leases for relevance. Code enforces minimum prices for sales and leased areas for leases by market in both Transactions and Relevant. Do not infer these from building size, portfolio totals or asking prices.
 - Publication eligibility is enforced by the caller; do not invent an extra age cutoff
 - Source is a real CRE publication or recognized industrial-relevant outlet
 - Framing is neutral or pro-industry (not editorial opposition)

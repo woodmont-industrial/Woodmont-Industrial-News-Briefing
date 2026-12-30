@@ -44,7 +44,7 @@ assert.equal(isCompletedHeadlineDeal(purchase.title), true);
 assert.equal(newsletterCategory(purchase), 'transactions');
 const routed = mapFeedItemsToArticles([purchase])[0];
 assert.equal(routed.category, 'transactions');
-assert.equal(applyTransactionFilter([routed]).length, 1, '171,000 SF clears the transaction floor');
+assert.equal(applyTransactionFilter([routed]).length, 0, 'building area alone cannot verify sale price');
 for (const title of ['Example Investor snaps up 120,000 SF Edison NJ warehouse', 'Example Fund scoops up vacant Lehigh Valley warehouse',
     'Example Tenant takes 94,000 sq. ft. at new Carteret warehouse']) {
     assert.equal(newsletterCategory(item(title, 'availabilities')), 'transactions', title);
@@ -158,14 +158,14 @@ assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Enters Pennsy
     'Transaction below threshold ($5M < $10M) violates transaction size rule')), false,
     'the Relevant size-only bypass needs a named industrial asset');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
-    'Transaction below threshold ($4M < $10M) violates transaction size rule')), true,
-    'a small local warehouse sale still reaches Relevant');
+    'Transaction below threshold ($4M < $10M) violates transaction size rule')), false,
+    'a small local warehouse sale stays out of Relevant');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example Investor sells 43,000 SF commercial flex building in Edison, NJ for $6 million',
-    'Transaction below threshold ($6M < $10M) violates transaction size rule')), true,
-    'a small commercial flex sale still reaches Relevant');
+    'Transaction below threshold ($6M < $10M) violates transaction size rule')), false,
+    'a small commercial flex sale stays out of Relevant');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT buys 18,000 sq. ft. Carlstadt facility for $5 million',
-    'Transaction below threshold ($5M < $10M) violates transaction size rule')), true,
-    'a small facility purchase in our market still reaches Relevant');
+    'Transaction below threshold ($5M < $10M) violates transaction size rule')), false,
+    'a small facility purchase in our market stays out of Relevant');
 
 // Repeat detection handles re-reported deals; editorial age opinions must not impose
 // a second cutoff inside the send's existing publication windows.

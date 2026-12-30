@@ -54,12 +54,13 @@ async function main() {
     const mixed = article('package',{category:'transactions',title:packageTitle,description:packageTitle,
         _woodmontApprove:null,summary:'Tenant signs 63,000 SF lease.'});
     assert.equal(applyTransactionFilter([mixed]).length,0);
-    assert.equal(isRoutableRegionalDeal(mixed),true);
+    assert.equal(isRoutableRegionalDeal(mixed),false);
     assert.equal(applyTransactionFilter([{...mixed,description:'One 42,000 SF lease at the 105,000 SF facility.'}]).length,0);
-    assert.equal(applyTransactionFilter([{...mixed,description:'Tenant signed a 63,000 SF lease.'}]).length,1);
+    assert.equal(applyTransactionFilter([{...mixed,description:'Tenant signed a 63,000 SF lease.'}]).length,0);
+    assert.equal(applyTransactionFilter([{...mixed,description:'Tenant signed a 101,000 SF lease.'}]).length,1);
     const local = article('local',{_woodmontApprove:null,pubDate:'2026-12-14T09:00:00Z'});
     const own = article('own',{_woodmontApprove:null,pubDate:'2026-12-12T12:00:00Z',
-        title:'Woodmont Industrial Partners buys industrial warehouse in New Jersey for $22 million',category:'transactions'});
+        title:'Woodmont Industrial Partners buys industrial warehouse in Edison, New Jersey for $22 million',category:'transactions'});
     assert.deepEqual(getEditorialReviewCandidates([local,own],Date.parse('2026-12-14T13:00Z')).map(a=>a.id),['own','local']);
     assert.equal(isServiceCompanyAcquisition({title:'Example Broker acquires data center equipment provider'}),true);
     assert.equal(isServiceCompanyAcquisition({title:'Example Broker expands data center footprint with $1B acquisition',
@@ -84,10 +85,10 @@ async function main() {
             'approved and unknown verdicts still pass the existing deterministic checks');
     }
     const deal = article('local-deal', { category: 'transactions',
-        title: 'Example Tenant buys industrial warehouse in Edison, New Jersey for $4M' });
+        title: 'Example Tenant buys industrial warehouse in Edison, New Jersey for $14M' });
     assert.equal(isRoutableRegionalDeal(deal), false, 'router cannot revive an AI-rejected deal');
     assert.equal(isRoutableRegionalDeal({ ...deal, _woodmontApprove: true } as any), true,
-        'a genuine small local deal remains routable when approved');
+        'a qualifying local deal remains routable when approved');
     const people = article('person', { category: 'people',
         title: 'Jane Doe joins Example Brokerage in New Jersey as vice president of industrial acquisitions' });
     const availability = article('listing', { category: 'availabilities',
