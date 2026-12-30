@@ -1,14 +1,16 @@
 {
-  "buildDate": "2026-12-29",
-  "completedAt": "2026-12-29T20:45:32.312Z",
-  "trigger": "schedule",
-  "runId": "52608938455",
+  "buildDate": "2026-12-30",
+  "completedAt": "2026-12-30T12:39:33.669Z",
+  "trigger": "repository_dispatch",
+  "runId": "52750293367",
   "success": true,
   "coverage": {
     "status": "ok",
-    "successfulSources": 201,
+    "successfulSources": 200,
     "enabledSources": 201,
-    "failuresByHostStatus": {}
+    "failuresByHostStatus": {
+      "www.ttnews.com 403": 1
+    }
   },
   "coverageRetry": false
 }
