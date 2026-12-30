@@ -15,7 +15,7 @@ export const BROKER_INVENTORY_FILE = 'broker-inventory.json';
 export type BrokerOffer = 'lease' | 'sublease' | 'sale' | 'sale or lease';
 export interface BrokerListing {
     id: string; address: string; city: string; county: string; state: 'NJ';
-    availableSF: number; offer: BrokerOffer; url: string; firstSeenAt: string; verifiedAt: string;
+    availableSF: number; offer: BrokerOffer; url: string; firstSeenAt: string; verifiedAt: string; approximate?: boolean;
 }
 export interface BrokerInventory { checkedAt: string; firstSeen: Record<string, string>; listings: BrokerListing[] }
 
@@ -43,11 +43,12 @@ export function alreadyFeatured(listing: Pick<BrokerListing, 'id' | 'address' | 
 
 export function brokerListingItem(l: BrokerListing): NormalizedItem {
     const verified = new Date(l.verifiedAt).toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'America/New_York' });
-    const size = l.availableSF.toLocaleString('en-US');
+    const size = (l.approximate ? 'Approx. ' : '') + l.availableSF.toLocaleString('en-US');
+    const owner = l.id.startsWith('saddleback-');
     // No " - " in the title: everything after one is read as a publisher name.
     return { id: l.id, title: `${l.address.replace(/\s+[-–—]\s+/g, ', ')}, ${l.city}, ${l.state}: ${size} SF industrial space for ${l.offer}`,
-        link: l.url, url: l.url, source: 'Team Resources', category: 'availabilities', pubDate: '',
-        description: `Verified available ${verified} on the broker's website; original listing date not published. ${l.county} County, New Jersey.`,
+        link: l.url, url: l.url, source: owner ? 'Saddleback Real Estate Developers' : 'Team Resources', category: 'availabilities', pubDate: '',
+        description: `Verified available ${verified} on the ${owner ? 'owner' : 'broker'}'s website; original listing date not published. ${l.county} County, New Jersey.`,
         _undatedInventory: true } as unknown as NormalizedItem;
 }
 
@@ -61,7 +62,10 @@ export function pickBrokerListing(docsDir: string, ids: ReadonlySet<string>, tit
     for (const l of Array.isArray(data?.listings) ? data.listings : []) {
         const age = now - Date.parse(l?.verifiedAt);
         if (!(age >= 0 && age <= DAY)) continue;
-        if (!/^team-resources-\d{1,9}$/.test(l.id) || l.url !== 'https://teamresourcesinc.com/listing.asp?id=' + l.id.slice(15)) continue;
+        const team = /^team-resources-\d{1,9}$/.test(l.id) && l.url === 'https://teamresourcesinc.com/listing.asp?id=' + l.id.slice(15);
+        const saddle = /^saddleback-[a-z0-9]+(?:-[a-z0-9]+)*$/.test(l.id)
+            && l.url === 'https://saddlebacknj.com/asset/' + l.id.slice(11) + '/' && l.approximate === true;
+        if (!team && !saddle) continue;
         if (!Number.isSafeInteger(l.availableSF) || l.availableSF <= inventoryFloor(l.county)) continue;
         if (alreadyFeatured(l, ids, keys)) continue;
         return brokerListingItem(l);

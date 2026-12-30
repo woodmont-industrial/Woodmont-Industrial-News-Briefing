@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import * as fs from 'node:fs';
 import * as os from 'node:os';
 import * as path from 'node:path';
-import { refreshBrokerInventory, verifyDetail } from '../build/broker-inventory.js';
+import { refreshBrokerInventory, verifyDetail, parseOwnerCards, verifyOwnerDetail } from '../build/broker-inventory.js';
 import { alreadyFeatured, brokerListingItem, inventoryFloor, isUndatedInventory, pickBrokerListing, type BrokerListing } from '../shared/broker-inventory.js';
 import { applyAvailabilityFilter, finalGateBlockReason, isTargetRegion, normalizeTitleKey, hasGeographicFailure } from './newsletter-filters.js';
 import { computeNewsletterScore, DiagnosticContext } from './newsletter-diagnostics.js';
@@ -71,6 +71,44 @@ async function main() {
         await assert.rejects(refreshBrokerInventory(dir, async () => { throw Error('403'); }, now + 2 * 86400000));
         assert.equal(read().listings[0].verifiedAt, new Date(now + 86400000).toISOString(), 'a failed refresh never renews a date');
 
+
+        // Independent owner source. Structure follows public listing cards and detail fields;
+        // use synthetic addresses in tests, and fail closed on changed fields or aggregate units.
+        const ownerDir = fs.mkdtempSync(path.join(os.tmpdir(), 'owner-inventory-'));
+        try {
+            const url = 'https://saddlebacknj.com/asset/example-address-fairfield/';
+            const card = '<h3><a href="' + url + '">321 Passaic Ave, Fairfield</a></h3><div><p>32,500± Sq. Ft. - Lease</p></div>';
+            const badcard = card.replace('32,500± Sq. Ft. - Lease','32,500± Sq. Ft. - Unit A - 12,500 SF - Lease');
+            const ownerDetail = '<h1>321 Passaic Ave, Fairfield</h1><p>SPECS: Loading: Tailboard</p>'
+                + '<h4>CITY</h4><div><p>Fairfield</p></div><h4>Sq. Ft.</h4><div><p>32,500± sq ft</p></div>'
+                + '<h4>Available For</h4><div><p>Lease</p></div><h2>Related</h2>';
+            const cards = parseOwnerCards(card);
+            assert.equal(cards.length, 1);
+            assert.equal(parseOwnerCards(badcard).length, 0);
+            assert.equal(parseOwnerCards(card.replace('32,500','15,000')).length, 0);
+            assert.equal(parseOwnerCards(card.replace('Fairfield','Newark')).length, 0);
+            assert.ok(verifyOwnerDetail(cards[0],ownerDetail));
+            for (const changed of [ownerDetail.replace('32,500','35,000'), ownerDetail.replace('>Lease<','>Leased<'),
+                ownerDetail.replace('Loading: Tailboard','Zoning: Office'), ownerDetail.replace('321 Passaic','999 Different')]) {
+                assert.equal(verifyOwnerDetail(cards[0],changed),false);
+            }
+            const ownerLoad = async (u: string) => {
+                if (u.includes('getpropertyT')) throw Error('primary unavailable');
+                if (u === 'https://saddlebacknj.com/available-properties/') return card;
+                if (u === url) return ownerDetail;
+                throw Error('unexpected request');
+            };
+            assert.equal((await refreshBrokerInventory(ownerDir, ownerLoad, now)).verified,1);
+            const listing = pickBrokerListing(ownerDir,new Set(),[],now);
+            assert.ok(listing && isUndatedInventory(listing));
+            assert.equal(listing!.source,'Saddleback Real Estate Developers');
+            assert.match(listing!.title,/Approx\. 32,500 SF/);
+            assert.equal(applyAvailabilityFilter([listing!]).length,1);
+            assert.equal(finalGateBlockReason(listing!,'Availabilities',new Set()),null);
+            assert.equal(pickBrokerListing(ownerDir,new Set([listing!.id]),[],now),null);
+            assert.equal(pickBrokerListing(ownerDir,new Set(),[],now+86400001),null);
+        } finally { fs.rmSync(ownerDir,{recursive:true,force:true}); }
+
         // No repeats: by id, by LoopNet copy of the building, or by another unit in it.
         assert.equal(pickBrokerListing(dir, new Set(['team-resources-200']), [], at)?.id, 'team-resources-100');
         const unitG = { id: 'team-resources-1', address: '95 Example St Unit G', city: 'Saddle Brook' };
@@ -105,3 +143,4 @@ async function main() {
     console.log('broker-inventory: all checks pass');
 }
 main().catch(error => { console.error(error); process.exitCode = 1; });
+

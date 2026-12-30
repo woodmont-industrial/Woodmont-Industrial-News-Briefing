@@ -739,6 +739,7 @@ export const EXCLUDE_FROM_PEOPLE = [
 // INTERNATIONAL_EXCLUDE, countRegionMatches) still run against the article text.
 export const APPROVED_DOMAINS = [
     'teamresourcesinc.com', // broker inventory, verified per listing (2026-12-24)
+    'saddlebacknj.com', // direct owner inventory, individually verified
     'bisnow.com', 'globest.com', 'costar.com', 'reuters.com', 'apnews.com',
     'bloomberg.com', 'wsj.com', 'cbre.com', 'jll.com', 'cushwake.com', 'colliers.com',
     'bizjournals.com', 'traded.co', 're-nj.com', 'njbiz.com', 'lvb.com', 'naiop.org',
