@@ -1590,6 +1590,13 @@ export function sortByDealThenDate(a: NormalizedItem, b: NormalizedItem): number
     const scoreA = getDealScore(a);
     const scoreB = getDealScore(b);
     if (scoreB !== scoreA) return scoreB - scoreA;
+    if (a.category === 'transactions' && b.category === 'transactions') {
+        const left = meetsDealThreshold(getText(a), true);
+        const right = meetsDealThreshold(getText(b), true);
+        const delta = (right.priceMillion || 0) - (left.priceMillion || 0)
+            || (right.sizeSF || 0) - (left.sizeSF || 0);
+        if (delta) return delta;
+    }
     return new Date(b.pubDate || 0).getTime() - new Date(a.pubDate || 0).getTime();
 }
 

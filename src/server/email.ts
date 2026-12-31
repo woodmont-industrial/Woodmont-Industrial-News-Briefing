@@ -849,7 +849,10 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     ) => {
                         if (section.length >= min || !Array.isArray(pool)) return;
                         const before = section.length;
-                        for (const r of pool) {
+                        const ranked = label === 'transactions'
+                            ? pool.map(r => ({ ...r, pubDate: r.date_published || r.pubDate })).sort(sortByDealThenDate)
+                            : pool;
+                        for (const r of ranked) {
                             if (section.length >= min) break;
                             const key = r.id || r.url;
                             if (usedIds.has(key)) continue;
@@ -1414,6 +1417,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         ) => {
             if (section.length >= min) return;
             const candidates = filterFn(pool.filter(a => !usedIdsPostDesc.has(a.id || a.link)));
+            if (label === 'transactions') candidates.sort(sortByDealThenDate);
             if (candidates.length > 0) {
                 console.log(`🔄 Post-desc refill ${label}: ${section.length} < ${min}, found ${candidates.length} candidates`);
             }
@@ -1474,7 +1478,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         { section: relevant, min: MIN_RELEVANT, label: 'relevant', regional: false,
                             filterFn: (items: NormalizedItem[]) => finalGate(applyStrictFilter(items.filter(a => a.category === 'relevant'), RELEVANT_KEYWORDS, 'Relevant (deep-pd)'), 'Relevant') },
                         { section: transactions, min: MIN_TRANSACTIONS, label: 'transactions', regional: true,
-                            filterFn: (items: NormalizedItem[]) => finalGate(applyTransactionFilter(items.filter(a => a.category === 'transactions')), 'Transactions') },
+                            filterFn: (items: NormalizedItem[]) => finalGate(applyTransactionFilter(items.filter(a => a.category === 'transactions')), 'Transactions').sort(sortByDealThenDate) },
                         { section: availabilities, min: MIN_AVAILABILITIES, label: 'availabilities', regional: true,
                             filterFn: (items: NormalizedItem[]) => finalGate(applyAvailabilityFilter(items.filter(a => a.category === 'availabilities')), 'Availabilities') },
                         { section: people, min: MIN_PEOPLE, label: 'people', regional: true,
