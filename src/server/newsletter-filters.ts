@@ -372,11 +372,25 @@ const PENDING_DEAL_RE = /\b(?:(?:to|will|plans to|agrees to|in talks to|seeks to
 const DATA_CENTER_CONVERSION_RE = /\b(?:to (?:become|build|convert)|for (?:an? )?|into (?:an? )?)\s*(?:new\s+)?data\s*cent(?:er|re)\b/i;
 const PROPERTY_ADDITION_RE = /\badds?\s+(?:an?\s+)?(?:fully\s+occupied\s+)?\d[\d,.]*\s*(?:sf|sq\.?(?:\s*ft\.?)?|square\s+feet)\s+(?:industrial\s+building|warehouses?)\b/i;
 const EDITORIAL_REASON_RE = /\b(?:Rule\s*(?:4|5|7|9|13)\b|wrong asset|asset class|listing|aggregator|personnel|hire|excluded|office|retail|residential|multifamily|apartment|political|opinion|data cent|not (?:an? )?industrial|industrial focus|location\b)/i;
+// The lower price floor applies to sales only.
+function saleHeadline(article: NormalizedItem): boolean {
+    const title = article.title || '';
+    if (PENDING_DEAL_RE.test(title) || isConstructionAnnouncement(article) ||
+        /\b(?:for sale|for lease|asking price|loan|refinancing|mortgage|leases?|leased)\b/i.test(title)) return false;
+    return /\b(?:buys?|bought|sells?|sold|acquires?|acquired|purchases?|purchased|acquisition|sale|changes? hands|changed hands|snaps? up|picks? up|nabbed|nabs|trades? for)\b/i.test(title);
+}
+
+export function qualifyingSale(article: NormalizedItem): boolean {
+    if (!saleHeadline(article)) return false;
+    const deal = meetsDealThreshold(getText(article), true);
+    return deal.meetsSF || deal.meetsDollar;
+}
+
 export function isSizeOnlyRubricRejection(article: NormalizedItem): boolean {
     if ((article as any)._woodmontApprove !== false) return false;
     const reason = String((article as any)._woodmontReason || '');
     if (!SIZE_OR_AGE_REASON_RE.test(reason) || EDITORIAL_REASON_RE.test(reason)) return false;
-    const deal = meetsDealThreshold(getText(article));
+    const deal = meetsDealThreshold(getText(article), saleHeadline(article));
     if (deal.sizeSF === null && deal.priceMillion === null) return false;
     return isTargetRegion(article) && !hasGeographicFailure(article).fails;
 }
@@ -526,11 +540,11 @@ export function applyTransactionFilter(items: NormalizedItem[], diag?: Diagnosti
         }
         // Project approvals/zoning are ALWAYS relevant (no threshold needed)
         if (containsAny(text, APPROVAL_KEYWORDS)) return true;
-        // Transaction must clear the deal-size floor stated in the newsletter footer
+        // Sales clear $4M or 50K SF. Other transactions keep their prior floor
         // (≥50K SF or ≥$10M). Previously a TRANSACTION_ACTION_WORDS match alone bypassed
         // this — that's how a $3.5M Metuchen sale slipped through on 2026-04-30.
         const hasAction = containsAny(text, TRANSACTION_ACTION_WORDS);
-        const threshold = meetsDealThreshold(text);
+        const threshold = meetsDealThreshold(text, saleHeadline(article));
         const meetsThreshold = threshold.meetsSF || threshold.meetsDollar;
         if (meetsThreshold) return true;
         // Below threshold but action-worded: only allow if SF is at least half the floor
@@ -1191,6 +1205,8 @@ export function mapFeedItemsToArticles(feedItems: any[]): NormalizedItem[] {
         source: a._source?.name || a.source || '',
         publisher: a._source?.website || a.publisher || '',
     })).map(publisherCorrections).map(leaseEvidence).map(item => {
+        if (item.category === 'relevant' && qualifyingSale(item) && isCompletedHeadlineDeal(item.title)
+            && newsletterCategory({ ...item, category: 'transactions' }) === 'transactions') item.category = 'transactions';
         const location = publisherLocation(item);
         return location ? { ...item, description: location } : item;
     });
