@@ -761,6 +761,8 @@ export function extractSubjectFacilityKey(title: string, description?: string): 
     // A wire label is shared by unrelated companies. Generic descriptions are not identities.
     const headline = title.replace(/^\s*(?:breaking\s+)?news\s*\|\s*/i, '');
     if (/^(?:wholesale\s+\w+\s+distributor|(?:central|south|north|west|east)\s+\w+\s+investor)\b/i.test(headline)) return null;
+    // A directional location before a generic property noun is not an occupier.
+    if (/^(?:West|East|North|South|Central) [A-Z][a-z]+(?: [A-Z][a-z]+)? (?:site|freight|warehouse|industrial|distribution|logistics|facility|parcel)\b/.test(headline)) return null;
     const words = headline.replace(/\s+[-–—|]\s+[^-–—|]+$/, '').split(/\s+/);
     const subject: string[] = [];
     for (const word of words) {

@@ -247,3 +247,32 @@ for (const other of ['120,000-square-foot industrial property sells for $12.5 mi
     assert.equal(sameDeal(other, branchburg), false, other);
 
 console.log('PASS: November 9-12 send regressions (out-of-region, off-topic, vacant-building purchase, sizeless listings, repeats, size-only rejections, 30-day deal repeats)');
+
+// December 31: a place is not an occupier, and news about planning is not a closing.
+import { samePersonnelMove, staleEvent, unsuitableAsset } from '../shared/editorial-checks.js';
+import { sortByDealThenDate } from './newsletter-filters.js';
+{
+    const approval = item('Montville, NJ approves 189,000 SF warehouse at former Star-Ledger plant', 'transactions');
+    assert.equal(newsletterCategory(approval), 'relevant');
+    assert.equal(newsletterCategory(item('Lakewood, NJ to consider resolutions for two warehouse buildings', 'availabilities')), 'relevant');
+    assert.equal(newsletterCategory(item('Buyer acquires approved warehouse site for $12M', 'transactions')), 'transactions');
+    assert.equal(extractSubjectFacilityKey('West Jacksonville site explored for warehouse development'), null);
+    assert.equal(unsuitableAsset({ title: 'Red Bank commercial portfolio sold for $10.5M' }), true);
+    assert.equal(unsuitableAsset({ title: 'Industrial warehouse and commercial portfolio sold for $15M' }), false);
+    assert.ok(unsuitableAsset({ title: '70-unit mini warehouse' }));
+    assert.ok(!unsuitableAsset({ title: 'Microbay mini warehouse for e-commerce fulfillment' }));
+    assert.ok(unsuitableAsset({ title: 'New self-storage facility' }));
+    const move = { title: 'Example Realty hires John Smith', pubDate: '2026-12-29' };
+    assert.ok(samePersonnelMove(move, { ...move, title: 'John Smith joins Example Realty as Principal' }));
+    assert.ok(!samePersonnelMove(move, { ...move, title: 'Example Realty hires Jane Smith' }));
+    assert.ok(!samePersonnelMove(move, { ...move, title: 'Example Realty promotes John Smith' }));
+    assert.ok(samePersonnelMove(
+        { link: 'https://cre-sources.com/avison-young-expands-south-florida-industrial-team-with-three-key-hires/' },
+        { link: 'https://www.avisonyoung.us/w/greg-milopoulos-joins-avison-young-principal-south-florida' }));
+    const large = item('Warehouse sells for $71.25 million', 'transactions', '615,718 SF warehouse');
+    const small = item('Warehouse sells for $4.35 million', 'transactions', '32,857 SF warehouse');
+    assert.equal([small, large].sort(sortByDealThenDate)[0], large);
+    const deed = { title: 'AllianceFlorida warehouse sells for $71.25 million', pubDate: '2026-12-18' };
+    assert.ok(!staleEvent(deed, Date.parse('2026-12-30T13:15Z')));
+    assert.ok(staleEvent(deed, Date.parse('2026-12-31T13:15Z')));
+}

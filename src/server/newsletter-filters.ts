@@ -1,3 +1,4 @@
+import { unsuitableAsset, staleEvent } from '../shared/editorial-checks.js';
 import { leaseEvidence, publisherCorrections } from '../shared/publisher-corrections.js';
 import { publisherLocation } from '../shared/publisher-location.js';
 import { withListingEvidence } from '../shared/listing-evidence.js';
@@ -1638,6 +1639,7 @@ export function isJobAd(title: string): boolean {
  *  on region or macro grounds. */
 export function finalGateBlockReason(a: NormalizedItem, section: FinalGateSection,
     trustedSources: ReadonlySet<string>): FinalGateBlock | null {
+    if (unsuitableAsset(a) || staleEvent(a)) return 'non-story';
     if (section === 'People' && isFirmAssignment(a.title || '')) return 'non-story';
     if (generalFinanceInterview(a) || isCorporateFunding(a.title || '') || isNonStoryArtifact(a.title || '')) return 'non-story';
     const text = `${a.title || ''} ${a.description || ''} ${(a as any).content_text || ''}`;
