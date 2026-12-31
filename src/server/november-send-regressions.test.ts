@@ -118,7 +118,7 @@ assert.equal(isTargetRegion(arkansas), false, 'Jacksonville, AR is not Florida')
 assert.equal(isTargetRegion(mapFeedItemsToArticles([item('Industrial For Lease — 100 Example Blvd, Jacksonville, FL 32218 - Colliers', 'availabilities')])[0]), true);
 
 // Smaller deals in our markets. The rubric's retired 100K SF / $25M floor rejected these
-// October-November deals on size alone; the code's own floor (50K SF or $10M) decides instead.
+// October-November deals on size alone; the code's own floor (50K SF or $4M for sales) decides instead.
 const rejected = (title: string, reason: string, category = 'transactions') =>
     mapFeedItemsToArticles([{ ...item(title, category), _woodmontApprove: false, _woodmontReason: reason }])[0];
 for (const [title, reason] of [
@@ -148,8 +148,8 @@ for (const [title, reason] of [
         'Facility size 58,000 SF is below the 100,000 SF threshold for transactions (Rule: Deal threshold not met)'],
 ]) assert.equal(isSizeOnlyRubricRejection(rejected(title, reason)), false, title);
 assert.equal(applyTransactionFilter([rejected('Example Owner sells 30,000 sq. ft. Edison warehouse for $4 million',
-    'Transaction below threshold: 30,000 sq. ft. and $4 million, does not meet the $25M or 100K SF minimum')]).length, 0,
-    'the code floor still applies after the size-only rejection is set aside');
+    'Transaction below threshold: 30,000 sq. ft. and $4 million, does not meet the $25M or 100K SF minimum')]).length, 1,
+    'a $4M sale qualifies despite a size-only rejection');
 assert.equal(passesRelevantEditorialVerdict(rejected('Example REIT Signs 82,000-Square-Foot Industrial Lease in Avenel, New Jersey',
     'Lease size 82,000 SF is below the 100,000 SF threshold for transactions (Rule: Deal threshold)', 'relevant')), false,
     'the exception is Transactions only; Relevant still honours every rejection');

@@ -1,14 +1,15 @@
 /**
  * Deal threshold utilities — shared across newsletter filters and static build.
- * Thresholds: >=50,000 SF or >=$10M
+ * Sales: >=50,000 SF or >=$4M. Other transactions keep their existing floor.
  */
 
 import { NormalizedItem } from '../types/index.js';
 
 export const TRANSACTION_MIN_SF = 50000;
+export const SALE_MIN_USD = 4000000;
 export const TRANSACTION_MIN_USD = 10000000;
 export const transactionFloorLabel = () =>
-    `Transactions: ≥${TRANSACTION_MIN_SF / 1000}K SF or ≥$${TRANSACTION_MIN_USD / 1000000}M`;
+    `Sales: ≥$${SALE_MIN_USD / 1000000}M or ≥${TRANSACTION_MIN_SF / 1000}K SF. Other transactions: ≥${TRANSACTION_MIN_SF / 1000}K SF or ≥$${TRANSACTION_MIN_USD / 1000000}M`;
 
 export interface DealThreshold {
     meetsSF: boolean;
@@ -17,7 +18,7 @@ export interface DealThreshold {
     priceMillion: number | null;
 }
 
-export function meetsDealThreshold(text: string): DealThreshold {
+export function meetsDealThreshold(text: string, sale = false): DealThreshold {
     const upperText = text.toUpperCase();
 
     // Extract SF values. Supports:
@@ -43,15 +44,18 @@ export function meetsDealThreshold(text: string): DealThreshold {
     if (dollarMatch) priceMillion = parseFloat(dollarMatch[1].replace(/,/g, ''));
 
     // Also check for plain dollar amounts (e.g., $25,000,000)
-    const bigDollarMatch = upperText.match(/\$(\d{2,3}(?:,\d{3}){2,})/);
+    const minimum = sale ? SALE_MIN_USD : TRANSACTION_MIN_USD;
+    const bigDollarMatch = upperText.match(/\$(\d{1,3}(?:,\d{3}){2,}|\d{7,})(?![\d,])/);
+    const billions = sale && upperText.match(/\$([\d,.]+)\s*(?:BILLION|B|BN)\b/);
+    if (!priceMillion && billions) priceMillion = Number(billions[1].replace(/,/g,'')) * 1000;
     if (!priceMillion && bigDollarMatch) {
         const rawAmount = parseInt(bigDollarMatch[1].replace(/,/g, ''));
-        if (rawAmount >= 10000000) priceMillion = rawAmount / 1000000;
+        if (rawAmount >= minimum) priceMillion = rawAmount / 1000000;
     }
 
     return {
         meetsSF: sizeSF !== null && sizeSF >= TRANSACTION_MIN_SF,
-        meetsDollar: priceMillion !== null && priceMillion >= TRANSACTION_MIN_USD / 1000000,
+        meetsDollar: priceMillion !== null && priceMillion >= minimum / 1000000,
         sizeSF,
         priceMillion
     };

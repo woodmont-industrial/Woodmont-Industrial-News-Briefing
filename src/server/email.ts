@@ -25,7 +25,7 @@ import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from
 import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, computeNewsletterScore, writeQualityHistory, writeDailyLogicImpact, Section, resetLogicImpact, recordPeopleRescued, recordCrossDayPoolRepeatSuppressed } from './newsletter-diagnostics.js';
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
-import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
+import { qualifyingSale, passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
@@ -798,7 +798,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 if (relevant.length >= MAX_PER_SECTION) break;
                 const olderDeal = (getValidDate(a)?.getTime() ?? 0) < freshDealCutoff;
                 if (olderDeal && relevant.length + transactions.length + availabilities.length + recentPeopleCount() >= minimumEditionWithBacklog) break;
-                if (!isRoutableRegionalDeal(a)) continue;
+                if (qualifyingSale(a) || !isRoutableRegionalDeal(a)) continue;
                 if (!shipsIn(a, 'Relevant')) { countGateSkip('routed deal'); continue; }
                 const event = dealEventFromTitleKey(normalizeTitleKey(a.title || ''));
                 if (event && routedDealEvents.some(sent => dealEventsSameDeal(event, sent))) continue;

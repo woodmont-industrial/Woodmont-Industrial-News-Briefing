@@ -46,8 +46,8 @@ try {
                 ({ id, title, category, description, link: `https://re-nj.com/${id}`, source: 'Example Publication',
                     pubDate: published, date_published: published, _woodmontApprove: true }) as unknown as NormalizedItem;
             // Sub-threshold regional sale, two days old: routed from Transactions into Relevant.
-            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse for $6M', 'transactions',
-                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey for $6 million.', hoursAgo(46));
+            const routed = story('routed-deal', 'Example Owner buys 40,000 SF Edison, New Jersey warehouse for $3M', 'transactions',
+                'Example Owner bought a 40,000 SF warehouse in Edison, New Jersey for $3 million.', hoursAgo(46));
             fs.mkdirSync(path.join(scratch, 'preferences'));
             fs.mkdirSync(path.join(scratch, 'newsletter-archive'));
             fs.writeFileSync(path.join(scratch, 'feed.json'), JSON.stringify(generateJSONFeed([routed])));
