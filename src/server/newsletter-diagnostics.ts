@@ -1,3 +1,4 @@
+import { samePersonnelMove, unsuitableAsset, planningNews, staleEvent } from '../shared/editorial-checks.js';
 /**
  * Newsletter Diagnostics — observability layer for the send pipeline.
  *
@@ -303,7 +304,7 @@ const PENALTY = { broken: 8, dupInSend: 6, repeatCrossDay: 3, weak: 3, leak: 12,
 // Keep scoring aligned with the 8:15 ET automated delivery floor.
 export const DELIVERY_TARGET = { hour: 8, minute: 15 };
 export const DELIVERY_TARGET_LABEL = '8:15 AM ET';
-export const QUALITY_SCORING_VERSION = '2026-12-01-section-depth-v1';
+export const QUALITY_SCORING_VERSION = '2026-12-31-editorial-v2';
 const TIMING = { graceMinutes: 30, minutesPerPoint: 15, lateCap: 10 };
 
 // National macro industrial framing (acceptable, partial credit).
@@ -472,7 +473,7 @@ export function computeNewsletterScore(
         }
         if (!isDup) {
             for (let j = 0; j < i; j++) {
-                if (titlesSimilar(norms[i], norms[j]) || sameStoryHeadlines(allItems[i].title || '', allItems[j].title || '')) { isDup = true; break; }
+                if ((selected.people?.includes(allItems[i]) && selected.people?.includes(allItems[j]) && samePersonnelMove(allItems[i], allItems[j])) || titlesSimilar(norms[i], norms[j]) || sameStoryHeadlines(allItems[i].title || '', allItems[j].title || '')) { isDup = true; break; }
             }
         }
         if (isDup && !dupFlagged.has(i)) {
@@ -501,7 +502,9 @@ export function computeNewsletterScore(
             if (!leaked && EXCLUDED_REGION_RX.test(text)) {
                 recordFalseLeakPrevented(it, routedClean ? 'routedClean' : 'mixedComparison');
             }
-            if (leaked || NON_RE_JUNK_RX.test(text)) {
+            if (unsuitableAsset(it) || staleEvent(it) || (section !== 'relevant' && planningNews(it))) {
+                penalties.push({ type: 'leak', points: PENALTY.leak, detail: 'Asset, event age or planning placement failed: ' + label(it) });
+            } else if (leaked || NON_RE_JUNK_RX.test(text)) {
                 penalties.push({ type: 'leak', points: PENALTY.leak, detail: `Off-target / non-RE content shipped: ${label(it)}` });
             } else if (regionScoreOf(it) < 1 && !INDUSTRIAL_SIGNAL_RX.test(text)) {
                 penalties.push({ type: 'weak_item', points: PENALTY.weak, detail: `Borderline / off-topic: ${label(it)}` });

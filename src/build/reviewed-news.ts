@@ -4,14 +4,14 @@ import type { NormalizedItem } from '../types/index.js';
 // Publisher dates only. These are inputs to normal review, never forced picks.
 const stories = [
     {
-        title: 'Lakewood, NJ planning board to consider two proposed warehouse buildings on Cedar Bridge Avenue',
+        title: "2 New Warehouse Buildings Planned In Lakewood: What's Next",
         description: 'Lakewood, New Jersey scheduled January 5 consideration of resolutions for two proposed warehouse buildings with office space.',
         source: 'Patch', category: 'relevant', pubDate: '2026-12-29T21:30:00Z',
         link: 'https://patch.com/new-jersey/lakewood-nj/2-new-warehouse-buildings-planned-lakewood-whats-next',
         duplicate: /lakewood(?! ranch).*warehouse|warehouse.*lakewood(?! ranch)/i,
     },
     {
-        title: 'Greg Milopoulos joins Avison Young as principal for South Florida industrial real estate',
+        title: "Avison Young bolsters industrial platform in South Florida with appointment of Greg Milopoulos as Principal",
         description: 'Christian Baena and Jake Cordes also joined the industrial brokerage team covering Miami and Fort Lauderdale, Florida.',
         source: 'Avison Young', category: 'people', pubDate: '2026-12-21',
         link: 'https://www.avisonyoung.us/w/greg-milopoulos-joins-avison-young-principal-south-florida',

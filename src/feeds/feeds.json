@@ -2472,5 +2472,25 @@
     "timeout": 15000,
     "tier": "B",
     "enabled": true
+  },
+  {
+    "name": "Google News Lehigh Valley warehouse planning",
+    "url": "https://news.google.com/rss/search?q=%28%22Lehigh%20Valley%22%20OR%20%22Lehigh%20County%22%20OR%20%22Northampton%20County%22%29%20%28warehouse%20OR%20%22industrial%20park%22%29%20%28approved%20OR%20proposed%20OR%20rezoning%20OR%20hearing%29%20when%3A7d&hl=en-US&gl=US&ceid=US:en",
+    "region": "PA",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 15000,
+    "tier": "B",
+    "enabled": true
+  },
+  {
+    "name": "Google News Pennsylvania industrial closings",
+    "url": "https://news.google.com/rss/search?q=%28site%3Alvb.com%20OR%20site%3Abizjournals.com%2Fphiladelphia%20OR%20site%3Acommercialobserver.com%29%20%28Pennsylvania%20OR%20Philadelphia%20OR%20Allentown%29%20%28industrial%20OR%20warehouse%29%20%28sold%20OR%20acquires%20OR%20leases%29%20when%3A7d&hl=en-US&gl=US&ceid=US:en",
+    "region": "PA",
+    "source": "Google News",
+    "type": "industrial-news",
+    "timeout": 15000,
+    "tier": "B",
+    "enabled": true
   }
 ]

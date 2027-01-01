@@ -1,9 +1,11 @@
+import { planningNews } from '../shared/editorial-checks.js';
 import { hasExplicitNonTargetCity, hasNewsletterTargetRegion } from './newsletter-geography.js';
 import type { NormalizedItem } from '../types/index.js';
 import { COMPLETED_DEAL_ACTION_RE, isMarketingListingEvent } from './region-data.js';
 
 /** A construction milestone is news about a project, not an offer of space. */
 export function isConstructionAnnouncement(article: Pick<NormalizedItem, 'title'>): boolean {
+    if (planningNews(article)) return true;
     const title = article.title || '';
     if (!/\b(?:industrial|warehouses?|logistics|distribution|fulfillment|manufacturing|cold[- ]storage)\b/i.test(title)) return false;
     if (/\b(?:office|retail|shopping cent(?:er|re)|apartments?|multifamily|hotels?|self[- ]storage)\b/i.test(title)) return false;

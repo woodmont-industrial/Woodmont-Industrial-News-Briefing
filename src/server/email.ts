@@ -1,3 +1,4 @@
+import { samePersonnelMove, unsuitableAsset, staleEvent } from '../shared/editorial-checks.js';
 import * as fs from 'fs';
 import * as path from 'path';
 import { fileURLToPath } from 'url';
@@ -25,7 +26,7 @@ import { readBuildCoverage, degradedCoverageNote, DEGRADED_COVERAGE_LABEL } from
 import { DELIVERY_TARGET, DiagnosticContext, writeNewsletterDiagnostics, computeNewsletterScore, writeQualityHistory, writeDailyLogicImpact, Section, resetLogicImpact, recordPeopleRescued, recordCrossDayPoolRepeatSuppressed } from './newsletter-diagnostics.js';
 import { getActiveTracer } from './send-tracer.js';
 import { editorialVerdictFields, indexEditorialVerdicts, withCurrentEditorialVerdict } from '../filter/editorial-verdict.js';
-import { passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
+import { qualifyingSale, passesRelevantEditorialVerdict, finalGateBlockReason, type FinalGateSection } from './newsletter-filters.js';
 import { isConstructionAnnouncement, newsletterCategory } from '../shared/development-signal.js';
 import { isNonStoryArtifact } from '../shared/editorial-headline.js';
 import { brokerSaleKey, rewordedReport } from '../shared/edition-evidence.js';
@@ -514,7 +515,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             }
             return false;
         };
-        const articles = allLoadedArticles.filter(a => !isSentRepeat(a));
+        const articles = allLoadedArticles.filter(a => !isSentRepeat(a) && !unsuitableAsset(a) && !staleEvent(a));
         tracer?.diff(allLoadedArticles, articles, 'crossDayDedup');
         const dedupRemoved = allLoadedArticles.length - articles.length;
         if (dedupRemoved > 0) console.log(`🔁 Dedup: removed ${dedupRemoved} previously sent article(s)`);
@@ -694,6 +695,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         ) => {
             if (section.length >= min) return;
             const candidates = filterFn(regionalArticles.filter(a => !usedIds.has(a.id || a.link) && a.category === requireCategory));
+            if (label === 'transactions') candidates.sort(sortByDealThenDate);
             console.log(`⚠️ Only ${section.length} ${label} — found ${candidates.length} from all sources`);
             for (const a of candidates) {
                 if (section.length >= min) break;
@@ -740,6 +742,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 pool: NormalizedItem[]) => {
                 if (section.length >= min) return;
                 const candidates = filterFn(pool.filter(a => !usedIds.has(a.id || a.link)));
+                if (label === 'transactions') candidates.sort(sortByDealThenDate);
                 console.log(`🔎 Deep backfill ${label}: ${section.length} < ${min}, found ${candidates.length} in backfill pool`);
                 for (const a of candidates) {
                     if (section.length >= min) break;
@@ -798,7 +801,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                 if (relevant.length >= MAX_PER_SECTION) break;
                 const olderDeal = (getValidDate(a)?.getTime() ?? 0) < freshDealCutoff;
                 if (olderDeal && relevant.length + transactions.length + availabilities.length + recentPeopleCount() >= minimumEditionWithBacklog) break;
-                if (!isRoutableRegionalDeal(a)) continue;
+                if (qualifyingSale(a) || !isRoutableRegionalDeal(a)) continue;
                 if (!shipsIn(a, 'Relevant')) { countGateSkip('routed deal'); continue; }
                 const event = dealEventFromTitleKey(normalizeTitleKey(a.title || ''));
                 if (event && routedDealEvents.some(sent => dealEventsSameDeal(event, sent))) continue;
@@ -846,7 +849,10 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                     ) => {
                         if (section.length >= min || !Array.isArray(pool)) return;
                         const before = section.length;
-                        for (const r of pool) {
+                        const ranked = label === 'transactions'
+                            ? pool.map(r => ({ ...r, pubDate: r.date_published || r.pubDate })).sort(sortByDealThenDate)
+                            : pool;
+                        for (const r of ranked) {
                             if (section.length >= min) break;
                             const key = r.id || r.url;
                             if (usedIds.has(key)) continue;
@@ -1156,7 +1162,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
             return articles.sort((a, b) => scoreArticle(b) - scoreArticle(a));
         };
         relevant = sortByScore(relevant).sort((a, b) => Number(isTargetRegion(b)) - Number(isTargetRegion(a)));
-        transactions = sortByScore(transactions);
+        transactions = sortByScore(transactions).sort(sortByDealThenDate);
         availabilities = sortByScore(availabilities);
         people = sortByScore(people);
 
@@ -1411,6 +1417,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         ) => {
             if (section.length >= min) return;
             const candidates = filterFn(pool.filter(a => !usedIdsPostDesc.has(a.id || a.link)));
+            if (label === 'transactions') candidates.sort(sortByDealThenDate);
             if (candidates.length > 0) {
                 console.log(`🔄 Post-desc refill ${label}: ${section.length} < ${min}, found ${candidates.length} candidates`);
             }
@@ -1471,7 +1478,7 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
                         { section: relevant, min: MIN_RELEVANT, label: 'relevant', regional: false,
                             filterFn: (items: NormalizedItem[]) => finalGate(applyStrictFilter(items.filter(a => a.category === 'relevant'), RELEVANT_KEYWORDS, 'Relevant (deep-pd)'), 'Relevant') },
                         { section: transactions, min: MIN_TRANSACTIONS, label: 'transactions', regional: true,
-                            filterFn: (items: NormalizedItem[]) => finalGate(applyTransactionFilter(items.filter(a => a.category === 'transactions')), 'Transactions') },
+                            filterFn: (items: NormalizedItem[]) => finalGate(applyTransactionFilter(items.filter(a => a.category === 'transactions')), 'Transactions').sort(sortByDealThenDate) },
                         { section: availabilities, min: MIN_AVAILABILITIES, label: 'availabilities', regional: true,
                             filterFn: (items: NormalizedItem[]) => finalGate(applyAvailabilityFilter(items.filter(a => a.category === 'availabilities')), 'Availabilities') },
                         { section: people, min: MIN_PEOPLE, label: 'people', regional: true,
@@ -1729,6 +1736,11 @@ export async function sendDailyNewsletterWork(): Promise<boolean> {
         transactions = dedupeByNearTitle(transactions, scoreArticle, 'transactions');
         availabilities = dedupeByNearTitle(availabilities, scoreArticle, 'availabilities');
         people = dedupeByNearTitle(people, scoreArticle, 'people');
+        // Prefer the primary announcement when both publishers cover one team.
+        const primary = (a: NormalizedItem) => a.link?.startsWith('https://www.avisonyoung.us/');
+        people = people.filter((a, i, items) => !items.some((b, j) =>
+            (primary(a) === primary(b) ? j < i : primary(b)) && samePersonnelMove(a, b)));
+        transactions.sort(sortByDealThenDate);
         // Refills and final re-routing may have added items after the early cap.
         // Final counts, sent-state and HTML must describe the same selected set.
         relevant = relevant.slice(0, WORK_NEWSLETTER_LIMITS.relevant);
